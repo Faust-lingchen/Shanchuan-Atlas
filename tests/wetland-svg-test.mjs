@@ -25,7 +25,7 @@ const browser=await chromium.launch({headless:true,channel:'chrome'});
 try{
  const p=await browser.newPage({viewport:{width:1280,height:825},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(new URL('../dist/Shanchuan-Atlas-v4.2.0.html',import.meta.url).href);
+ await p.goto(new URL('../dist/Shanchuan-Atlas-v4.3.4.html',import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
  await p.click('[data-tab="biome"]');
  // Synthetic grids include touching diagonals, holes, triple junctions and frame corners.

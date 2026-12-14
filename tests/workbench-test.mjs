@@ -49,15 +49,15 @@ const checkLayout = async (width,height) => {
   assert.deepEqual(bad,[],width+"x"+height+" "+bad.join(", "));
 };
 try {
-  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.2.0.html",import.meta.url).href);
+  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
   await ready();
   assert.deepEqual(await page.evaluate(()=>[
     document.documentElement.dataset.theme,document.querySelector("header").offsetHeight,
     $("switcher").offsetWidth,$("propertyPanel").offsetWidth,document.querySelector("footer").offsetHeight,
     document.querySelectorAll("#switcher [data-pane] svg").length,document.querySelectorAll("header #tabs [data-tab]").length,
     ...["PNG","SVG","F32","JSON"].map(f=>document.querySelectorAll("#menu ."+f).length)
-  ]),["dark",48,56,304,28,8,7,7,4,1,1]);
-  assert.match(await page.title(), /山川图志 4\.2 正式版 · Shanchuan Atlas/);
+  ]),["dark",48,56,304,28,8,8,7,4,1,1]);
+  assert.match(await page.title(), /山川图志 4\.3\.4 正式版 · Shanchuan Atlas/);
   await checkRanges();
   await click("#markShortcut");
   assert.ok(await page.evaluate(()=>Math.abs($("annotationTools").getBoundingClientRect().top-$("panelScroll").getBoundingClientRect().top-10)<1));

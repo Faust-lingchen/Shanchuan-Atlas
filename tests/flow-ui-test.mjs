@@ -26,7 +26,7 @@ try{
     return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await new Blob(data).arrayBuffer())));
   });
   const layer=()=>page.locator("#flowOverlay").innerHTML();
-  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.2.0.html",import.meta.url).href);
+  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
   await page.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
   if(process.argv[2])await open(process.argv[2]);
   const initial=await digest(),size=await page.evaluate(()=>[w,h]);

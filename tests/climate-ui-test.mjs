@@ -27,7 +27,7 @@ async function save(button){
   return readFileSync(await d.path());
 }
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.2.0.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
   await ready();
   if(process.argv[2])await open(process.argv[2]);
   const base=await state();

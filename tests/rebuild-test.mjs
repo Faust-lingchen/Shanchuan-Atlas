@@ -36,7 +36,7 @@ try{
       eco:sum(model,["biome","habitat"]),base:model.link?sum(model.link.base,["rainfall","temperature","biome","habitat"]):null
     };
   });
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.2.0.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
   await wait();
   const legacy=await p.evaluate(()=>{
     $("autoSave").checked=false;
