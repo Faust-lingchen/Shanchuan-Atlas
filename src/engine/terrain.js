@@ -117,15 +117,14 @@ function terrainShade(w,h,mask,elevation,unit,noise,shade){
 }
 function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", ecology }) {
   cfg={erosion:12,lakes:0,plates:55,season:0,monsoon:35,current:0,delta:100,bends:110,age:35,margin:55,branches:82,continuity:84,plateau:52,basin:80,runoff:92,bearing:90,sediment:80,...cfg};
-  const { points, seed, rain, amplitude, density, lat } = cfg;
+  const { points, seed, rain, amplitude, density } = cfg;
   if(routing) dem = routing;
   const size = Math.max(w, h),
     scale = 1800 / size,
     width = w * scale,
     height = h * scale;
   const sample = (x, y) => minmax(Math.floor(x / scale), 0, w - 1) + w * minmax(Math.floor(y / scale), 0, h - 1);
-  let latN = lat + 42,
-    latS = lat - 42;
+  const {latN,latS}=latitudeBounds(cfg);
   options = {
     map: {
       seed,
@@ -136,7 +135,7 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
         temperature: { equator: 28, northPole: -26, southPole: -16 },
         winds: [225, 45, 225, 315, 135, 315],
       },
-      geography: { coordinates: { latN, latS, latT: 84 } },
+      geography: { coordinates: { latN, latS, latT: latN-latS } },
     },
     generation: { resolveDepressionsSteps: 160, lakeElevationLimit: 18 },
   };

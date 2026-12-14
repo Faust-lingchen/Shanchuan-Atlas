@@ -44,6 +44,7 @@ function seasonalClimate(cfg, fields, pix, dist, scale) {
   Temperature.generate();
   Precipitation.generate();
   const { cells, points, cellsX: cols, cellsY: rows } = grid;
+  const {latN,latT}=options.map.geography.coordinates;
   const season = Number(cfg.season) || 0,
     current = (cfg.current || 0) / 100,
     wind = (cfg.monsoon || 0) / 100;
@@ -53,7 +54,7 @@ function seasonalClimate(cfg, fields, pix, dist, scale) {
   for (let s of [1, -1]) {
     let values = s === 1 ? summer : winter;
     for (let row = 0; row < rows; row++) {
-      const lat = cfg.lat + 42 - (84 * row) / rows,
+      const lat = latN - (latT * row) / rows,
         humid = (lat >= 0 ? 1 : -1) * s;
       let dx = humid > 0 ? 1 : -1;
       let air = 4;
@@ -76,7 +77,7 @@ function seasonalClimate(cfg, fields, pix, dist, scale) {
   }
   for (let i of cells.i) {
     if (cells.h[i] < 20) continue;
-    const latitude = cfg.lat + 42 - (84 * ((i / cols) | 0)) / rows,
+    const latitude = latN - (latT * ((i / cols) | 0)) / rows,
       sea = Math.exp((-dist[pix[i]] * scale) / 125);
     const wet = fields.wet?.[i] || 0,
       dry = fields.dry?.[i] || 0;

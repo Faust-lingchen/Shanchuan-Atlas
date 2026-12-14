@@ -1,7 +1,7 @@
 // Ecology is a separate, deterministic pass. Never write to any source climate,
 // river, height, mask, lock, or annotation field.
 function ecoClimate(cfg){
-  return {lat:Number(cfg.lat)||0,season:Number(cfg.season)||0,current:Number(cfg.current)||0};
+  return {...latitudeBounds(cfg),season:Number(cfg.season)||0,current:Number(cfg.current)||0};
 }
 function ecoSmooth(field,mask,w,h,radius){
   // Reset on water so that a strait or lake is never a shortcut between
@@ -51,7 +51,7 @@ function ecoRivers(rivers,w,h,mask,meters,scale){
   return field;
 }
 function buildEcology({w,h,mask,meters,rivers,temperature,rainfall,climate,ecology}){
-  const {lat,season,current}=ecoClimate(climate),n=w*h,unit=1800/Math.max(w,h);
+  const {latN,latS,season,current}=ecoClimate(climate),n=w*h,unit=1800/Math.max(w,h);
   const params={seed:"314159",warmth:0,moisture:100,banks:100,variation:55,boundary:2,...ecology};
   const noise=roughness("habitat-"+params.seed),strength=params.variation/55;
   const habitat=new Uint32Array(n),biome=new Uint8Array(n);
@@ -65,7 +65,7 @@ function buildEcology({w,h,mask,meters,rivers,temperature,rainfall,climate,ecolo
   const stride=Math.max(1,Math.round(2.6/unit));
   emit("计算森林、草原和高山过渡带");
   for(let y=0;y<h;y++){
-    const latitude=lat+42-84*(y+.5)/h;
+    const latitude=latN-(latN-latS)*(y+.5)/h;
     const seaT=latitude>16?25.6-(latitude-16)*51.6/74:latitude< -20?25+(latitude+20)*41/70:28-Math.abs(latitude)*.15;
     const seasonT=season*Math.sin(latitude*Math.PI/180);
     for(let x=0,i=y*w;x<w;x++,i++){
