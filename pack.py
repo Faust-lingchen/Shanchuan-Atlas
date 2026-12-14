@@ -1,0 +1,32 @@
+"""Bundle sources and verify a clean offline build before publishing."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZIP_DEFLATED
+from hashlib import sha256
+import subprocess
+
+root = Path(__file__).resolve().parent
+app = 'dist/Shanchuan-Atlas-v4.2.0.html'
+out = root / 'dist/Shanchuan-Atlas-v4.2.0-Source.zip'
+subprocess.run(['node', 'build.mjs'], cwd=root, check=True)
+names = ['build.mjs', 'test-all.mjs', 'README.html', 'README.md', '.gitattributes', '.gitignore', 'pack.py', 'package.json', app, 'assets/sample.png', 'assets/create-sample.mjs', 'assets/preview.png']
+for directory, patterns in [('src', ('*/*.js', '*/*.css', '*/*.html')),
+                            ('tests', ('*.mjs',)), ('vendor/FMG', ('*.ts', 'LICENSE')),
+                            ('vendor/delaunator', ('index.js', 'package.json', 'LICENSE'))]:
+    for pattern in patterns:
+        names.extend(p.relative_to(root).as_posix() for p in sorted((root / directory).glob(pattern)))
+with TemporaryDirectory(dir=root) as temp:
+    dest = Path(temp)
+    archive = dest / out.name
+    with ZipFile(archive, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
+        for name in names:
+            z.write(root / name, name)
+    with ZipFile(archive) as z:
+        if z.testzip() is not None:
+            raise ValueError('ZIP integrity check failed')
+        z.extractall(dest, [n for n in names if n != app])
+        subprocess.run(['node', 'build.mjs'], cwd=dest, check=True)
+        if not z.read(app) == (root / app).read_bytes() == (dest / app).read_bytes():
+            raise ValueError('Clean build differs')
+        print('Verified', len(names), 'files, SHA256', sha256(z.read(app)).hexdigest())
+    out.write_bytes(archive.read_bytes())
