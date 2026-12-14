@@ -1,0 +1,15 @@
+#markShortcut, #ecoOpen {
+  width: 100%; border: 1px solid var(--tint-edge); color: var(--link);
+  background: var(--tint); padding: 9px; font-size: 12px;
+}
+#markShortcut { display: flex; gap: 4px; justify-content: space-between; align-items: center; margin-top: 12px }
+#markSummary { font-size: 11px }
+#markReport { white-space: pre-line }
+#markReport b { color: var(--link); font-weight: 500 }
+/* Match the lettering of the artwork while positioning map labels. */
+#markGhost {
+  position: fixed; pointer-events: none; transform: translate(-50%,-50%);
+  font: 700 13px/1 var(--serif); color: #123f42; background: #fff9dcf0;
+  box-shadow: 0 0 0 1px #276958; border-radius: 3px; padding: .08em .17em; z-index: 20;
+}
+

@@ -1,0 +1,54 @@
+/* Property groups, editor tools and dynamic controls */
+.note, #explain, #layerStatus {
+  padding: 9px 11px; font-size: 12px; color: var(--soft); line-height: 1.65;
+  border-radius: 6px; background: var(--tint); overflow-wrap: anywhere; margin: 11px 0;
+}
+.note:empty, #layerStatus:empty { display: none }
+.toolGrid, #brushes, .keyGrid, .bandRow, .pen, .layer { display: grid; gap: 6px }
+.toolGrid { grid-template-columns: repeat(3,minmax(0,1fr)) }
+#brushes, .keyGrid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.buttons button, .toolGrid button, #brushes button, .bandRow button, #resetBands, .layer button {
+  border: 1px solid var(--edge); color: var(--soft); padding: 6px 3px;
+  background: var(--field); min-height: 32px; font-size: 12px;
+}
+.buttons button { flex: 1 }
+.toolGrid button, #brushes button {
+  display: flex; gap: 5px; align-items: center; justify-content: center; border-radius: 7px;
+}
+.toolGrid button { flex-direction: column; padding-block: 9px; line-height: 1.3 }
+.toolGrid button svg { color: var(--link) }
+#brushes button { padding: 9px 12px; justify-content: start; gap: 9px }
+#brushes i { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px #ffffff55 }
+:is(#brushes,.buttons,.toolGrid,.layer) button:enabled:hover { color: var(--link); border-color: var(--accent); background: var(--tint) }
+:is(.studio,.toolGrid) button.selected, #brushes button.chosen, #moveTool.selected {
+  background: var(--accent); color: var(--on); border-color: var(--accent); font-weight: 600;
+}
+.toolGrid button.selected svg { color: inherit }
+#brushes button.chosen:hover, .toolGrid button.selected:hover { background: var(--hover); color: var(--on) }
+#riverList { width: 100%; max-width: none }
+#riverNote, #riverStats, #editNote, #lockInfo, #traceInfo { white-space: pre-line }
+#localSeed { width: 112px }
+#profileGraph svg { width: 100%; height: auto; display: block; margin-top: 8px; border-radius: 5px }
+#topoRatio { width: 116px }
+#customKey { background: var(--side); padding: 1px 8px 8px; border-radius: 6px }
+.bandRow { grid-template-columns: 33px 1fr 14px 26px; align-items: center; margin-bottom: 6px }
+.bandRow input[type=color] { width: 100%; border: 0; background: transparent; padding: 0; height: 32px }
+.bandRow input[type=number] { width: 100%; max-width: none; padding: 4px 6px }
+.bandRow button { padding: 0; min-height: 26px; font-size: 15px }
+#customKey .buttons { margin-bottom: 0 }
+#pens { padding: 12px 0; margin: 14px 0; border-block: 1px solid var(--line) }
+#pens h2 { font-size: 13px; margin-bottom: 7px }
+.pen { grid-template-columns: 66px minmax(0,1fr) 42px; align-items: center; font-size: 12px; min-height: 30px; gap: 9px }
+.pen:has(:disabled) { color: var(--muted) }
+.keyTitle, .keyGrid span { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--soft) }
+.keyTitle { margin: 13px 0 7px; font-size: 12px; justify-content: space-between }
+.keyGrid span { white-space: nowrap }
+.keyGrid i { width: 24px; height: 11px; border-radius: 2px; box-shadow: inset 0 0 0 1px #0001 }
+.layer { grid-template-columns: 32px 3em minmax(0,1fr) 34px 22px 22px; gap: 5px; align-items: center; margin: 13px 0; font-size: 12px }
+.layer button { padding: 0; min-height: 23px }
+.layer output { padding: 0; min-width: 0 }
+.version { display: flex; align-items: center; gap: 5px; border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 12px }
+.version span { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.version button { color: var(--link); padding: 4px }
+#previous { max-height: 290px; overflow: auto; font-size: 12px }
+
