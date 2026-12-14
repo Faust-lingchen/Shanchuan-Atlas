@@ -10,7 +10,8 @@ app = 'dist/Shanchuan-Atlas-v4.2.0.html'
 out = root / 'dist/Shanchuan-Atlas-v4.2.0-Source.zip'
 subprocess.run(['node', 'build.mjs'], cwd=root, check=True)
 names = ['build.mjs', 'test-all.mjs', 'README.html', 'README.md', '.gitattributes', '.gitignore', 'pack.py', 'package.json', app, 'assets/sample.png', 'assets/create-sample.mjs', 'assets/preview.png']
-for directory, patterns in [('src', ('*/*.js', '*/*.css', '*/*.html')),
+for directory, patterns in [('assets', ('gallery/*.webp',)),
+                            ('src', ('*/*.js', '*/*.css', '*/*.html')),
                             ('tests', ('*.mjs',)), ('vendor/FMG', ('*.ts', 'LICENSE')),
                             ('vendor/delaunator', ('index.js', 'package.json', 'LICENSE'))]:
     for pattern in patterns:
