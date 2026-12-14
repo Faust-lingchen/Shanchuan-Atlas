@@ -56,7 +56,7 @@ function climateTransport(f,meters,spec,baseSeason){
   // upwind slopes. A single tall ridge and multiple ridges both cast a shadow.
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
     const i=x+nx*y;
-    const phi=spec.lat+42-84*(y+.5)/ny;
+    const phi=flowLatitude(spec,y+.5,ny);
     const lat=Math.sin(phi*Math.PI/180);
     const velocity=Math.hypot(wx[i],wy[i]), speed=Math.min(1.3,velocity);
     let a=x,b=y,previous=z[i],lift=0,barrier=0,fetch=0,marine=0,plume=0;

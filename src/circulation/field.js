@@ -17,7 +17,8 @@ function connectedSea(mask,w,h) {
   return sea;
 }
 
-function solveFlow({mask,meters,w,h,lat=0,season=0,monsoon=35,current=0,turn=0,terrain=85}) {
+function solveFlow({mask,meters,w,h,lat=0,latN,latS,season=0,monsoon=35,current=0,turn=0,terrain=85}) {
+  const bounds={lat,latN,latS};
   const sea=connectedSea(mask,w,h);
   const size=Math.max(w,h), target=Math.min(size,196);
   const nx=Math.max(12,Math.round(target*w/size)),ny=Math.max(12,Math.round(target*h/size));
@@ -35,7 +36,7 @@ function solveFlow({mask,meters,w,h,lat=0,season=0,monsoon=35,current=0,turn=0,t
     }
     land[i]/=count||1;height[i]/=(count||1)*2000;
     wet[i]=ocean>.55*count && sea[Math.floor((y+.5)*sy)*w+Math.floor((x+.5)*sx)] ? 1:0;
-    latitude[i]=lat+42-(y+.5)*84/ny;
+    latitude[i]=flowLatitude(bounds,y+.5,ny);
   }
   // Separable smoothing keeps the coastline gradient distinct from mountain relief.
   function smooth(src,r){
@@ -114,7 +115,7 @@ function solveFlow({mask,meters,w,h,lat=0,season=0,monsoon=35,current=0,turn=0,t
   magnitude.sort((a,b)=>a-b);
   const scale=Math.max(.08,magnitude[Math.floor(magnitude.length*.95)]||0);
   for(let i=0;i<n;i++){ux[i]/=scale;uy[i]/=scale;}
-  const field={w,h,nx,ny,lat,wx,wy,ux,uy,heat,thermal,wet,sea,convergence};
+  const field={w,h,nx,ny,...bounds,wx,wy,ux,uy,heat,thermal,wet,sea,convergence};
   const temp=phi=>28-48*Math.sin((clamp(phi,-90,90)-4*season)*rad)**2;
   for(let i=0;i<n;i++)if(wet[i]){
     const phi=latitude[i],upstream=sourceLatitude(field,i,zonalStress,scale);
@@ -257,7 +258,7 @@ function oceanStreamfunction(nx,ny,wet,latitude,psiBg,forcing){
 // Backtrack without sampling through dry cells. Outside the chart, continue
 // the exiting parcel while relaxing its velocity to the zonal background.
 function sourceLatitude(f,i,bands,scale){
-  const {nx,ny,wet,ux,uy,lat}=f;
+  const {nx,ny,wet,ux,uy}=f;
   let x=i%nx,y=Math.floor(i/nx),u=ux[i],v=uy[i],outside=false;
   const steps=Math.max(12,Math.round(ny*.19));
   for(let k=0;k<steps;k++){
@@ -278,7 +279,7 @@ function sourceLatitude(f,i,bands,scale){
     x-=u*dt;y-=v*dt;
     outside=outside||x<0||x>nx-1||y<0||y>ny-1;
   }
-  return lat+42-84*(y+.5)/ny;
+  return flowLatitude(f,y+.5,ny);
 }
 
 // Classification uses both advected temperature and the local meridional
@@ -296,7 +297,7 @@ function currentHeat(u,v,phi,anomaly){
 // isolated thermal flips; the final geometric check is never smoothed away.
 function splitCurrent(f,points){
   const n=points.length-1,edges=[],kinds=new Int8Array(n);
-  const latitude=y=>f.lat+42-84*y/f.h;
+  const latitude=y=>flowLatitude(f,y,f.h);
   for(let i=0;i<n;i++){
     const [x,y]=points[i],[X,Y]=points[i+1];
     const m=sampleFlow(f,(x+X)*.5,(y+Y)*.5,false);

@@ -15,7 +15,7 @@ const climateUI=(()=>{
   let field="rain",mode="change",pending=null,summarySource=null,summary="";
   function config(climate=model.climate){
     const flow=circulation.settings();
-    return {lat:climate.lat,current:climate.current,season:flow.season==="map"?climate.season:+flow.season,
+    return {...latitudeBounds(climate),current:climate.current,season:flow.season==="map"?climate.season:+flow.season,
       turn:flow.turn,terrain:flow.terrain,monsoon:+$("monsoon").value,strength:+strength.value};
   }
   function ecoClimateFor(m,spec=m.link?.spec){
@@ -145,67 +145,76 @@ const climateUI=(()=>{
   };
   $("climateRefresh").onclick=request;
   // Two aligned reference maps and a full-width change map. No flow glyphs obscure the comparison.
-  function exportPlate(){
-    if(!model?.link||worker)return;
-    const spec=model.link.spec,title={rain:"降水",temp:"气温",eco:"生态"}[field];
-    const W=1600,inner=1504,half=740,ratio=h/w;
-    const large=Math.round(Math.min(1570,inner*ratio)),small=Math.round(large*half/inner);
-    const c=document.createElement("canvas"),tile=document.createElement("canvas");
-    c.width=W;c.height=small+large+350;
-    tile.width=w;tile.height=h;
-    const b=ctx(c),ink="#193841",muted="#546c70",accent="#117970";
-    const text=(s,x,y,size,color=ink,bold=false,align="left")=>{
-      b.font=(bold?"bold ":"")+size+'px "Times New Roman", SimSun, serif';b.textAlign=align;
-      b.fillStyle=color;b.fillText(s,x,y);
-    };
-    const box=(x,y,width,height,color)=>{b.fillStyle=color;b.fillRect(x,y,width,height);};
-    const legend=(x,y,delta)=>{
-      if(field==="eco")return;
-      const temp=field==="temp",key=delta?(temp?"heat":"wet"):field;
-      const g=b.createLinearGradient(x+90,0,x+354,0),stops=palette[key];
-      stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));
-      box(x+90,y-12,264,12,g);
-      const range=delta?(temp?["−"+tempRange(),"+"+tempRange()+" °C"]:["−10","+10"]):(temp?["−30","35 °C"]:["0","42+"]);
-      text(range[0],x+76,y+1,19,ink,false,"right");
-      text(range[1],x+367,y+1,19);
-      if(delta)text("0",x+222,y-16,16,muted,false,"center");
-    };
-    function map(which,x,y,width,height){
-      paintComparison(tile,which);
-      const span=Math.min(width,height/ratio),left=x+(width-span)/2;
-      box(x,y,width,height,"#e1e8e4");
-      b.drawImage(tile,left,y,span,height);
-      if($("streams").checked)b.drawImage(lines,left,y,span,height);
-    }
-    box(0,0,W,c.height,"#f8f8f3");box(48,33,6,53,accent);
-    text("双图对照　/　"+title+"与环流",72,66,40,ink,true);
-    text(seasonName(spec.season)+"　·　联动强度 "+spec.strength+"%　·　风向偏转 "+signed(spec.turn)+"°　·　地形影响 "+spec.terrain+"%",1552,62,23,muted,false,"right");
-    box(48,108,inner,1,"#b4c6c3");
-    text("01　原始"+title,48,148,25,ink,true);
-    text("02　联动后"+title,812,148,25,ink,true);
-    if(field!=="eco")legend(1102,148,false);
-    map("base",48,168,half,small);map("linked",812,168,half,small);
-    const y=small+168;
-    text("03　"+title+"变化",48,y+50,26,ink,true);
-    text(field==="eco"?"灰色代表主导类型未变，彩色代表变化后的类型":field==="rain"?"棕色减湿，蓝色增湿　·　相对降水指数差值":"蓝色降温，红色升温　·　联动值减原值",274,y+49,21,muted);
-    if(field!=="eco")legend(1102,y+50,true);
-    map("change",48,y+72,inner,large);
-    const bottom=y+72+large;
-    if(field==="eco"){
-      for(let i=1;i<=12;i++){
-        const x=48+(i-1)*125;box(x,bottom+17,15,15,bioColors[i]);
-        text(bioNames[i],x+21,bottom+31,17);
-      }
-    }else{
-      const [a,d,e]=statistics();
-      text("陆地格点占比　　降水增加 "+a+"　　 降水减少 "+d+"　　 主导生态类型改变 "+e,48,bottom+34,21,accent,true);
-    }
-    box(48,bottom+54,inner,1,"#b4c6c3");
-    text("山川图志　/　SHANCHUAN ATLAS　4.2",48,bottom+87,19,ink,true);
-    text("同一地形与河网　·　制图模拟",1552,bottom+87,19,muted,false,"right");
-    c.toBlob(blob=>blob?download(blob,"climate-"+field+"-comparison.png"):hint("对比图导出失败。"));
+  function plateSize(){
+    const large=Math.round(Math.min(1570,1504*h/w)),small=Math.round(large*740/1504);
+    return {W:1600,H:small+large+350,large,small};
   }
-  $("climatePng").onclick=exportPlate;
+  function plateRenderer(hd){
+    const {W,H,large,small}=plateSize(),inner=1504,half=740,ratio=h/w;
+    const spec=model.link.spec,title={rain:"降水",temp:"气温",eco:"生态"}[field];
+    const ink="#193841",muted="#546c70",accent="#117970";
+    const tiles=new Map();
+    const rivers=$("streams").checked?(hd?pngRivers(riverColor()):g=>g.drawImage(lines,0,0)):null;
+    const draw=(b,offset,rows)=>{
+      const section=offset/b.getTransform().d,end=(offset+rows)/b.getTransform().d;
+      const text=(s,x,y,size,color=ink,bold=false,align="left")=>{
+        b.font=(bold?"bold ":"")+size+'px "Times New Roman", SimSun, serif';b.textAlign=align;
+        b.fillStyle=color;b.fillText(s,x,y);
+      };
+      const box=(x,y,width,height,color)=>{b.fillStyle=color;b.fillRect(x,y,width,height);};
+      const legend=(x,y,delta)=>{
+        if(field==="eco")return;
+        const temp=field==="temp",key=delta?(temp?"heat":"wet"):field;
+        const g=b.createLinearGradient(x+90,0,x+354,0),stops=palette[key];
+        stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));
+        box(x+90,y-12,264,12,g);
+        const range=delta?(temp?["−"+tempRange(),"+"+tempRange()+" °C"]:["−10","+10"]):(temp?["−30","35 °C"]:["0","42+"]);
+        text(range[0],x+76,y+1,19,ink,false,"right");
+        text(range[1],x+367,y+1,19);
+        if(delta)text("0",x+222,y-16,16,muted,false,"center");
+      };
+      function map(which,x,y,width,height){
+        if(y>=end||y+height<=section)return;
+        if(!tiles.has(which)){
+          const tile=document.createElement("canvas");tile.width=w;tile.height=h;
+          paintComparison(tile,which);tiles.set(which,tile);
+        }
+        const tile=tiles.get(which);
+        const span=Math.min(width,height/ratio),left=x+(width-span)/2;
+        box(x,y,width,height,"#e1e8e4");
+        b.drawImage(tile,left,y,span,height);
+        if(rivers){b.save();b.translate(left,y);b.scale(span/w,height/h);rivers(b);b.restore();}
+      }
+      box(0,0,W,H,"#f8f8f3");box(48,33,6,53,accent);
+      text("双图对照　/　"+title+"与环流",72,66,40,ink,true);
+      text(seasonName(spec.season)+"　·　联动强度 "+spec.strength+"%　·　风向偏转 "+signed(spec.turn)+"°　·　地形影响 "+spec.terrain+"%",1552,62,23,muted,false,"right");
+      box(48,108,inner,1,"#b4c6c3");
+      text("01　原始"+title,48,148,25,ink,true);
+      text("02　联动后"+title,812,148,25,ink,true);
+      if(field!=="eco")legend(1102,148,false);
+      map("base",48,168,half,small);map("linked",812,168,half,small);
+      const y=small+168;
+      text("03　"+title+"变化",48,y+50,26,ink,true);
+      text(field==="eco"?"灰色代表主导类型未变，彩色代表变化后的类型":field==="rain"?"棕色减湿，蓝色增湿　·　相对降水指数差值":"蓝色降温，红色升温　·　联动值减原值",274,y+49,21,muted);
+      if(field!=="eco")legend(1102,y+50,true);
+      map("change",48,y+72,inner,large);
+      const bottom=y+72+large;
+      if(field==="eco"){
+        for(let i=1;i<=12;i++){
+          const x=48+(i-1)*125;box(x,bottom+17,15,15,bioColors[i]);
+          text(bioNames[i],x+21,bottom+31,17);
+        }
+      }else{
+        const [a,d,e]=statistics();
+        text("陆地格点占比　　降水增加 "+a+"　　 降水减少 "+d+"　　 主导生态类型改变 "+e,48,bottom+34,21,accent,true);
+      }
+      box(48,bottom+54,inner,1,"#b4c6c3");
+      text("山川图志　/　SHANCHUAN ATLAS　4.3",48,bottom+87,19,ink,true);
+      text("同一地形与河网　·　制图模拟",1552,bottom+87,19,muted,false,"right");
+    };
+    return {draw,name:"climate-"+field+"-comparison"};
+  }
+  $("climatePng").onclick=()=>{if(model?.link&&!worker)pngExport.run("comparison");};
 
   detail.addEventListener("click",e=>{
     const btn=e.target.closest("[data-compare],[data-climate]");
@@ -218,6 +227,6 @@ const climateUI=(()=>{
   $("flowReset").addEventListener("click",update);
   stage.addEventListener("pointerleave",()=>probe(null));
   const temperatureKey=()=>'气温　−30 <em style="background:linear-gradient(to right,'+palette.temp.join(",")+')"></em> 35 °C';
-  return {config,temperatureKey,paintTemperature:c=>paintComparison(c,"linked","temp"),update,request,finish,resetPending,refresh,options,load,paintComparison,legend,probe,readout,ecoClimateFor};
+  return {config,plateRenderer,plateSize,temperatureKey,paintTemperature:c=>paintComparison(c,"linked","temp"),update,request,finish,resetPending,refresh,options,load,paintComparison,legend,probe,readout,ecoClimateFor};
 })();
 

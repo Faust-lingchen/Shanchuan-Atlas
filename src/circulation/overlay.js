@@ -121,7 +121,7 @@ const circulation=(()=>{
   }
   function parameters(climate){
     const opt=settings();
-    return {lat:climate.lat??+$("lat").value,season:opt.season==="map"?climate.season??0:+opt.season,
+    return {...latitudeBounds(climate),season:opt.season==="map"?climate.season??0:+opt.season,
       monsoon:+$("monsoon").value,current:climate.current??0,turn:opt.turn,terrain:opt.terrain,density:opt.density};
   }
   function install(data,params){
@@ -179,35 +179,9 @@ const circulation=(()=>{
     if(point.firstChild)point.firstChild.nodeValue=text;
     else point.textContent=text;
   }
-  async function raster(code){
-    const img=new Image(),url=URL.createObjectURL(new Blob([code],{type:"image/svg+xml;charset=utf-8"}));
-    try{img.src=url;await img.decode();return img;}finally{URL.revokeObjectURL(url);}
-  }
-  async function exportPNG(){
+  function exportPNG(){
     if(!visible()||!markup||worker)return hint("请等待环流计算完成。");
-    try{
-      const code=markup,c=document.createElement("canvas");
-      c.width=w;c.height=h;
-      const b=ctx(c),token=readID;
-      // Reserve the same inset as the printed scale, in both vector and raster views.
-      const u=Math.min(w/1100,h/400);
-      const scaleWidth=$("barOn").checked?scaleSize(134*u).span+28*u:0;
-      if(tab==="topo"&&!svgBox.hidden){
-        const atlas=atlasSVG(fittedData(),false,1);
-        b.drawImage(await raster(atlas),0,0);
-      }else{
-        b.drawImage(canvas,0,0);if(!lines.hidden)b.drawImage(lines,0,0);
-        printScale(b,w,h);
-      }
-      if(scaleWidth){
-        b.beginPath();b.rect(0,0,c.width,c.height);
-        b.rect(15*u,c.height-56*u,scaleWidth+2*u,45*u);
-        b.clip("evenodd");
-      }
-      b.drawImage(await raster(code),0,0);
-      if(token!==readID)return;
-      c.toBlob(blob=>blob?download(blob,"flow-map.png"):hint("图幅过大，导出失败。"));
-    }catch(e){console.error(e);hint("环流合成失败，请切换地形视图重试。");}
+    return pngExport.run("view");
   }
   for(const el of [ocean,air,period])el.addEventListener("change",()=>{
     if(enabled()&&model&&!eligible())show("relief");
@@ -235,6 +209,6 @@ const circulation=(()=>{
   $("flowSvg").onclick=()=>{if(markup)download(new Blob([markup],{type:"image/svg+xml;charset=utf-8"}),"circulation.svg");};
   $("flowPng").onclick=exportPNG;
   stage.addEventListener("pointerleave",()=>probe(null));
-  return {sync,load,settings,invalidate,parameters,install,visible,exportPNG,probe};
+  return {sync,load,settings,invalidate,parameters,install,visible,pngLayer:()=>markup,exportPNG,probe};
 })();
 
