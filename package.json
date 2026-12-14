@@ -1,8 +1,8 @@
 {
   "name": "shanchuan-atlas",
-  "version": "4.2.0",
+  "version": "4.3.4",
   "private": true,
-  "description": "山川图志 4.2 正式版 · 离线地形、水系与气候制图工作台",
+  "description": "山川图志 4.3.4 正式版 · 离线地形、水系与气候制图工作台",
   "scripts": {
     "build": "node build.mjs",
     "test": "node test-all.mjs"

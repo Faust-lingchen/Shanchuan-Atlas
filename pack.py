@@ -6,11 +6,11 @@ from hashlib import sha256
 import subprocess
 
 root = Path(__file__).resolve().parent
-app = 'dist/Shanchuan-Atlas-v4.2.0.html'
-out = root / 'dist/Shanchuan-Atlas-v4.2.0-Source.zip'
+app = 'dist/Shanchuan-Atlas-v4.3.4.html'
+out = root / 'dist/Shanchuan-Atlas-v4.3.4-Source.zip'
 subprocess.run(['node', 'build.mjs'], cwd=root, check=True)
-names = ['build.mjs', 'test-all.mjs', 'README.html', 'README.md', '.gitattributes', '.gitignore', 'pack.py', 'package.json', app, 'assets/sample.png', 'assets/create-sample.mjs', 'assets/preview.png']
-for directory, patterns in [('assets', ('gallery/*.webp',)),
+names = ['build.mjs', 'test-all.mjs', 'README.html', 'README.md', 'CHANGELOG.md', '.gitattributes', '.gitignore', 'pack.py', 'package.json', app, 'assets/sample.png', 'assets/create-sample.mjs', 'assets/preview.png']
+for directory, patterns in [('assets', ('gallery/*.webp', 'gallery/isotherms-*.png')),
                             ('src', ('*/*.js', '*/*.css', '*/*.html')),
                             ('tests', ('*.mjs',)), ('vendor/FMG', ('*.ts', 'LICENSE')),
                             ('vendor/delaunator', ('index.js', 'package.json', 'LICENSE'))]:

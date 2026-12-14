@@ -95,7 +95,7 @@ const worker = [
   '"use strict";',
   read("vendor/delaunator/index.js").replace("export default class", "class"),
   ...mods.map(bundle),
-  enginePart("adapter"),
+  enginePart("coordinates"),enginePart("adapter"),
   enginePart("processes"),
   enginePart("ocean"),enginePart("geology"),
   enginePart("hydrology"),
@@ -113,15 +113,15 @@ const climateWorker = read("src/circulation/climate.js");
 const rebuildWorker = enginePart("rebuild");
 new Function(worker+"\n"+flowWorker+"\n"+climateWorker+"\n"+rebuildWorker);
 const ui = [
-  enginePart("ocean"),uiPart("bathymetry"),
-  ...["recognize","ui","ribbons","labels","label-ink","label-edit","contours","atlas-ui","vector-atlas","editor","studio"].map(uiPart),
+  enginePart("coordinates"),enginePart("ocean"),uiPart("bathymetry"),
+  ...["recognize","ui","ribbons","label-room","labels","label-ink","label-edit","contours","atlas-ui","vector-atlas","editor","studio"].map(uiPart),
   enginePart("ecotones"),enginePart("eco-blend"),
   ...["eco-panel","eco-svg","survey","sculpt","channels","records"].map(uiPart),
-  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("project-config"),uiPart("rebuild"),uiPart("actions"), uiPart("workbench")
+  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("isotherms"),uiPart("geography"),uiPart("project-config"),uiPart("rebuild"),uiPart("png-codec"),uiPart("png-surface"),uiPart("png-export"),uiPart("actions"), uiPart("workbench")
 ].join("\n");
 for (const script of [ecologySVG,flowWorker,ui]) new Function(script);
 const style = ["style","studio","annotate","eco-panel","rebuild"].map(n=>read("src/ui/"+n+".css"))
-  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css")).join("\n");
+  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css"),read("src/ui/geography.css"),read("src/ui/png-export.css")).join("\n");
 const html = read("src/ui/page.html")
   .replace("/*REBUILD_WORKER*/",()=>rebuildWorker)
   .replace("/*CLIMATE_WORKER*/",()=>climateWorker)
@@ -132,4 +132,4 @@ const html = read("src/ui/page.html")
   .replace("DATA_SAMPLE",()=>fs.readFileSync("assets/sample.png").toString("base64"))
   .replace("/*ENGINE*/",()=>worker)
   .replace("/*UI*/",()=>ui);
-fs.writeFileSync("dist/Shanchuan-Atlas-v4.2.0.html",html);
+fs.writeFileSync("dist/Shanchuan-Atlas-v4.3.4.html",html);
