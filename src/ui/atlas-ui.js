@@ -44,28 +44,9 @@ function topoLegend(d) {
         " m"
       : "") + (d.cfg.topoLines ? "<span>等高距 " + d.step + " m</span>" : "");
 }
-function drawPlate(c, d) {
-  const width = Math.max(960, w),
-    unit = width / 1200,
-    H = Math.round((h * width) / w),
-    bottom = Math.round(122 * unit);
-  c.width = width;
-  c.height = H + bottom;
-  const b = ctx(c);
-  b.fillStyle = "#faf9f1";
-  b.fillRect(0, 0, c.width, c.height);
-  if (tab === "topo" && $("topoMode").value==="raster") b.drawImage(canvas, 0, 0, width, H);
-  else {
-    const sheet = document.createElement("canvas");
-    sheet.width = w;
-    sheet.height = h;
-    renderTopo(ctx(sheet), d);
-    b.drawImage(sheet, 0, 0, width, H);
-  }
-  if ($("streams").checked) b.drawImage(lines, 0, 0, width, H);
-  printScale(b,width,H);
-  b.translate(0, H);
-  b.scale(unit, unit);
+// Printed independently at the final output size.
+function drawPlateLegend(b,d) {
+  b.fillStyle="#faf9f1";b.fillRect(0,0,1200,122);
   b.fillStyle = "#244950";
   b.fillRect(0, 0, 1200, 2);
   const text = (str, x, y, size, bold = false, align = "left") => {
@@ -85,7 +66,7 @@ function drawPlate(c, d) {
     75,
     16,
   );
-  text("山川图志  /  SHANCHUAN ATLAS   4.2", 28, 100, 12);
+  text("山川图志  /  SHANCHUAN ATLAS   4.3", 28, 100, 12);
   b.fillStyle = "#c8d2c9";
   b.fillRect(300, 23, 1, 76);
   const colors=seaColors(d.cfg),swatches=colors.length?colors:[d.theme.water[1]];
@@ -141,26 +122,14 @@ function topoSave(type) {
     hint("请先生成地形。");
     return;
   }
+  if(type!=="iso")return pngExport.run(type);
   try {
     const d = topoData();
-    if (type !== "plate" && !d.paths.some((l) => !d.cfg.topoOnly || l.iso % d.major === 0)) {
+    if (!d.paths.some((l) => !d.cfg.topoOnly || l.iso % d.major === 0)) {
       hint("没有可导出的等高线，请减小等高距或关闭仅计曲线。");
       return;
     }
-    if (type === "iso") {
-      download(new Blob([contourSVG(d)], { type: "image/svg+xml" }), "contours.svg");
-      return;
-    }
-    const c = document.createElement("canvas");
-    if (type === "plate") drawPlate(c, d);
-    else {
-      c.width = w;
-      c.height = h;
-      inkContours(ctx(c), d, isoDrawing(d));
-    }
-    c.toBlob((b) =>
-      b ? download(b, type === "plate" ? "topography.png" : "contours.png") : hint("图片过大，请降低底图尺寸。"),
-    );
+    download(new Blob([contourSVG(d)], { type: "image/svg+xml" }), "contours.svg");
   } catch (e) {
     console.error(e);
     hint("等高线过密，请提高等高距后重试。");
@@ -183,7 +152,15 @@ for (let key in topoDefaults) {
     if(key.startsWith("mark"))el.onchange=()=>{clearTimeout(frame);refreshTopo();};
     el.oninput = () => {
       if(key.startsWith("mark")){markControls();clearTimeout(frame);frame=setTimeout(()=>{if(tab==="topo"&&pane==="atlas")refreshTopo();},120);return;}
-      if((key==="topoInk" || penKeys.includes(key)) && refreshVectorInk()){ updateTopoPanel(); return; }
+      if((key==="topoInk" || penKeys.includes(key)) && refreshVectorInk()){
+        updateTopoPanel();
+        // Preview the stroke immediately, then refit the labels once the slider settles.
+        if(key==="topoMinorWidth"||key==="topoMajorWidth"){
+          clearTimeout(frame);
+          frame=setTimeout(()=>{if(tab==="topo")refreshTopo();},120);
+        }
+        return;
+      }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(refreshTopo);
     };
@@ -191,8 +168,7 @@ for (let key in topoDefaults) {
 }
 $("resetPens").onclick = () => {
   for (const key of penKeys) $(key).value = topoDefaults[key];
-  if (refreshVectorInk()) updateTopoPanel();
-  else refreshTopo();
+  refreshTopo();
 };
 $("topoReset").onclick = () => {
   loadTopo();

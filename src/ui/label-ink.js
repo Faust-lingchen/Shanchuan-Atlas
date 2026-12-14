@@ -4,7 +4,7 @@ function labelLayerOn(){return studio.layers.some(l=>l.id==="elevation-labels"&&
 function markCuts(geo){
   const size=geo.size,paths=[];
   for(const l of geo.labels){
-    if(l.type!=="line"||l.detached)continue;
+    if(l.type!=="line"||l.detached||l.tight)continue;
     const p=l.glyphs,a=p[0],b=p.at(-1),e=.34*size;
     let path="M"+markNum(a.x-e*Math.cos(a.a))+" "+markNum(a.y-e*Math.sin(a.a));
     for(const g of p)path+="L"+markNum(g.x)+" "+markNum(g.y);
@@ -16,13 +16,15 @@ function markCuts(geo){
 function markMask(d,geo){
   if(!d.cfg.markGap||!geo.labels.length)return "";
   const cuts=markCuts(geo);
-  if(!cuts)return "";
+  // Keep the editable mask when every label uses a leader. A white
+  // mask lets the layer switch restore all contours without any cuts.
+  const holes=cuts?'<path d="'+cuts+'" fill="none" stroke="black" stroke-linejoin="round" stroke-width="'+markNum(.68*geo.size)+'"/>':"";
   return '<mask id="number-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'" mask-type="luminance">'+
-    '<rect width="'+w+'" height="'+h+'" fill="white"/><path d="'+cuts+'" fill="none" stroke="black" stroke-linejoin="round" stroke-width="'+markNum(.93*geo.size)+'"/></mask>';
+    '<rect width="'+w+'" height="'+h+'" fill="white"/>'+holes+'</mask>';
 }
 function markSymbol(l,size){
   if(l.type==="line"&&!l.detached)return "";
-  const r=size*(l.type==="peak"?.41:.21),n=markNum;
+  const r=size*(l.type==="peak"?.30:l.type==="line"?.105:.18),n=markNum;
   if(l.type==="peak")return "M"+n(l.x)+" "+n(l.y-r*1.16)+"l"+n(r)+" "+n(1.87*r)+"h"+n(-2*r)+"Z";
   return "M"+n(l.x-r)+" "+n(l.y)+"a"+n(r)+" "+n(r)+" 0 1 0 "+n(2*r)+" 0a"+n(r)+" "+n(r)+" 0 1 0 "+n(-2*r)+" 0";
 }
@@ -35,14 +37,14 @@ function markLeader(l,size){
 function markSVG(d,geo){
   if(!d.cfg.topoLines||!d.cfg.topoLabels)return "";
   const {labels,size}=geo,n=markNum;
-  let out='<g id="elevation-labels" fill="'+d.theme.ink+'" font-family="Times New Roman,SimSun,serif" font-size="'+n(size)+'" font-weight="bold" font-kerning="none" paint-order="stroke" stroke-linejoin="round" stroke="#fffce8" stroke-width="'+n(size*.145)+'">';
+  let out='<g id="elevation-labels" fill="'+d.theme.ink+'" font-family="Times New Roman,SimSun,serif" font-size="'+n(size)+'" font-weight="bold" font-kerning="none" paint-order="stroke" stroke-linejoin="round" stroke="#fffce8" stroke-width="'+n(size*.11)+'">';
   for(const l of labels){
     const a=markLeader(l,size);
-    if(a)out+='<path d="'+a+'" fill="none" stroke="#293d3e" stroke-width="'+n(size*.078)+'"/>';
+    if(a)out+='<path d="'+a+'" fill="none" stroke="#293d3e" stroke-width="'+n(size*.065)+'"/>';
   }
   for(const l of labels){
     const symbol=markSymbol(l,size);
-    if(symbol)out+='<path d="'+symbol+'" fill="#141c1b" stroke-width="'+n(size*.145)+'"/>';
+    if(symbol)out+='<path d="'+symbol+'" fill="#141c1b" stroke-width="'+n(size*.065)+'"/>';
     const digits=l.glyphs,coords=key=>digits.map(g=>n(g[key])).join(" ");
     out+='<text data-kind="'+l.type+'" data-altitude="'+l.iso+'" data-anchor-x="'+n(l.x)+'" data-anchor-y="'+n(l.y)+'" '+
       (l.pin!=null?'data-manual="1" ':"")+(l.type!=="line"?'fill="#171f1e" ':"")+
@@ -53,15 +55,15 @@ function markSVG(d,geo){
 function bitmapLabels(c,d,geo){
   const {size,labels}=geo;
   c.save();
-  c.lineCap="round";c.lineJoin="round";c.strokeStyle="#293d3e";c.lineWidth=size*.078;
+  c.lineCap="round";c.lineJoin="round";c.strokeStyle="#293d3e";c.lineWidth=size*.065;
   for(const l of labels){
     const path=markLeader(l,size);if(path)c.stroke(new Path2D(path));
   }
   c.textAlign="left";c.textBaseline="alphabetic";c.font='bold '+size+'px "Times New Roman",SimSun,serif';
-  c.strokeStyle="#fffce8";c.lineWidth=size*.145;
+  c.strokeStyle="#fffce8";c.lineWidth=size*.11;
   for(const l of labels){
     const symbol=markSymbol(l,size);
-    if(symbol){const path=new Path2D(symbol);c.fillStyle="#141c1b";c.stroke(path);c.fill(path);}
+    if(symbol){const path=new Path2D(symbol);c.fillStyle="#141c1b";c.lineWidth=size*.065;c.stroke(path);c.fill(path);c.lineWidth=size*.11;}
     c.fillStyle=l.type==="line"?d.theme.ink:"#171f1e";
     for(const paint of ["strokeText","fillText"])for(const g of l.glyphs){
       c.save();c.translate(g.baseX,g.baseY);c.rotate(g.a);c[paint](g.char,0,0);c.restore();
@@ -84,7 +86,7 @@ function inkContours(c,d,geo){
   }
   if(cuts){
     penLayer.globalAlpha=1;penLayer.globalCompositeOperation="destination-out";
-    penLayer.lineCap="butt";penLayer.lineWidth=geo.size*.93;penLayer.stroke(new Path2D(cuts));
+    penLayer.lineCap="butt";penLayer.lineWidth=geo.size*.68;penLayer.stroke(new Path2D(cuts));
     c.drawImage(penLayer.canvas,0,0);
   }
   penLayer.restore();

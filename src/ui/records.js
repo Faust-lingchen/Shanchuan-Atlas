@@ -24,9 +24,10 @@ function queueSave(){
   saveTimer=setTimeout(()=>keepVersion(true),1800);
 }
 function collectProject(){
-  const detail={tools:workspaceTools(),pending:[...pendingEdits],climateView:climateUI.options(),circulation:circulation.settings(),ecology:ecoUiState(),annotations:markEdits,bands:studio.bands,layers:studio.layers,bar:$("barOn").checked,km:+$("mapKm").value,
+  const detail={png:pngExport.settings(),geography:mapGuides.settings(),tools:workspaceTools(),pending:[...pendingEdits],climateView:climateUI.options(),circulation:circulation.settings(),ecology:ecoUiState(),annotations:markEdits,bands:studio.bands,layers:studio.layers,bar:$("barOn").checked,km:+$("mapKm").value,
     profile,modified,dirty:dirtyMap,tab:tab==="basin"?"relief":tab,localSeed:$("localSeed").value};
-  return {type:"az-relief-4.2",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
+  // Keep the 4.2 snapshot byte layout readable by earlier clients.
+  return {type:"az-relief-4.2",version:"4.3.4",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
     png:base.toDataURL(),cfg:settings(),sea,invert:$("invert").checked,streams:$("streams").checked,
     studio:structuredClone(detail)};
 }
@@ -75,13 +76,13 @@ async function exportProject(){
   if(branch.length)return hint("请先完成或取消未画完的河道。");
   try{
     const doc=await packProject();
-    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.2.0.json");
+    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.3.4.json");
   }catch(e){console.error(e);hint("工程打包失败，建议检查可用内存。");}
 }
 async function floatPackage(){
   if(!model)return;
   const grid={format:"Float32-LE",units:"m",rowOrder:"north-to-south",water:0,w,h,mapWidthKm:kmStep()*w};
-  Object.assign(grid,{cfg:settings(),sim:simConfig(),topography:readTopo()});
+  Object.assign(grid,{geography:mapGuides.settings(),cfg:settings(),sim:simConfig(),topography:readTopo()});
   grid.samples=await encoded([model.meters]);
   download(new Blob([JSON.stringify(grid)],{type:"application/json"}),"heights-f32.json");
 }
@@ -112,13 +113,15 @@ async function restoreModel(doc,id){
     for(let i=0;i<n;i++)if((!m.mask[i]&&m.habitat[i])||(m.habitat[i]&&dominantHabitat(m.habitat[i])!==m.biome[i]))throw Error("Invalid habitat");
   }
   const climate={...doc.cfg,...doc.sim,...s.climate};
-  m.climate={lat:numIn(climate.lat,-45,45,22),season:numIn(climate.season,-1,1,0),current:numIn(climate.current,-100,100,0)};
+  // The applied bounds can differ from the pending settings in a saved edit.
+  const applied=s.climate?.latN!=null?s.climate:s.climate?.lat!=null?{lat:numIn(s.climate.lat,-45,45,22)}:doc.cfg;
+  m.climate={...latitudeBounds(applied),season:numIn(climate.season,-1,1,0),current:numIn(climate.current,-100,100,0)};
   m.ecoSpec=validEcoSpec(s.ecoSpec||{seed:doc.cfg.seed});
   if(m.habitat&&s.ecoSpec?.boundary==null)m.ecoSpec.boundary=s.ecoSpec?.cleanWetlands===true?0:-1;
   if(linked){
     const p=s.link.spec;
     if(!p||!m.habitat)throw Error("Missing climate state");
-    const spec={lat:m.climate.lat,current:m.climate.current,season:numIn(p.season,-1,1,0),
+    const spec={...latitudeBounds(m.climate),current:m.climate.current,season:numIn(p.season,-1,1,0),
       turn:numIn(p.turn,-90,90,0),terrain:numIn(p.terrain,0,100,85),monsoon:numIn(p.monsoon,0,100,35),strength:numIn(p.strength,10,100,100)};
     const base={temperature:new Int8Array(bytes.buffer,offset,n).slice(),rainfall:bytes.slice(offset+n,offset+2*n),
       biome:bytes.slice(offset+2*n,offset+3*n),ecoSpec:validEcoSpec(s.link.ecoSpec)};
@@ -134,7 +137,7 @@ async function restoreModel(doc,id){
   $("save").disabled=false;document.querySelectorAll("#menu button").forEach(b=>b.disabled=false);
   const next=["relief","topo","rain","biome","elev","temp","climate"].includes(doc.studio.tab)?doc.studio.tab:"relief";
   if(next==="climate"&&m.link){switchPane("simulation");show("climate");}
-  else if(next==="topo")switchPane("atlas");else if(next==="biome")switchPane("ecology");else show(next);
+  else if(next==="temp")mapGuides.open();else if(next==="topo")switchPane("atlas");else if(next==="biome")switchPane("ecology");else show(next);
   afterModel();updateTopoPanel();
   if(doc.studio.dirty){
     const edits=doc.studio.pending;

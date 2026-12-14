@@ -13,3 +13,5 @@
   box-shadow: 0 0 0 1px #276958; border-radius: 3px; padding: .08em .17em; z-index: 20;
 }
 
+/* Hover is a preview-only state, never part of exported SVG or PNG. */
+#vectorSheet #contour-lines path.reading { stroke:#c21763; opacity:1 }

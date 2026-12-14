@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山川图志 4.2 正式版 · Shanchuan Atlas</title>
+<title>山川图志 4.3.4 正式版 · Shanchuan Atlas</title>
 <script>try{if(localStorage.getItem('azgaar-relief-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>/*STYLE*/</style>
 <header>
@@ -8,19 +8,26 @@
       <path d="M4 23A15 15 0 1 1 32 23M7 27Q18 38 29 27M2 24l11-15 11 15H2ZM19 17l4-6 11 13H24M9 15l4 2 3-3M13 28h10"/>
       <circle cx="18" cy="8" r="1.6" fill="currentColor" stroke="none"/>
     </svg>
-    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.2.0 正式版">4.2<span> 正式版</span></span><span class="divider"></span>
+    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.3.4 正式版">4.3.4<span> 正式版</span></span><span class="divider"></span>
     <button class="iconBtn" id="drawerToggle" type="button" aria-label="收起属性面板" title="收起属性面板" aria-expanded="true" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M16 9l-3 3 3 3"/></svg></button>
   </div>
-  <div id="tabs" role="group" aria-label="地图视图"><button data-tab="relief" class="active">地形</button><button data-tab="topo">分层设色</button><button data-tab="biome">生态</button><button data-tab="rain">降水</button><button data-tab="elev">高程</button><button data-tab="mask">海陆</button><button data-tab="source">原图</button></div>
+  <div id="tabs" role="group" aria-label="地图视图"><button data-tab="relief" class="active">地形</button><button data-tab="topo">分层设色</button><button data-tab="biome">生态</button><button data-tab="rain">降水</button><button data-tab="temp">等温线</button><button data-tab="elev">高程</button><button data-tab="mask">海陆</button><button data-tab="source">原图</button></div>
   <div class="utilities">
     <span id="saveStatus" role="status"></span>
     <button type="button" class="iconBtn" id="themeToggle" title="切换到浅色主题" aria-label="切换到浅色主题"><svg aria-hidden="true" class="icon sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg aria-hidden="true" class="icon moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg></button>
     <button class="iconBtn help" id="help" aria-label="使用说明" title="使用说明" aria-controls="guide"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.6 2.5q-1.6.9-1.6 2.5m0 3h.01"/></svg></button>
     <div id="downloads"><button id="save" disabled aria-label="导出地图" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>导出地图</span><svg aria-hidden="true" class="icon caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <nav hidden id="menu" aria-label="导出地图">
+        <div id="pngOptions">
+          <div class="pngSetting"><label for="pngScale">PNG 分辨率</label>
+          <select id="pngScale"><option value="1">原尺寸 · 1×</option><option value="2">精细 · 2×</option><option value="4">高清 · 4×</option><option value="8">超清 · 8×</option><option value="custom">自定义长边</option></select></div>
+          <div id="pngCustom" class="pngSetting" hidden><label for="pngLong">长边 / px</label><input id="pngLong" type="number" min="64" max="16384" step="1" value="8192" required></div>
+          <output id="pngSize" for="pngScale pngLong" aria-live="polite"></output>
+          <small id="pngPrint"></small>
+        </div>
         <div class="menuTitle">图像导出</div>
         <button data-file="view">当前视图 <span class="badge PNG">PNG</span></button>
-        <button data-file="atlasHD">高清矢量渲染 <span class="badge PNG">PNG</span></button>
+        <button data-file="atlasHD">高清矢量渲染 <small id="pngAtlasScale"></small><span class="badge PNG">PNG</span></button>
         <button data-file="plate">晕渲地形图（含图例） <span class="badge PNG">PNG</span></button>
         <button data-file="isoPng">透明等高线 <span class="badge PNG">PNG</span></button>
         <button data-file="water">透明河流图层 <span class="badge PNG">PNG</span></button>
@@ -122,6 +129,19 @@
 <div id="profileGraph"></div>
 <div class="row buttons"><button id="chartExport">剖面 SVG</button><button id="profileCSV">采样 CSV</button></div>
 </section>
+<section id="geoPanel">
+<h2>经纬网<label><input type="checkbox" id="gridOn">显示</label></h2>
+<div id="boundsSurvey"></div>
+<div class="row"><label for="gridStep">网格间隔</label><select id="gridStep"><option value="0">自动</option><option value="1">1°</option><option value="2">2°</option><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="30">30°</option></select></div>
+<div class="row"><label><input type="checkbox" id="gridLabels" checked>度数标注</label><button id="gridSvg">经纬网 SVG</button></div>
+<p id="geoExtent" class="note"></p>
+<details id="legacyCoords"><summary>旧版参数换算</summary>
+<p>修改中心纬度会切换到旧版的 84° 纬度跨度。经度跨度留空时按画幅比例换算。</p>
+<div class="row"><label for="gridLatitude">中心纬度 / °</label><input id="gridLatitude" type="number" min="-45" max="45" step="1" value="22"></div>
+<div class="row"><label for="longitude">中心经度 / °</label><input id="longitude" type="number" min="-180" max="180" value="0" step="0.1"></div>
+<div class="row"><label for="lonSpan">经度跨度 / °</label><input id="lonSpan" type="number" min="1" max="360" step="0.1" placeholder="自动"></div>
+</details>
+</section>
 <section><h2>流域与分水岭</h2>
 <button id="catchments" class="action">计算并查看流域</button>
 <div class="row"><label><input id="showDivides" type="checkbox" checked>分水岭</label><button id="backView">返回地形</button></div>
@@ -173,7 +193,7 @@
 <div class="pen" id="topoCoastWidthRow"><label for="topoCoastWidth">海岸线</label><input type="range" id="topoCoastWidth" min="0" max="300" step="5" value="100"><output id="topoCoastWidthVal" for="topoCoastWidth">100%</output></div>
 </div>
 <div class="row buttons"><button id="atlasDownload">整图 SVG ↓</button><button id="hdDownload">高清 PNG ↓</button></div>
-<div class="row"><label><input type="checkbox" id="topoKeyExport" checked>附图例</label><select aria-label="高清 PNG 尺寸" id="topoRatio"><option value="2">2 倍 PNG</option><option selected value="4">4 倍 PNG</option></select></div>
+<div class="row"><label><input type="checkbox" id="topoKeyExport" checked>附图例</label><select aria-label="高清 PNG 尺寸" id="topoRatio"><option value="2">2 倍 PNG</option><option selected value="4">4 倍 PNG</option><option value="8">8 倍 PNG</option></select></div>
 <p id="vectorHelp"></p><div id="topoKey"></div>
 </section>
 <section><h2>等高线<label><input type="checkbox" id="topoLines" checked>显示</label></h2>
@@ -190,6 +210,7 @@
 <label class="slider">字号<output id="markFontVal"></output><input type="range" id="markFont" min="5" max="18" step=".5" value="8.5"></label>
 <div class="row"><label><input type="checkbox" id="markCurve" checked>沿线弯排</label><label><input type="checkbox" id="markGap" checked>线条断开</label></div>
 <div class="row"><label><input type="checkbox" id="markBalance" checked>均衡各海拔</label><label><input type="checkbox" id="markPeaks" checked>山峰标高</label></div>
+<div class="row"><label title="数字放不下时，移至附近空白处并连回原位置"><input type="checkbox" id="markLeaders" checked>密集处引线</label><label title="鼠标移近等高线时在状态栏读出该线高程"><input type="checkbox" id="markProbe" checked>悬停读数</label></div>
 <label class="slider">山峰下限<output id="markMinVal"></output><input type="range" id="markMin" min="0" max="9000" step="100" value="1500"></label>
 <label class="slider">最多标峰<output id="markLimitVal"></output><input type="range" id="markLimit" min="1" max="40" value="10"></label>
 <div id="markReport" class="note" aria-live="polite"></div>
@@ -219,6 +240,18 @@
 <div id="layerStatus"></div>
 <p>按住空格拖动平移，滚轮缩放。图层叠加只在这里显示，生成后自动隐藏。可在导出菜单保存未生成的工程。</p></section></div>
 <div id="simulation" hidden>
+<section id="thermalPanel">
+<h2>等温线图<button id="openThermal" type="button">查看地图</button></h2>
+<div class="row"><label for="season">地图季节</label><select id="season"><option value="0">年平均</option><option value="1">七月</option><option value="-1">一月</option></select></div>
+<button id="applySeason" class="action" type="button" hidden>应用季节，重算气候与生态</button>
+<div class="row"><label for="isoInterval">等温距</label><select id="isoInterval"><option value="2">2 °C</option><option value="5" selected>5 °C</option><option value="10">10 °C</option></select></div>
+<div class="row"><label for="isoBase">底图</label><select id="isoBase"><option value="temp">气温设色</option><option value="relief">地形晕渲</option><option value="paper">素色陆地</option></select></div>
+<div class="flowModes"><label><input id="isoVisible" type="checkbox" checked>等温线</label><label><input id="isoLabels" type="checkbox" checked>温度注记</label></div>
+<div class="flowModes"><label title="密集区域用细线将温度连回对应的等温线"><input id="isoLeaders" type="checkbox" checked>密集处引线</label><label title="指向等温线时高亮同温线并在底栏读数"><input id="isoProbe" type="checkbox" checked>悬停读数</label></div>
+<div class="row"><label><input id="isoSmooth" type="checkbox" checked>平滑线条</label><span class="zeroKey">0 °C 线</span></div>
+<p id="isoStatus" class="note" role="status">生成后可查看陆地等温线。</p>
+<div class="row buttons"><button id="isoMapPng">等温线图 PNG</button><button id="isothermSvg">透明 SVG</button></div>
+</section>
 <section id="climatePanel">
 <h2>环流气候联动<label><input id="climateLink" type="checkbox" disabled aria-controls="climateDetail">启用</label></h2>
 <p id="climateIntro">根据下方风场和洋流更新气温、降水与生态。关闭可恢复原值，地形和河网不变。</p>
@@ -272,7 +305,6 @@
 <p id="demInfo">仅在有积水条件的洼地造湖。设为 0 可保留底图原有水域。灰度高度图保留原始地形，停用自动造山、侵蚀和造湖。</p>
 </section>
 <section><h2>气候</h2>
-<div class="row"><label for="season">季节</label><select id="season"><option value="0">年平均</option><option value="1">七月</option><option value="-1">一月</option></select></div>
 <label class="slider">季风强度<output></output><input type="range" id="monsoon" min="0" max="100" value="35"></label>
 <label class="slider">沿岸洋流影响<output></output><input type="range" id="current" min="-100" max="100" value="0"></label>
 <p>负值模拟寒流降温减湿，正值模拟暖流增温增湿。保留高程与河道。</p>
@@ -293,16 +325,30 @@
 <label class="slider">地形起伏<output></output><input type="range" min="25" max="155" value="100" id="amplitude"></label>
 <label class="slider">降水量<output></output><input type="range" min="25" max="220" value="110" id="rain"></label>
 <label class="slider">河网密度<output></output><input type="range" min="15" max="225" value="95" id="density"></label>
-<label class="slider">中心纬度<output></output><input type="range" min="-45" max="45" value="22" id="lat"></label>
+<label class="slider" hidden>中心纬度<output></output><input type="range" min="-90" max="90" step="any" value="22" id="lat"></label>
+<div id="boundsHome">
+<div id="geoBounds" role="group" aria-labelledby="boundsTitle">
+<div class="boundsTitle"><strong id="boundsTitle">经纬度范围</strong><button id="worldExtent" type="button">全球</button><button id="defaultExtent" type="button">默认</button></div>
+<div class="edgeInputs">
+<label>北界<input id="latN" type="number" min="-90" max="90" step="any" value="64" required>°</label>
+<label>南界<input id="latS" type="number" min="-90" max="90" step="any" value="-20" required>°</label>
+<label>西界<input id="lonW" type="number" min="-180" max="180" step="any" value="-90" required>°</label>
+<label>东界<input id="lonE" type="number" min="-180" max="180" step="any" value="90" required>°</label>
+</div>
+<p class="boundsTip">北纬、东经填正数，南纬、西经填负数。</p>
+<p id="boundsStatus" role="status" aria-live="polite"></p>
+<button id="applyLatitude" type="button" class="action" hidden>应用范围，重算气候与生态</button>
+</div>
+</div>
 <div class="row buttons"><button id="newRain">重算降水</button><button id="openRebuild">图层重算</button></div>
 </section></div></div>
 <div class="go"><button id="ecoRoll" hidden>重新生成生态</button><button id="studioSave" hidden>下载工程 JSON</button><button id="run">生成地形与河流</button></div></aside>
 <article>
 <div class="mapframe">
-<div class="tools glass" role="group" aria-label="河流显示">
-<label><input id="streams" type="checkbox" checked>河流</label><input type="range" title="河流线宽" aria-label="河流线宽" min="40" max="260" id="weight" value="94"><output for="weight" id="weightReadout">94%</output><button id="flowOpen" title="显示环流并打开模拟面板" aria-pressed="false" aria-controls="flowPanel"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h10a3 3 0 1 1-3 3"/></svg>环流</button></div>
+<div class="tools glass" role="group" aria-label="地图叠加层">
+<label><input id="streams" type="checkbox" checked>河流</label><input type="range" title="河流线宽" aria-label="河流线宽" min="40" max="260" id="weight" value="94"><output for="weight" id="weightReadout">94%</output><button id="flowOpen" title="显示环流并打开模拟面板" aria-pressed="false" aria-controls="flowPanel"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h10a3 3 0 1 1-3 3"/></svg>环流</button><button id="gridToggle" type="button" aria-label="经纬网" aria-pressed="false" title="显示经纬网，参数在测绘面板"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.4" ry="9.4"/><path d="M3 12h18M5 6.3Q12 10 19 6.3M5 17.7Q12 14 19 17.7"/></svg><span>经纬网</span></button></div>
 <div id="north"><b>N</b><svg width="25" height="36" viewBox="0 0 25 36"><path d="M12 1L2 33 12 25 22 33Z" fill="white" stroke="currentColor"/><path d="M12 1L2 33 12 25Z" fill="currentColor"/></svg></div>
-<div id="stage"><div id="paper"><canvas id="map"></canvas><canvas id="lines"></canvas><div id="vectorSheet" hidden></div><div id="flowOverlay" aria-hidden="true" hidden></div><canvas id="protected" hidden></canvas><canvas id="draft" hidden></canvas><canvas id="guides" hidden></canvas></div>
+<div id="stage"><div id="paper"><canvas id="map"></canvas><canvas id="lines"></canvas><div id="vectorSheet" hidden></div><div id="flowOverlay" aria-hidden="true" hidden></div><div id="gridOverlay" hidden aria-hidden="true"></div><div id="isothermOverlay" hidden aria-hidden="true"></div><canvas id="protected" hidden></canvas><canvas id="draft" hidden></canvas><canvas id="guides" hidden></canvas></div>
 <div id="hint" class="glass" role="status" hidden></div>
 <div id="busy" class="glass" role="status" hidden><div class="loader"></div><span id="phase">正在生成</span></div>
 </div>
@@ -311,8 +357,18 @@
 </div></div>
 <footer><svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17l6-11 4 7 3-4 7 10H2ZM6 10l2 2 2-2"/></svg><span id="stats">等待底图</span><span class="location"><svg aria-hidden="true" class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span id="coords"></span></span></footer>
 </article></main>
-<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.2 正式版 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="pngProgress" aria-labelledby="pngPhase">
+  <h2 id="pngPhase">正在准备 PNG</h2>
+  <progress id="pngMeter" max="100" value="0"></progress>
+  <div class="pngSetting"><span id="pngCount" role="status"></span><button id="pngStop" type="button">取消导出</button></div>
+</dialog>
+<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.3.4 正式版 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p>从「底图」载入图片或工程，按顶部标签切换地图视图。再次点击已选工作区可收起属性面板。使用顶栏的日月图标切换主题。</p>
+<p>4.3.4　等温线数字自动避开邻线，密集处可用引线连接，空间不足时会减少数字。悬停在等温线旁可高亮同温线，底栏会同时显示线温和当地格点气温。关闭温度注记也可悬停读数。</p>
+<p>4.3.3　高程数字自动避开相邻等高线，放不下时用细引线指向原线或峰顶。关闭「密集处引线」可只保留有空位的自动注记。手动放置的数字优先保留。在分层设色图上把鼠标移到线旁，底栏分别显示等高线高程和当地地面海拔，矢量预览还会点亮同一海拔的线。</p>
+<p>4.3.2　「导出地图」可选 1、2、4、8 倍或自定义长边。选择「当前视图」会输出完整图幅及当前可见的地图图层。高清矢量渲染默认使用「等高」中的倍率，可在导出菜单改选其他尺寸。大图分块写入，可随时取消。高倍率会重新绘制线条与文字，原始高程和气候网格精度保持不变。</p>
+<p>4.3　点顶栏「等温线」，在「模拟」中设置等温距、底图和标注。加粗深蓝线为 0 °C。只绘制陆地，平滑只改变显示。切换地图季节后请点击「应用季节」。若已启用气候联动，可将环流季节设为「跟随地图」。</p>
+<p>点击画布上方的地球按钮切换经纬网。在「底图」或「测绘」填写北界、南界、西界和东界。北纬、东经为正，南纬、西经为负。西界 170、东界 −170 表示跨 180° 的 20° 区域。改动纬度后点击「应用范围」，保留已有高程和河网。平面比例尺独立校准。「当前视图」包含已显示的图层。</p>
 <p>4.2　打开 JSON 时按工程恢复参数，在“底图 → 当前工程参数”查看。旧文件缺项用默认值补齐。图片不含工程参数，请核对海陆与高度识别，再生成地形。仅有底图和参数的旧工程将按当前版本生成。也可以打开浮点高程包 JSON，保留原始海拔并补算河网、气候和生态。</p>
 <p>在“存档 → 图层重算”选择要更新的数据。全部派生图层保留现有高程、河道、锁区和手动注记。降水与气温按现有高程采样，单独重算后可再更新生态。重算河网会替换手绘河线。海洋分层在“等高”中设置，根据近岸距离和海底起伏估计相对水深，内陆湖单独着色。</p>
 <p>4.1　在“模拟”中开启“环流气候联动”，可对照原始、联动和变化三种视图。暖流向沿海输送热量和水汽，寒流减弱水汽补给，山地抬升造成迎风多雨和背风雨影。气温以 °C 表示，降水为相对指数。比例按陆地像素计，生态变化图只突出主导类型改变的区域。</p>

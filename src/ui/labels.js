@@ -122,16 +122,25 @@ function overStream(l,size,water){
   }
   return false;
 }
-function autoMarks(d,paths,size){
+function autoMarks(d,paths,size,room){
   const every=markLevel(d),density=Number(d.cfg.markDensity)/100;
   const gap=size*Math.max(2.95,5.25/Math.sqrt(density)),step=Math.max(3,size*.88);
-  const water=channelPixels(),chosen=findSummits(d,size),levels=new Map(),quota=new Map(),filled=new Map();
+  const water=channelPixels(),chosen=[],levels=new Map(),quota=new Map(),filled=new Map();
+  const leaders=[];
+  for(const summit of findSummits(d,size)){
+    const safe=placePoint(summit.x,summit.y,summit.iso,"peak",size,a=>
+      !room.clear(a,size)||overStream(a,size,water)||chosen.some(b=>leaderConflict(a,b,size)));
+    const peak=safe||(d.cfg.markLeaders&&openCallout([summit],size,room,water,chosen,10.4));
+    if(peak)chosen.push(peak);
+  }
   function reserve(l){
+    if(l.detached)leaders.push(l);
     const key=Math.floor(l.tx/gap)+Math.floor(l.ty/gap)*100000;
     if(!filled.has(key))filled.set(key,[]);
     filled.get(key).push(l);
   }
   function blocked(l,priority){
+    if(leaders.some(b=>leaderConflict(l,b,size)))return true;
     const col=Math.floor(l.tx/gap),row=Math.floor(l.ty/gap);
     for(let u=col-2;u<=col+2;u++)for(let v=row-2;v<=row+2;v++){
       const cell=filled.get(u+v*100000);
@@ -162,25 +171,46 @@ function autoMarks(d,paths,size){
     quota.set(chain,Math.max(1,Math.round(line.len*density/(size*23))));
   }
   const buckets=[...levels].filter(([,a])=>a.length).sort((a,b)=>a[1].length-b[1].length||b[0]-a[0]);
+  if(d.cfg.markBalance)buckets.sort(([a],[b])=>Number(a%d.major!==0)-Number(b%d.major!==0));
   for(const [,list] of buckets)list.sort((a,b)=>a.score-b.score);
   const limit=Math.min(850,Math.max(4,Math.round(w*h/(size*size)*.010*density)));
   const perLevel=new Map();
-  function take(l,priority=false){
-    if(!quota.get(l.chain)||blocked(l,priority))return false;
+  function accept(l){
     perLevel.set(l.iso,(perLevel.get(l.iso)||0)+1);
     chosen.push(l);reserve(l);quota.set(l.chain,quota.get(l.chain)-1);return true;
   }
+  function take(l,priority=false){
+    return quota.get(l.chain)>0&&!blocked(l,priority)&&room.clear(l,size)&&accept(l);
+  }
+  const peaks=chosen.length,peakLeaders=leaders.length;
+  const total=limit+peaks,calloutCap=d.cfg.markLeaders?Math.min(32,Math.ceil(limit*.24)):0;
   // Give scarce, high contours a chance before the long lowland rings.
   if(d.cfg.markBalance)for(const [,list] of buckets){
-    if(chosen.length>=limit+ +d.cfg.markLimit)break;
-    for(const l of list)if(take(l,true))break;
+    if(chosen.length>=total)break;
+    if(list.some(l=>take(l,true)))continue;
+    // Only scarce levels get one callout. Never move every rejected
+    // candidate off its line or fill an entire valley with leaders.
+    if(leaders.length-peakLeaders>=Math.min(calloutCap,12))continue;
+    const a=openCallout(list,size,room,water,chosen,8.3);
+    if(a)accept(a);
   }
   const all=buckets.flatMap(([,list])=>list).sort((a,b)=>a.score-b.score);
-  const total=limit+chosen.filter(l=>l.type==="peak").length;
   const cap=d.cfg.markBalance&&buckets.length>=3?Math.max(3,Math.round(limit*.16)):limit;
   for(const l of all){
     if(chosen.length>=total)break;
     if((perLevel.get(l.iso)||0)<cap)take(l);
+  }
+  // Fill unlabelled regions with short leaders only, once per vicinity.
+  // Respect the density budget even when every minor contour is requested.
+  const tried=new Set();
+  for(const l of all){
+    if(chosen.length>=total||leaders.length-peakLeaders>=calloutCap||tried.size>=500)break;
+    if(!quota.get(l.chain)||(perLevel.get(l.iso)||0)>=cap||blocked(l,false))continue;
+    const cell=Math.floor(l.x/(size*1.6))+100000*Math.floor(l.y/(size*1.6));
+    if(tried.has(cell))continue;
+    tried.add(cell);
+    const a=openCallout([l],size,room,water,chosen,3.7);
+    if(a&&!blocked(a,false))accept(a);
   }
   return chosen;
 }
@@ -220,7 +250,7 @@ function applyManualMarks(d,paths,base,size){
   }
   const keep=base.filter(a=>{
     if(markEdits.hidden.some(p=>p.iso===a.iso&&p.type===a.type&&Math.hypot(p.x-a.x,p.y-a.y)<size*2.3))return false;
-    return !manual.some(p=>Math.hypot(p.tx-a.tx,p.ty-a.ty)<size*2.8||
+    return !manual.some(p=>Math.hypot(p.tx-a.tx,p.ty-a.ty)<size*2.8||leaderConflict(p,a,size)||
        (a.type===p.type&&p.iso===a.iso&&Math.hypot(a.x-p.x,a.y-p.y)<size*3));
   });
   return keep.concat(manual);
@@ -228,13 +258,20 @@ function applyManualMarks(d,paths,base,size){
 let markCache=null;
 function markLayout(d,paths){
   const size=markSize(d),cfg=d.cfg;
-  if(!cfg.topoLabels||!cfg.topoLines)return {labels:[],size,paths};
+  if(!cfg.topoLines||!cfg.topoLabels)return {labels:[],size,paths};
   const key=[!!d.byLevel,d.step,d.major,cfg.topoOnly,cfg.markEvery,cfg.markDensity,cfg.markFont,cfg.markPeaks,
-    cfg.markMin,cfg.markLimit,cfg.markBalance,cfg.markCurve,$("weight").value,$("taper").value].join("|");
-  if(!markCache||markCache.z!==d.z||markCache.key!==key){
-    markCache={key,z:d.z,base:autoMarks(d,paths,size)};
+    cfg.markMin,cfg.markLimit,cfg.markBalance,cfg.markCurve,cfg.markLeaders,cfg.topoMinorWidth,cfg.topoMajorWidth,
+    cfg.topoFit,$("weight").value,$("taper").value].join("|");
+  const source=d.byLevel||d.paths;
+  if(!markCache||markCache.source!==source||markCache.key!==key||markCache.rivers!==model.rivers){
+    const room=contourIndex(d,paths);
+    markCache={key,source,rivers:model.rivers,room,base:autoMarks(d,paths,size,room)};
   }
   const labels=applyManualMarks(d,paths,markCache.base,size);
-  for(const l of labels)l.glyphs=glyphsFor(l,size);
-  return {labels,size,paths};
+  for(const l of labels){
+    l.glyphs=glyphsFor(l,size);
+    // Respect explicit pins, but never erase other lines for a forced pin.
+    if(l.pin!=null&&l.type==="line"&&!l.detached)l.tight=!markCache.room.clear(l,size);
+  }
+  return {labels,size,paths,room:markCache.room};
 }

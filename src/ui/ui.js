@@ -29,7 +29,7 @@ let w,
   readID = 0;
 const sliders = ["threshold", "clean", "amplitude", "rain", "density", "lat", "weight"];
 const params = ["points", "seed", "mode", ...sliders],
-  settings = () => Object.fromEntries(params.map((k) => [k, ["mode", "seed"].includes(k) ? $(k).value : +$(k).value]));
+  settings = () => ({...Object.fromEntries(params.map((k) => [k, ["mode", "seed"].includes(k) ? $(k).value : +$(k).value])),...mapGuides.bounds()});
 const bioNames = [
   "水域",
   "热沙漠",
@@ -100,6 +100,7 @@ function resetResult() {
   clearVectorSheet();
   resetModelTools();
   model = null;
+  mapGuides.clear();
   circulation.invalidate();climateUI.update();
   $("scaleBar").hidden=true;
   topoCache = null;
@@ -155,6 +156,7 @@ function update() {
           : Math.abs(+a.value) + "° " + (+a.value > 0 ? "N" : "S")
         : a.value + (k === "threshold" ? "" : k === "clean" ? " px" : "%");
   }
+  mapGuides.syncClimate();
   $("swatch").style.backgroundColor = "rgb(" + sea.join(",") + ")";
 }
 // Morphological closing with separable, constant-cost sliding windows.
@@ -351,6 +353,7 @@ async function readFile(f) {
       reader.readAsDataURL(f);
     }
   } catch (error) {
+    if(error.message==="Invalid latitude bounds")return hint("工程纬度范围无效，北界须大于南界并位于 ±90° 内。",6000);
     if(error.message==="Invalid snapshot")return hint("快照缺少高程数据或河道记录，请检查备份。当前工程未替换。",6500);
     hint("请选择 PNG、JPG、WebP，或由本工具保存的工程或浮点高程 JSON。");
   }
@@ -361,6 +364,7 @@ function run(job="full",region=null) {
     return;
   }
   if (!mask) return;
+  if(!mapGuides.valid())return;
   hint("");
   picking = false;
   stage.style.cursor = "";
@@ -406,7 +410,7 @@ function run(job="full",region=null) {
       $("visible").checked = false;
       repaint();
     }
-    show(pane==="ecology"?"biome":preferTopo ? "topo" : "relief");
+    show(pane==="ecology"?"biome":tab==="temp"?"temp":preferTopo ? "topo" : "relief");
     updateTopoPanel();
     afterModel();
     $("save").disabled = false;
@@ -457,7 +461,7 @@ function run(job="full",region=null) {
 }
 function paint(c, type) {
   if(type==="biome")return paintEcology(c);
-  if(type==="temp")return climateUI.paintTemperature(c);
+  if(type==="temp")return mapGuides.backdrop(c);
   let b = ctx(c);
   if (type === "source") {
     b.clearRect(0, 0, w, h);
@@ -509,6 +513,7 @@ function show(t) {
   }
   hideVectorSheet();
   tab = t;
+  mapGuides.refresh();
   circulation.sync();
   stage.classList.toggle("eco-view",t==="biome");
   if(model&&pane==="survey"&&t!=="basin"){if(surveyMode==="basin")surveyMode="measure";surveyButtons();redrawDraft();}
@@ -536,7 +541,7 @@ function show(t) {
   const bar = (a, b, colors) =>
     a + '<em style="background:linear-gradient(to right,' + colors.join(",") + ')"></em>' + b;
   $("legend").innerHTML =
-    t === "temp" ? climateUI.temperatureKey() : t === "source"
+    t === "temp" ? mapGuides.legend() : t === "source"
       ? "原始底图"
       : t === "mask"
         ? "■ 海洋　□ 陆地"

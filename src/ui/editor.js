@@ -54,6 +54,7 @@ function applyMask(source) {
 function switchPane(next) {
   leaveStudio(next);
   pane = next;
+  mapGuides.place(next);
   if(next==="ecology"&&model){picking=false;hint("");show("biome");}
   if (next === "atlas") {
     preferTopo = true;

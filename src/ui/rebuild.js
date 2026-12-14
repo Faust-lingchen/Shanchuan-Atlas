@@ -16,6 +16,7 @@ function rebuildState(){
   const k=$("rebuildTarget").value,busy=!!worker;
   $("rebuildTarget").disabled=busy||!model;
   $("rebuildNow").disabled=busy||!mask;
+  $("applySeason").disabled=$("applyLatitude").disabled=busy||!model;
   $("newRain").disabled=$("newWeather").disabled=$("showTemp").disabled=busy||!model;
   $("rebuildNow").textContent=!model?"从底图生成地图":k==="all"?"更新全部派生图层":
     k==="route"||k==="full"?"继续并确认":"重算所选图层";
@@ -38,6 +39,7 @@ function clearAtlas(){
 function requestRebuild(target){
   if(worker||stroke||drawing||branch.length)return hint("请先完成当前操作。");
   if(!model)return startFull();
+  if(!mapGuides.valid())return;
   if(target==="full")return ask("重新生成全图将替换未锁定高程、全部河道和手动注记。确定继续？",()=>run());
   if(target==="route")return $("redrain").click();
   if(target==="atlas"){clearAtlas();switchPane("atlas");return;}
@@ -49,8 +51,10 @@ function requestRebuild(target){
   const {mask,meters,rivers,elevation,link}=model;
   const both=target==="all"||target==="weather",single=target==="rain"||target==="temp";
   const cfg={...settings(),...simConfig()};
+  // A single layer must keep the latitude grid shared by the other layers.
+  if(single)Object.assign(cfg,latitudeBounds(model.climate));
   if(!cfg.seed.trim())cfg.seed=$("seed").value="314159";
-  const climate=both?{lat:cfg.lat,season:cfg.season,current:cfg.current}:model.climate;
+  const climate=both?{...latitudeBounds(cfg),season:cfg.season,current:cfg.current}:model.climate;
   const spec=link&&(both||single)?(both?climateUI.config(climate):link.spec):null;
   const data={target,w,h,mask,cfg,climate,ecology:ecoSettings(),spec,
     ecoClimate:climateUI.ecoClimateFor({climate},spec||link?.spec)};
@@ -86,7 +90,8 @@ function finishRebuild({flow,basins,...next},{target,flowParams}){
   const cleared=applied.filter(k=>pendingEdits.delete(k));
   Object.assign(model,next);
   if(next.ecoSpec)putEcoSpec(next.ecoSpec);
-  const appliedValues=new Map(cleared.map(k=>[k,$(k)?.value]));
+  const appliedValue=k=>k==="lat"?JSON.stringify(mapGuides.bounds()):$(k)?.value;
+  const appliedValues=new Map(cleared.map(k=>[k,appliedValue(k)]));
   let undone=false;
   const bytes=Object.values(old).reduce((n,a)=>n+(a?.byteLength||0),0)+(old.link?w*h*7:0);
   const hadEco=keys.includes("ecoSpec");
@@ -94,7 +99,7 @@ function finishRebuild({flow,basins,...next},{target,flowParams}){
     for(const k of keys)[model[k],old[k]]=[old[k],model[k]];
     for(const [k,v] of appliedValues){
       if(!undone)pendingEdits.add(k);
-      else if(v===$(k)?.value)pendingEdits.delete(k);
+      else if(v===appliedValue(k))pendingEdits.delete(k);
     }
     undone=!undone;
     if(hadEco)putEcoSpec(model.ecoSpec);
@@ -103,7 +108,7 @@ function finishRebuild({flow,basins,...next},{target,flowParams}){
   if(basins){invalidateBasins();installBasins(basins);renderProfile();}
   if(flow)circulation.install(flow,flowParams);
   const views={rain:"rain",temp:"temp",weather:"rain",eco:"biome",depth:"topo",shade:"relief",all:"topo"};
-  refreshDerived(views[target]);
+  refreshDerived(tab==="temp"&&["all","weather"].includes(target)?"temp":views[target]);
   hint(dirtyMap?"图层已更新。另有参数尚未应用，请核对生成设置。":"重算完成，已保留高程与河道。",3000);
 }
 $("rebuildTarget").onchange=rebuildState;
@@ -111,5 +116,5 @@ $("rebuildNow").onclick=()=>requestRebuild($("rebuildTarget").value);
 $("newRain").onclick=()=>requestRebuild("rain");
 $("newWeather").onclick=()=>requestRebuild("weather");
 $("openRebuild").onclick=()=>switchPane("organize");
-$("showTemp").onclick=()=>show("temp");
+$("showTemp").onclick=()=>{ $("isoBase").value="temp"; $("isoVisible").checked=false; mapGuides.open();queueSave(); };
 

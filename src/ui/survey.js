@@ -159,7 +159,5 @@ function paintBasins(){
 function exportBasin(){
   if(!basin)return;
   show("basin");
-  const out=document.createElement("canvas");out.width=w;out.height=h;
-  const c=ctx(out);c.drawImage(canvas,0,0);if(!lines.hidden)c.drawImage(lines,0,0);
-  printScale(c,w,h);out.toBlob(b=>download(b,"basin.png"));
+  return pngExport.run("view");
 }

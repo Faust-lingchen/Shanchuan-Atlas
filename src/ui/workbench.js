@@ -45,7 +45,7 @@
   });
   expand(true);
   tabs.addEventListener("click", e => {
-    if (e.target.closest('[data-tab="topo"],[data-tab="biome"]')) expand(true);
+    if (e.target.closest('[data-tab="topo"],[data-tab="biome"],[data-tab="temp"]')) expand(true);
   });
   function positionTab() {
     const active = tabs.querySelector(".active");
@@ -97,9 +97,11 @@
       menu.hidden = true;
       $("save").focus();
     }
+    if (e.target.matches("input,select")) return;
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
     menu.hidden = false;
+    pngExport.preview();
     const choices = [...menu.querySelectorAll("button:enabled")];
     const i = choices.indexOf(document.activeElement);
     const down = e.key === "ArrowDown";

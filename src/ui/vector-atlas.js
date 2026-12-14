@@ -12,19 +12,13 @@ function clearVectorSheet() {
   svgBox.replaceChildren();
   vectorCache = null;
 }
-function outputSize(scale, legend) {
-  const bottom = legend ? Math.round(w * 122 / 1200) : 0;
-  const height = h + bottom;
-  const k = Math.min(scale, 12288 / Math.max(w,height), Math.sqrt(36000000 / (w * height)));
-  return {width: Math.floor(w*k), height: Math.floor(height*k), bottom};
-}
 function vectorPanel(disabled) {
   $("atlasDownload").disabled = $("hdDownload").disabled = disabled;
   const vector = $("topoMode").value === "vector";
   $("reliefRow").hidden = vector;
   $("curveRow").hidden = !vector;
-  const out = w ? outputSize(+$("topoRatio").value, $("topoKeyExport").checked) : null;
-  $("vectorHelp").textContent = (out ? "高清 PNG　" + out.width + " × " + out.height + " px。 " : "") +
+  const out = w ? pngExport.plan("atlasHD",$("topoRatio").value) : null;
+  $("vectorHelp").textContent = (out ? "高清 PNG　" + out.width + " × " + out.height + (out.limited?" px（尺寸上限）。 ":" px。 ") : "") +
     "两种导出均使用矢量色带，不含像素晕渲。";
 }
 // Add a zero-valued frame even where land reaches an edge of the image.
@@ -106,7 +100,7 @@ function vectorLegend(d,bottom,streams) {
     '<rect width="1200" height="122" fill="#faf9f1"/><rect width="1200" height="2" fill="#244950"/>'+
     '<text x="28" y="43" font-size="23" font-weight="bold">'+(paperMode?"等高线地形图":"分层设色地形图")+'</text>'+
     '<text x="28" y="74" font-size="16">'+(d.cfg.topoLines?(d.cfg.topoOnly?"仅计曲线 "+d.major+" m":"等高距 "+d.step+" m　计曲线 "+d.major+" m"):"海拔分层 / m")+'</text>'+
-    '<text x="28" y="100" font-size="12" letter-spacing="1">山川图志　/　SHANCHUAN ATLAS　4.2</text>'+
+    '<text x="28" y="100" font-size="12" letter-spacing="1">山川图志　/　SHANCHUAN ATLAS　4.3</text>'+
     '<path d="M300 20V101" stroke="#bac9c2"/>'+seaLegendSVG(d);
   if(streams&&!seaColors(d.cfg).length)s+='<path d="M331 49 C351 30 374 65 393 49" fill="none" stroke="#146698" stroke-width="2"/>';
   if(!paperMode) {
@@ -125,12 +119,13 @@ function vectorLegend(d,bottom,streams) {
   }
   return s+"</g>";
 }
-function atlasSVG(d,withLegend=false,scale=1) {
-  const {width,height,bottom}=outputSize(scale,withLegend);
+function atlasSVG(d,withLegend=false) {
+  const bottom=withLegend?Math.round(w*122/1200):0;
+  const width=w,height=h+bottom;
   const streams=$("streams").checked;
   const geo=isoDrawing(d,true),maskCode=markMask(d,geo);
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+w+' '+(h+bottom)+'" shape-rendering="geometricPrecision">',
-    '<title>山川图志 4.2 · '+(d.cfg.topoStyle==="paper"?"等高线":"分层设色")+'地形图</title>',
+    '<title>山川图志 4.3 · '+(d.cfg.topoStyle==="paper"?"等高线":"分层设色")+'地形图</title>',
     '<defs><clipPath id="clip-land" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="'+d.coast+'"/></clipPath>',
     maskCode,'<clipPath id="map-extent"><rect width="'+w+'" height="'+h+'"/></clipPath></defs>',
     '<g id="map-sheet" clip-path="url(#map-extent)">',
@@ -196,29 +191,17 @@ function previewVector(){
     topoLegend(d);
   }
 }
-async function exportVector(type){
+function exportVector(type){
   if(!model||dirtyMap)return hint("请先生成地形。");
-  const png=type!=="atlasSVG",current=type==="view";
-  const scale=type==="atlasHD"?+$("topoRatio").value:1;
-  let url;
+  if(type==="atlasHD")return pngExport.run(type,$("topoRatio").value);
+  if(type==="view")return pngExport.run(type);
   try{
-    const svg=atlasSVG(fittedData(),!current&&$("topoKeyExport").checked,scale);
-    const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"});
-    if(!png)return download(blob,"atlas.svg");
-    const img=new Image();
-    url=URL.createObjectURL(blob);
-    img.src=url;
-    await img.decode();
-    const out=document.createElement("canvas");
-    out.width=img.naturalWidth;out.height=img.naturalHeight;
-    out.getContext("2d").drawImage(img,0,0);
-    const file=await new Promise(resolve=>out.toBlob(resolve,"image/png"));
-    if(!file)throw Error("png");
-    download(file,current?"topo.png":"atlas-"+out.width+"px.png");
+    const svg=atlasSVG(fittedData(),$("topoKeyExport").checked);
+    download(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),"atlas.svg");
   }catch(e){
     console.warn(e);
-    hint(e.message==="vector-density"?"矢量节点过多，请增大等高距或提高高程平滑。":"导出失败，请降低 PNG 倍率或增大等高距。",6000);
-  }finally{if(url)URL.revokeObjectURL(url);}
+    hint(e.message==="vector-density"?"矢量节点过多，请增大等高距或提高高程平滑。":"矢量导出失败。");
+  }
 }
 $("atlasDownload").onclick=()=>exportVector("atlasSVG");
 $("hdDownload").onclick=()=>exportVector("atlasHD");

@@ -56,7 +56,7 @@ const topoThemes = {
 const penKeys = ["topoMinorWidth","topoMajorWidth","topoCoastWidth"];
 const topoDefaults = {
   markEvery:"500",markDensity:"100",markFont:"8.5",markPeaks:true,markBalance:true,
-  markCurve:true,markGap:true,markLimit:"10",markMin:"1500",
+  markCurve:true,markGap:true,markLeaders:true,markProbe:true,markLimit:"10",markMin:"1500",
   topoMinorWidth: "100", topoMajorWidth: "100", topoCoastWidth: "100",
   topoMode: "vector", topoFit: "1", topoKeyExport: true, topoRatio: "4",
   topoStyle: "classic", oceanBands:"5", oceanPalette:"azure",
@@ -307,7 +307,7 @@ function lineSettings(d, main) {
   const factor = Number(main ? d.cfg.topoMajorWidth : d.cfg.topoMinorWidth) / 100;
   return {alpha: d.ink * (main ? 0.93 : 0.54), width: standard * factor};
 }
-function renderTopo(c, d) {
+function renderTopo(c, d, includeLines=true) {
   const im = c.createImageData(w, h),
     a = im.data,
     marine=oceanData(d.cfg),lake=rgb(d.theme.water[1]),swatches=marine?.hex.map(rgb);
@@ -332,7 +332,7 @@ function renderTopo(c, d) {
     a[p + 3] = 255;
   }
   c.putImageData(im, 0, 0);
-  if (d.cfg.topoLines) inkContours(c, d, isoDrawing(d));
+  if (includeLines && d.cfg.topoLines) inkContours(c, d, isoDrawing(d));
 }
 function contourSVG(d) {
   const geo=isoDrawing(d),clips=markMask(d,geo);

@@ -121,14 +121,7 @@ function initEcology(){
   $("ecoApply").onclick=()=>ecoStart(false);
   $("ecoReset").onclick=()=>{putEcoSpec({...ecoDefaults,seed:$("ecoSeed").value});ecoPanelState();queueSave();};
   $("ecoProject").onclick=()=>save("project");
-  $("ecoDownload").onclick=()=>{
-    if(!model||worker)return;
-    const c=document.createElement("canvas");c.width=w;c.height=h;
-    const b=ctx(c);paint(c,"biome");
-    if($("streams").checked)b.drawImage(lines,0,0);
-    printScale(b,w,h);
-    c.toBlob(blob=>blob?download(blob,"ecology.png"):hint("图片导出失败，请降低底图尺寸。"));
-  };
+  $("ecoDownload").onclick=()=>pngExport.run("eco");
   for(const id of ["ecoSeed","ecoBoundary",...Object.values(ecoInputs)])$(id).oninput=ecoPanelState;
   for(const id of ["ecoWidth","ecoShade"])$(id).oninput=()=>{ecoOutputs();previewEcology();};
   for(const key of ["ecoSoft","ecoFlat"])$(key).onclick=()=>{

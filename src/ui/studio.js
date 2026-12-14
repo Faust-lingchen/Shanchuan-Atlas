@@ -16,7 +16,7 @@ function ask(text,action){
   dlg.showModal();
 }
 function initStudio(){
-  initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
+  mapGuides.init();initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
   $("addBand").onclick=()=>{
     const a=studio.bands;
     if(a.length>=48)return hint("最多使用 48 个色阶。");
@@ -63,7 +63,8 @@ function resetStudio(project){
   const list=data.layers;
   const ok=Array.isArray(list)&&list.length===5&&new Set(list.map(l=>l.id)).size===5&&list.every(l=>Object.hasOwn(layerNames,l.id));
   studio={bands:valid?data.bands:defaultBands(),layers:ok?list.map(l=>({id:l.id,on:!!l.on,opacity:numIn(l.opacity,0,100,100)})):makeLayers()};
-  circulation.load(data.circulation);climateUI.load(data.climateView);
+  pngExport.load(data.png);
+  mapGuides.load(data.geography,project?.cfg);circulation.load(data.circulation);climateUI.load(data.climateView);
   loadMarks(data.annotations);loadEcoPanel(data.ecology,project?.cfg?.seed);
   $("mapKm").value=numIn(data.km,1,100000,6000);
   $("barOn").checked=data.bar!==false;
@@ -125,6 +126,7 @@ function confirmMaskChange(action){
 }
 function startFull(){
   if(worker)return cancel();
+  if(!mapGuides.valid())return;
   if(model&&(modified||hasMarkEdits()||locks.some(Boolean)))return ask("重新生成全图将替换未锁定高程、全部河道和手动注记。要保留当前版本，请先下载工程。",()=>run());
   run();
 }
@@ -216,6 +218,7 @@ function layersPanel(){
   });
 }
 function syncLayers(){
+  clearContourProbe();
   if(model){
     if(tab!=="topo"||svgBox.hidden)$("toVector").click();
     else{

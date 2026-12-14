@@ -1,6 +1,6 @@
 let markEdits={pins:[],hidden:[]},markPast=[],markNext=[],markTool="pan",markDrag=null,previewMarks=null;
 const markHelp={
-  pan:"滚轮放大，拖动平移。▲ 标出局部山峰，圆点为手动测点。海拔单位为米。",
+  pan:"指向等高线可在底栏读数。密集处的数字由引线连至对应位置，▲ 为峰顶，单位为米。",
   line:"点击等高线补上沿线数字，自动吸附到最近一条可见等高线。放大后更容易选准。",
   spot:"点陆地放置测点，数值取该点的原始高程。移动数字时测点保持原位。",
   move:"拖动数字。放在原等高线附近会重新贴线，移远时保留原锚点并画引线。",
@@ -14,8 +14,9 @@ function markControls(){
   $("markDensityVal").textContent=$("markDensity").value+"%";
   $("markMinVal").textContent=$("markMin").value+" m";
   $("markLimitVal").textContent=$("markLimit").value;
-  for(const id of ["markEvery","markDensity","markFont","markCurve","markGap","markBalance","markPeaks","markMin","markLimit"])
+  for(const id of ["markEvery","markDensity","markFont","markCurve","markGap","markLeaders","markBalance","markPeaks","markMin","markLimit"])
     $(id).disabled=!active||(["markMin","markLimit"].includes(id)&&!$("markPeaks").checked);
+  $("markProbe").disabled=!$("topoLines").checked;
   $("markUndo").disabled=!markPast.length;$("markRedo").disabled=!markNext.length;
   $("resetMarks").disabled=!hasMarkEdits();
   for(const el of document.querySelectorAll("[data-mark]"))el.disabled=el.dataset.mark!=="pan"&&(!model||!active);
@@ -24,15 +25,18 @@ function markControls(){
 }
 function reportMarks(d){
   const paths=d.paths.filter(l=>!d.cfg.topoOnly||!(l.iso%d.major));
+  clearContourProbe();
   const geo=previewMarks=markLayout(d,paths);
   const enabled=d.cfg.topoLabels&&d.cfg.topoLines;
+  if(!enabled&&d.cfg.topoLines&&d.cfg.markProbe)geo.room=contourIndex(d,paths);
   const invisible=!!d.byLevel&&!labelLayerOn();
   const line=geo.labels.filter(l=>l.type==="line"),count=new Set(line.map(l=>l.iso)).size;
+  const moved=line.filter(l=>l.detached).length;
   const peaks=geo.labels.filter(l=>l.type==="peak").length,spots=geo.labels.length-line.length-peaks;
   const every=markLevel(d),asked=Number(d.cfg.markEvery);
   const info=(asked>1&&asked!==every?"已对齐现有等高线，":"")+"每 "+every+" m · 已标 "+count+" 档";
   $("markReport").textContent=!enabled?"请同时开启等高线与高程注记。":invisible?"标高图层已隐藏，请在图层存档中开启。":
-    info+"\n沿线 "+line.length+" 处　▲ "+peaks+"　● "+spots;
+    info+"\n沿线 "+(line.length-moved)+"　引线 "+moved+"　▲ "+peaks+"　● "+spots;
   $("markSummary").textContent=!enabled||invisible?"已隐藏":line.length+" 处 · "+peaks+" 峰";
   markControls();
 }
@@ -65,7 +69,7 @@ function recallMarks(forward){
 function markAnchor(l){return {type:l.type,iso:l.iso,x:l.x,y:l.y};}
 function hideMark(l){
   if(l.pin!=null)markEdits.pins.splice(l.pin,1);
-  else markEdits.hidden.push(markAnchor(l));
+  else markEdits.hidden.push({...markAnchor(l),...(l.detached?{tx:l.tx,ty:l.ty}:{})});
 }
 function markMouse(e){
   const rect=canvas.getBoundingClientRect(),k=w/rect.width;
@@ -88,11 +92,22 @@ function markDown(e){
   const geo=previewMarks,size=geo.size;
   if(markTool==="line"){
     if(!svgBox.hidden&&!studio.layers.some(l=>l.id==="contour-lines"&&l.on&&l.opacity>0))return hint("请先显示等高线图层。");
+    // Replacing a deleted callout at its former text location should
+    // restore the original contour, even when the text was offshore.
+    const removed=markEdits.hidden.findLast(l=>l.type==="line"&&l.tx!=null&&Math.hypot(l.tx-p.x,l.ty-p.y)<size*.7);
+    if(removed&&closestMarkLine(geo.paths,removed.x,removed.y,2,removed.iso,size,$("markCurve").checked)){
+      editMarks(()=>{markEdits.pins.push(removed);markEdits.hidden.splice(markEdits.hidden.indexOf(removed),1);});
+      return;
+    }
     const a=closestMarkLine(geo.paths,p.x,p.y,Math.max(2,p.k*10),null,size,$("markCurve").checked);
     if(!a)return hint("没有选中等高线，请靠近线条点击。");
     if(a.chain.len<markWidth(a.iso,size)*1.6||!markFits(a,size))return hint("此处空间不足，试试附近较长的线段。");
     if(markEdits.pins.some(l=>Math.hypot((l.tx??l.x)-a.x,(l.ty??l.y)-a.y)<size*2))return hint("太靠近已有的手动标注。");
-    editMarks(()=>markEdits.pins.push(markAnchor(a)));return;
+    const crowded=!geo.room.clear(a,size);
+    const out=crowded&&$("markLeaders").checked&&openCallout([a],size,geo.room,channelPixels(),geo.labels,5);
+    editMarks(()=>markEdits.pins.push({...markAnchor(a),...(out?{tx:out.tx,ty:out.ty}:{})}));
+    if(crowded&&!out)hint("此处线条密集，请用「移动文字」将数字拖至空白处。");
+    return;
   }
   if(markTool==="spot"){
     if(!nearLand(p.x,p.y))return hint("请在陆地上选取测点。");

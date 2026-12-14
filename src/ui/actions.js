@@ -1,4 +1,5 @@
 function applyZoom() {
+  clearContourProbe();
   let k = Math.min((stage.clientWidth - 26) / w, (stage.clientHeight - 26) / h) * zoom;
   left = clamp(left, -w * k * 0.48 - stage.clientWidth * 0.36, w * k * 0.48 + stage.clientWidth * 0.36);
   topY = clamp(topY, -h * k * 0.48 - stage.clientHeight * 0.36, h * k * 0.48 + stage.clientHeight * 0.36);
@@ -63,23 +64,26 @@ stage.onpointermove = (e) => {
     applyZoom();
   }
   const p = mouse(e);
+  let level=null,temperature=null;
+  if(p&&model&&tab==="topo"&&!drag&&!markDrag&&mask[p.i])level=contourReadout(e);
+  else if(p&&model&&tab==="temp"&&!drag&&mask[p.i])temperature=mapGuides.temperatureReadout(e);
+  else clearContourProbe();
   circulation.probe(p);
   if(model?.link&&pane==="simulation")climateUI.probe(p);
   $("coords").textContent = p
-    ? p.x +
-      ", " +
-      p.y +
-      "　" +
+    ? mapGuides.coords(p)+"　" +
       (!mask[p.i]
         ? (tab==="topo" ? oceanReadout(p.i) : "水域")
         : model
-          ? (tab==="climate"?climateUI.readout(p.i):tab==="rain"?"降水指数 "+model.rainfall[p.i]:tab==="temp"?model.temperature[p.i]+" °C":bioNames[model.biome[p.i]]) +
+          ? (level!=null?"等高线 "+level+" m · 地面":tab==="climate"?climateUI.readout(p.i):tab==="rain"?"降水指数 "+model.rainfall[p.i]:tab==="temp"?(temperature==null?"":"等温线 "+temperature+" °C · 格点 ")+model.temperature[p.i]+" °C":bioNames[model.biome[p.i]]) +
             " · " +
             model.meters[p.i].toFixed(1) +
             " m"
           : "陆地")
     : "";
+  if(p)$("coords").textContent+="　("+p.x+", "+p.y+")";
 };
+stage.addEventListener("pointerleave",clearContourProbe);
 stage.onpointerup = stage.onpointercancel = () => {
   drag = null;
   if(pane==="atlas"&&markTool!=="pan"){stage.style.cursor=markTool==="move"?"move":"crosshair";return;}
@@ -129,30 +133,16 @@ function save(type) {
   if(type==="ecoSVG")return exportEcoSVG();
   if ((!model || dirtyMap) && type !== "project") return;
   if(type==="float")return floatPackage();
-  if(type==="view" && circulation.visible())return circulation.exportPNG();
-  if(type==="view" && tab==="basin")return exportBasin();
-  if(type==="atlasSVG" || type==="atlasHD") return exportVector(type);
-  if(type==="view" && tab==="topo" && !$("vectorSheet").hidden) return exportVector("view");
-  if (["plate", "iso", "isoPng"].includes(type)) return topoSave(type);
-  if (type === "project") {
-    return exportProject();
-  } else if (type === "vector") {
-    const svg = riverSVG();
-    download(new Blob([svg], { type: "image/svg+xml" }), "rivers.svg");
-  } else {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    if (type === "view") {
-      ctx(c).drawImage(canvas, 0, 0);
-      if (!lines.hidden) ctx(c).drawImage(lines, 0, 0);
-      printScale(ctx(c),w,h);
-    } else if (type === "water") ctx(c).drawImage(lines, 0, 0);
-    else paint(c, type);
-    c.toBlob((b) => (b ? download(b, (type === "view" ? tab : type) + ".png") : hint("导出失败，请降低图片分辨率。")));
-  }
+  if(type==="atlasSVG")return exportVector("atlasSVG");
+  if(type==="iso")return topoSave(type);
+  if(type==="project")return exportProject();
+  if(type==="vector")return download(new Blob([riverSVG()],{type:"image/svg+xml"}),"rivers.svg");
+  return pngExport.run(type);
 }
-$("save").onclick = () => ($("menu").hidden = !$("menu").hidden);
+$("save").onclick = () => {
+  $("menu").hidden=!$("menu").hidden;
+  if(!$("menu").hidden){pngExport.preview();$("menu").scrollTop=0;}
+};
 document.onclick = (e) => {
   if (!e.target.closest("#downloads")) $("menu").hidden = true;
 };
@@ -168,6 +158,7 @@ document.querySelectorAll("[data-tab]").forEach(
         switchPane("atlas");
         return;
       }
+      if(b.dataset.tab==="temp")return mapGuides.open(true);
       if(b.dataset.tab==="biome"&&model){switchPane("ecology");return;}
       if (pane === "atlas"||pane==="ecology") switchPane("setup");
       show(b.dataset.tab);
@@ -216,6 +207,7 @@ $("dice").onclick = () => {
 $("reset").onclick = () => {
   for (let k of ["seed", "rain", "density", "amplitude", "lat", "weight"]) $(k).value = $(k).defaultValue;
   $("points").value = 50000;
+  mapGuides.resetBounds();
   dirty();
 };
 $("sample").onclick = () => {

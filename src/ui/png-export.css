@@ -1,0 +1,24 @@
+#menu {width:min(300px,94vw)}
+#pngOptions {padding:10px 11px; border-radius:8px; background:var(--tint); border:1px solid var(--tint-edge)}
+.pngSetting {display:flex; align-items:center; justify-content:space-between; gap:6px}
+#pngOptions .pngSetting label {font-size:12px; font-weight:600}
+#pngOptions :is(select,input) {font-size:12px; width:128px; height:29px; min-height:0}
+#pngCustom {margin-top:7px}
+#pngSize, #pngPrint {display:block; font-variant-numeric:tabular-nums; line-height:1.55}
+#pngSize {text-align:left;white-space:normal;margin:6px 0 0; padding:0; font-size:13px; background:none; border:0; color:var(--link)}
+#pngPrint {font-size:11px; color:var(--soft)}
+#pngOptions.warn #pngSize, #pngOptions.warn #pngPrint {color:var(--danger)}
+#menu #pngAtlasScale {margin-right:auto; margin-left:6px; color:var(--muted); font-size:11px}
+#pngOptions+.menuTitle {border:0; margin-top:0}
+#pngProgress {width:min(335px,92vw);padding:20px; border-radius:13px; color:var(--ink); background:var(--bar);border:1px solid var(--edge)}
+#pngProgress h2 {margin:0;font-weight:600}
+#pngMeter {display:block; width:100%;height:6px; border:none; border-radius:6px; overflow:hidden; accent-color:var(--accent); margin:16px 0}
+#pngMeter::-webkit-progress-bar {background:var(--edge)}
+#pngMeter::-webkit-progress-value {background:var(--accent)}
+#pngStop {padding:6px 9px;font-size:12px; border:1px solid var(--edge);border-radius:6px}
+#pngStop:hover {color:var(--danger)}
+#pngCount {font-size:12px; color:var(--soft); font-variant-numeric:tabular-nums}
+@media (max-height:480px) {
+  #pngOptions {padding-block:6px}
+  #pngPrint {display:none}
+}
