@@ -105,10 +105,8 @@ function updateTopoPanel() {
     $(id+"Val").textContent = pct;
     $(id).setAttribute("aria-valuetext", pct);
   }
-  const disabled = !model || dirtyMap;
   paintBands();markControls();oceanKey();
-  vectorPanel(disabled);
-  $("plateDownload").disabled = $("isoDownload").disabled = disabled;
+  vectorPanel();
 }
 function smoothNonzero(z,r,passes){
   const tmp = new Float32Array(z.length);

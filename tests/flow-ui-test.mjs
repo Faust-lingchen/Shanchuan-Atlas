@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -9,14 +10,14 @@ try{
   page.on("pageerror",e=>errors.push(e.message));
   page.setDefaultTimeout(45000);
   const click=selector=>page.click(selector);
-  const ready=()=>page.waitForFunction(()=>!$("flowOverlay").hidden&&!$("flowPng").disabled);
+  const ready=()=>page.waitForFunction(()=>!$("flowOverlay").hidden&&!!circulation.pngLayer());
   const open=async file=>{
     const old=await page.evaluate(()=>readID);
     await page.setInputFiles("#file",file);
     await page.waitForFunction(id=>readID>id&&!!model&&!worker&&$("stats").textContent.includes("恢复"),old);
   };
   const download=async selector=>{
-    const [file]=await Promise.all([page.waitForEvent("download"),click(selector)]);
+    const [file]=await Promise.all([page.waitForEvent("download"),clickExport(page,selector)]);
     return readFileSync(await file.path());
   };
   const digest=()=>page.evaluate(async()=>{
@@ -26,7 +27,7 @@ try{
     return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await new Blob(data).arrayBuffer())));
   });
   const layer=()=>page.locator("#flowOverlay").innerHTML();
-  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await page.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
   if(process.argv[2])await open(process.argv[2]);
   const initial=await digest(),size=await page.evaluate(()=>[w,h]);
@@ -58,7 +59,7 @@ try{
   await click("[data-tab=mask]");
   assert(await page.locator("#flowOverlay").isHidden());
   await click("[data-tab=relief]");await ready();
-  const svg=(await download("#flowSvg")).toString();
+  const svg=(await download("[data-file=flowSvg]")).toString();
   assert.match(svg,/id="wind-vectors"/);
   assert.match(svg,/clip-path="url\(#flow-sea\)"/);
   assert.doesNotMatch(svg,/flowPulse|<script|<image/);
@@ -83,7 +84,7 @@ try{
   },svg);
   assert(arrowAudit.warm>0&&arrowAudit.cold>0);
   assert.equal(arrowAudit.inverted,0);
-  const png=await download("#flowPng");
+  const png=await download("[data-file=flowPng]");
   assert.equal(png.toString("ascii",1,4),"PNG");
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],size);
   assert.deepEqual(await digest(),initial);

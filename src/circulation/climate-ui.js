@@ -214,7 +214,6 @@ const climateUI=(()=>{
     };
     return {draw,name:"climate-"+field+"-comparison"};
   }
-  $("climatePng").onclick=()=>{if(model?.link&&!worker)pngExport.run("comparison");};
 
   detail.addEventListener("click",e=>{
     const btn=e.target.closest("[data-compare],[data-climate]");

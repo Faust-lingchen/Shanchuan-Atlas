@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -10,12 +11,12 @@ try{
   p.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,200));});
   p.on("download",d=>downloads.push(d.suggestedFilename()));
   p.setDefaultTimeout(60000);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
   const [W,H]=await p.evaluate(()=>{$("autoSave").checked=false;window.before=model;return [w,h];});
   const click=s=>p.click(s);
   async function download(selector,width,height){
-    const [d]=await Promise.all([p.waitForEvent("download"),click(selector)]);
+    const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,selector)]);
     const buf=readFileSync(await d.path());
     assert.equal(buf.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
     assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20)],[width,height]);
@@ -73,7 +74,7 @@ try{
   assert.equal(mask.bad,0,"binary masks must remain binary");
   await click("[data-tab=temp]");await click("#gridToggle");
   await click("#save");await p.selectOption("#pngScale","custom");
-  await p.fill("#pngLong","0");await click("[data-file=view]");
+  await p.fill("#pngLong","0");await clickExport(p,"[data-file=view]");
   assert.ok(await p.isVisible("#pngOptions.warn"));
   assert.equal(downloads.length,3);
   await p.fill("#pngLong","16384");
@@ -88,9 +89,9 @@ try{
   assert.deepEqual(param,[{scale:"1",long:8192},{scale:"custom",long:3072}]);
   await p.keyboard.press("Escape");
   const rows=Math.round(H*3072/W);
-  const result=await examine(await download("#isoMapPng",3072,rows),"temp");
+  const result=await examine(await download("[data-file=isoMapPng]",3072,rows),"temp");
   assert.equal(result.solid,3072*rows);
-  await click("#save");await p.selectOption("#pngScale","8");await click("[data-file=view]");
+  await click("#save");await p.selectOption("#pngScale","8");await clickExport(p,"[data-file=view]");
   await p.waitForFunction(()=>$("pngMeter").value>0&&$("pngProgress").open);
   await click("#pngStop");await p.waitForFunction(()=>!$("pngProgress").open);
   assert.equal(downloads.length,4);

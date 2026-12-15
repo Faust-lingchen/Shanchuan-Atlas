@@ -5,10 +5,10 @@
   padding:3px 9px; border-radius:15px; border:1px solid var(--edge)
 }
 #gridToggle:hover,#gridToggle[aria-pressed=true],#openThermal:hover,
-#gridSvg:hover,#thermalPanel.thermal-active #openThermal {
+#thermalPanel.thermal-active #openThermal {
   color:var(--link); border-color:var(--tint-edge); background:var(--tint)
 }
-#gridSvg,#openThermal { font-size:12px; padding:4px 7px; border-radius:6px; color:var(--link) }
+#openThermal { font-size:12px; padding:4px 7px; border-radius:6px; color:var(--link) }
 #legacyCoords input[type=number] { width:113px; text-align:right; font-variant-numeric:tabular-nums }
 #geoPanel h2 label { font-size:12px; gap:6px; margin-left:auto; font-weight:400 }
 #isoStatus,#geoExtent { white-space:pre-line; font-size:12px; line-height:1.7; font-variant-numeric:tabular-nums }

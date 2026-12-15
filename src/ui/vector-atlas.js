@@ -12,14 +12,11 @@ function clearVectorSheet() {
   svgBox.replaceChildren();
   vectorCache = null;
 }
-function vectorPanel(disabled) {
-  $("atlasDownload").disabled = $("hdDownload").disabled = disabled;
+function vectorPanel() {
   const vector = $("topoMode").value === "vector";
   $("reliefRow").hidden = vector;
   $("curveRow").hidden = !vector;
-  const out = w ? pngExport.plan("atlasHD",$("topoRatio").value) : null;
-  $("vectorHelp").textContent = (out ? "高清 PNG　" + out.width + " × " + out.height + (out.limited?" px（尺寸上限）。 ":" px。 ") : "") +
-    "两种导出均使用矢量色带，不含像素晕渲。";
+
 }
 // Add a zero-valued frame even where land reaches an edge of the image.
 // Extrapolate one cell past the coastline to keep high bands from dropping
@@ -100,7 +97,7 @@ function vectorLegend(d,bottom,streams) {
     '<rect width="1200" height="122" fill="#faf9f1"/><rect width="1200" height="2" fill="#244950"/>'+
     '<text x="28" y="43" font-size="23" font-weight="bold">'+(paperMode?"等高线地形图":"分层设色地形图")+'</text>'+
     '<text x="28" y="74" font-size="16">'+(d.cfg.topoLines?(d.cfg.topoOnly?"仅计曲线 "+d.major+" m":"等高距 "+d.step+" m　计曲线 "+d.major+" m"):"海拔分层 / m")+'</text>'+
-    '<text x="28" y="100" font-size="12" letter-spacing="1">山川图志　/　SHANCHUAN ATLAS　4.3</text>'+
+    '<text x="28" y="100" font-size="12" letter-spacing="1">山川图志　/　SHANCHUAN ATLAS　4.4</text>'+
     '<path d="M300 20V101" stroke="#bac9c2"/>'+seaLegendSVG(d);
   if(streams&&!seaColors(d.cfg).length)s+='<path d="M331 49 C351 30 374 65 393 49" fill="none" stroke="#146698" stroke-width="2"/>';
   if(!paperMode) {
@@ -119,13 +116,13 @@ function vectorLegend(d,bottom,streams) {
   }
   return s+"</g>";
 }
-function atlasSVG(d,withLegend=false) {
+function atlasSVG(d,withLegend=false,includeNames=true) {
   const bottom=withLegend?Math.round(w*122/1200):0;
   const width=w,height=h+bottom;
   const streams=$("streams").checked;
   const geo=isoDrawing(d,true),maskCode=markMask(d,geo);
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+w+' '+(h+bottom)+'" shape-rendering="geometricPrecision">',
-    '<title>山川图志 4.3 · '+(d.cfg.topoStyle==="paper"?"等高线":"分层设色")+'地形图</title>',
+    '<title>山川图志 4.4 · '+(d.cfg.topoStyle==="paper"?"等高线":"分层设色")+'地形图</title>',
     '<defs><clipPath id="clip-land" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="'+d.coast+'"/></clipPath>',
     maskCode,'<clipPath id="map-extent"><rect width="'+w+'" height="'+h+'"/></clipPath></defs>',
     '<g id="map-sheet" clip-path="url(#map-extent)">',
@@ -154,7 +151,11 @@ function atlasSVG(d,withLegend=false) {
   parts.push(markSVG(d,geo));
   parts.push(scaleMarkup(w,h),"</g>");
   if(bottom)parts.push(vectorLegend(d,bottom,streams));
-  return arrangeLayers(parts.join("")+"</svg>");
+  const composed=arrangeLayers(parts.join("")+"</svg>");
+  if(!includeNames||!places.has()&&!routes.has())return composed;
+  const at=composed.indexOf('<g id="km-scale"');
+  const stop=at>=0?at:composed.lastIndexOf('</g>',bottom?composed.indexOf('<g id="legend-atlas"'):composed.length);
+  return composed.slice(0,stop)+routes.markup()+placeSheet.atlas(geo,d)+composed.slice(stop);
 }
 function refreshVectorInk(){
   if(tab!=="topo"||svgBox.hidden)return false;
@@ -170,7 +171,7 @@ function refreshVectorInk(){
 function previewVector(){
   try {
     const d=fittedData();
-    const svg=atlasSVG(d);
+    const svg=atlasSVG(d,false,false);
     svgBox.innerHTML=svg;
     svgBox.hidden=false;
     paper.classList.add("vector-active");
@@ -203,5 +204,3 @@ function exportVector(type){
     hint(e.message==="vector-density"?"矢量节点过多，请增大等高距或提高高程平滑。":"矢量导出失败。");
   }
 }
-$("atlasDownload").onclick=()=>exportVector("atlasSVG");
-$("hdDownload").onclick=()=>exportVector("atlasHD");

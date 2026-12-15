@@ -1,0 +1,93 @@
+/* Keep the full editing plane available above the route profile. */
+#rsMap,#rsAim {position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#rsAim {z-index:12}
+:is(#rsMap,#rsAim)>svg{display:block;width:100%;height:100%}
+#rtSurvey {font-size:12px;margin-top:11px;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:8px;border:1px solid var(--edge);background:var(--field);color:var(--link)}
+#rtSurvey[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#rtSurvey svg {flex:none}
+#rsPanel {--river:#5bbbf0;--steep:#ff895c;--ridge:#f1c45e;--water:#be9cff;background:var(--side);border-top:1px solid var(--edge);font-size:12px;color:var(--ink);flex:none;min-width:0;padding:0 16px 10px}
+:root[data-theme=light] #rsPanel{--river:#136cad;--steep:#bb421c;--ridge:#8d6200;--water:#7141be}
+.rsHead,.rsHeading,.rsActions,.rsStats,.rsHead label,#rsKinds,#rsFoot {display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.rsHead{height:48px;gap:14px}
+.rsHeading{font-size:14px;font-weight:650;gap:7px}
+.rsHeading svg {color:var(--link)}
+.rsHead select{padding:4px 23px 4px 8px;height:28px;background-color:var(--field);font-size:12px}
+#rsRoute{width:clamp(110px,13cqw,186px);max-width:none;min-width:80px}
+#rsLimit{width:67px;max-width:none}
+.rsStats {gap:12px;color:var(--soft)}
+.rsStats b {margin-left:3px;font-size:14px;color:var(--ink);font-family:"Times New Roman",SimSun,serif}
+.rsStats button {padding:4px 0;color:var(--soft)}
+.rsStats button:hover b{color:var(--link)}
+.rsActions {margin-left:auto;gap:6px}
+.rsActions label {font-size:12px;color:var(--soft);gap:5px;margin-right:6px}
+.rsActions button{border:1px solid var(--edge);padding:5px 10px;background:var(--card);height:28px}
+#rsClose{font-size:21px;line-height:1;padding:1px 5px;background:none;border:0;color:var(--soft)}
+.rsContent {display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,30cqw,440px);gap:18px;height:clamp(144px,19vh,217px)}
+.rsGraph,.rsReview {display:flex;flex-direction:column;min-width:0;min-height:0}
+#rsPlot{flex:1 1 0;position:relative;cursor:crosshair;outline-offset:2px;min-height:0;touch-action:pan-y}
+#rsPlot svg{width:100%;height:100%;display:block;position:absolute;inset:0}
+#rsPlot:focus-visible{outline:1px solid var(--link)}
+#rsFoot{color:var(--muted);height:22px;justify-content:space-between;gap:6px;font-size:11.5px}
+#rsRead{color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+#rsRead b{color:var(--link);font-weight:600}
+.rsReview {border-left:1px solid var(--edge);padding-left:14px}
+#rsKinds {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 5px}
+#rsKinds button,.rsRow {display:flex;align-items:center;justify-content:center;font-size:12px;gap:5px;padding:6px 1px;white-space:nowrap}
+#rsKinds button {color:var(--soft);background:var(--field);border:1px solid var(--line)}
+#rsKinds button[aria-pressed=true]{background:var(--card);border-color:var(--pin);color:var(--ink)}
+#rsKinds button b{color:var(--pin)}
+.rsGlyph {width:8px;height:8px;display:inline-block;flex:none;background:var(--pin);border-radius:50%}
+[data-kind=steep] .rsGlyph {border-radius:2px;transform:rotate(-30deg);height:4px;width:10px}
+[data-kind=ridge] .rsGlyph {clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;width:10px}
+[data-kind=water] .rsGlyph {transform:rotate(45deg);border-radius:1px}
+#rsRows {overflow:auto;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+#rsRows p {font-size:12px;color:var(--soft);line-height:1.6;margin:8px 0}
+.rsRow {width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;padding:7px 7px;text-align:left;border-bottom:1px solid var(--line);border-radius:0}
+.rsRow[aria-pressed=true] {background:var(--tint);border-radius:5px}
+.rsRow strong {font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.rsRow em {font-style:normal;color:var(--pin);font-weight:500}
+.rsRow small {font-size:12px;color:var(--soft);min-width:67px;text-align:right}
+#rsMore{width:100%;padding:6px;color:var(--link)}
+@container (max-width:1130px){#rsWaterTotal{display:none}.rsHead{gap:9px}.rsStats{gap:9px}}
+@container (max-width:970px){#rsPanel{padding:0 10px 8px}#rsLayerLabel,#rsMax{display:none}.rsContent{gap:8px;grid-template-columns:minmax(0,1fr) 292px}.rsReview{padding-left:8px}#rsResolution{display:none}}
+@container (max-width:735px){.rsStats,.rsHeading svg{display:none}.rsHead{gap:6px}#rsRoute{flex:1;width:100px}#rsPanel{padding:0 8px 5px}.rsHead{height:38px}.rsHeading{font-size:12px}.rsActions label{font-size:11px;margin-right:0}.rsActions button{padding:3px 6px}.rsContent{display:flex;flex-direction:column;height:auto;gap:2px}.rsReview{padding:0;border:0}.rsGraph{height:clamp(82px,13vh,114px)}#rsFoot{height:17px;font-size:11px}#rsRows{display:flex;flex-wrap:nowrap;max-height:30px;overflow:auto;scrollbar-width:none}.rsRow{flex:none;width:auto;gap:5px;border-bottom:0}#rsKinds{margin:0}#rsKinds button{padding:3px}#rsRows p{margin:3px 2px;line-height:1.35;font-size:11px}#rsMore{width:auto;white-space:nowrap}}
+@container (max-width:410px){.rsHeading{display:none}#rsLimit{width:62px}.rsActions{gap:4px}}
+@media(max-height:660px){.rsContent{height:125px}.rsHead{height:38px}}
+@media(max-width:810px),(max-height:540px){#rsPanel{max-height:32dvh;overflow:auto}#rsFoot{font-size:11px}.rsContent{height:auto}.rsGraph{min-height:90px;max-height:115px}}
+@media(max-width:810px){#rsPanel{max-height:24dvh}.rsGraph{height:clamp(75px,11dvh,100px);min-height:75px}}
+@media(max-width:810px) and (orientation:portrait),(max-width:539px){
+  main:not(.folded):has(#rsPanel:not([hidden])){grid-template-rows:minmax(0,2.15fr) 54px minmax(0,1fr)}
+  article:has(#rsPanel:not([hidden])) #legend{display:none}
+}
+@media(max-height:650px) and (max-width:539px){
+  main:not(.folded):has(#rsPanel:not([hidden])){grid-template-rows:minmax(0,2.55fr) 48px minmax(0,1fr)}
+  #rsPanel{max-height:25dvh}
+  #rsPanel .rsGraph{height:66px;min-height:66px}
+}
+#rsTip{color:var(--soft);font-size:11.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rsTip:not(:empty){padding-top:5px}
+@container(max-width:735px){#rsTip{display:none}}
+
+
+#rsPanel.rsReady{position:relative;background:var(--side)}
+#rsPanel.rsReady>*{visibility:hidden}
+#rsPanel.rsReady:after{content:"在地图上拖画，沿线高程将在这里预览";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--soft);pointer-events:none}
+#rsPanel.rsDrawing #rsRoute{color:var(--link)}
+
+#rsExpand{display:none}
+@media(max-height:620px){
+  #rsExpand{display:block}
+  #rsPanel:not(.rsExpanded) :is(.rsContent,#rsTip){display:none}
+  #rsPanel:not(.rsExpanded){padding-bottom:0}
+  @container(max-width:1190px){.rsStats{display:none}}
+  @container(max-width:600px){.rsHeading{display:none}}
+  @container(max-width:400px){
+    #rsExpand{padding-inline:4px;font-size:11px}
+    #rsRoute{min-width:62px}
+    .rsActions{gap:3px}
+  }
+  @container(max-width:337px){
+    #rsFit{display:none}
+    #rsPanel:not(.rsExpanded) .rsActions label{display:none}
+  }
+}

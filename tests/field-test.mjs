@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,12 +7,12 @@ const p=await b.newPage({viewport:{width:1520,height:960}});
 const errors=[];p.on("pageerror",e=>{errors.push(e.message);console.log(e.message.slice(0,160))});
 const ev=(fn,arg)=>p.evaluate(fn,arg), click=s=>p.click(s), pane=k=>click('[data-pane="'+k+'"]');
 const saveAs=async(s,file)=>{
- const [d]=await Promise.all([p.waitForEvent("download"),click(s)]);
+ const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,s)]);
  await d.saveAs(file);assert(fs.statSync(file).size>100);
 };
 const wait=()=>p.waitForFunction(()=>model&&!worker&&!dirtyMap);
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);await wait();
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);await wait();
  await click('[data-tab="relief"]');await pane("survey");
  const [ox,oy,k]=await ev(()=>{let rect=canvas.getBoundingClientRect();return [rect.x,rect.y,rect.width/w]});
  const point=(x,y)=>[ox+(x+.5)*k,oy+(y+.5)*k];
@@ -20,10 +21,10 @@ try {
  };
  await click("#trace");await touch(73,245);await touch(312,238);await touch(542,336);await touch(759,360);await touch(1012,366);await touch(1231,245);await touch(1415,310);
  console.log("survey profile",await ev(()=>[$("traceInfo").textContent,profile]));
- await saveAs("#chartExport","Demo-Profile-4.2.svg");await saveAs("#profileCSV","Demo-Profile-4.0.csv");
- await saveAs("#studioSave","Demo-4.2.json");
+ await saveAs("[data-file=chartExport]","Demo-Profile-4.2.svg");await saveAs("[data-file=profileCSV]","Demo-Profile-4.0.csv");
+ await saveAs("[data-file=project]","Demo-4.2.json");
  await click("#catchments");await p.waitForFunction(()=>basin&&tab==="basin");
- await saveAs("#catchPNG","Demo-Basins-4.2.png");await saveAs("#catchCSV","Demo-Basins-4.0.csv");
+ await saveAs("[data-file=catchPNG]","Demo-Basins-4.2.png");await saveAs("[data-file=catchCSV]","Demo-Basins-4.0.csv");
  console.log("catchments",await ev(()=>[$("waterInfo").textContent,basin.entries.length,basin.entries.slice(0,3)]));
  await click("#backView");await pane("sculpt");
  const x=355,y=280;

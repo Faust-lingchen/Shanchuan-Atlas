@@ -11,7 +11,7 @@ function initRecords(){
   $("checkpoint").onclick=()=>keepVersion(false);
   $("reloadHistory").onclick=listHistory;
   document.addEventListener("change",e=>{
-    if(e.target.matches("input,select")&&!e.target.matches("#file,#layerFile,#riverList,#autoSave"))queueSave();
+    if(e.target.matches("input,select")&&!e.target.matches("#file,#layerFile,#riverList,#autoSave,#rsRoute,#rsLimit,#rsMarks"))queueSave();
   });
   document.addEventListener("click",e=>{
     if(e.target.closest("#topoReset,#resetPens,#waterDefault,#geoReset,#reset,#dice"))queueSave();
@@ -24,10 +24,10 @@ function queueSave(){
   saveTimer=setTimeout(()=>keepVersion(true),1800);
 }
 function collectProject(){
-  const detail={png:pngExport.settings(),geography:mapGuides.settings(),tools:workspaceTools(),pending:[...pendingEdits],climateView:climateUI.options(),circulation:circulation.settings(),ecology:ecoUiState(),annotations:markEdits,bands:studio.bands,layers:studio.layers,bar:$("barOn").checked,km:+$("mapKm").value,
+  const detail={routes:routes.settings(),districts:districts.settings(),places:studio.places,png:pngExport.settings(),geography:mapGuides.settings(),tools:workspaceTools(),pending:[...pendingEdits],climateView:climateUI.options(),circulation:circulation.settings(),ecology:ecoUiState(),annotations:markEdits,bands:studio.bands,layers:studio.layers,bar:$("barOn").checked,km:+$("mapKm").value,
     profile,modified,dirty:dirtyMap,tab:tab==="basin"?"relief":tab,localSeed:$("localSeed").value};
   // Keep the 4.2 snapshot byte layout readable by earlier clients.
-  return {type:"az-relief-4.2",version:"4.3.4",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
+  return {type:"az-relief-4.2",version:"4.9.0",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
     png:base.toDataURL(),cfg:settings(),sea,invert:$("invert").checked,streams:$("streams").checked,
     studio:structuredClone(detail)};
 }
@@ -72,11 +72,14 @@ async function packProject(){
   return doc;
 }
 async function exportProject(){
+  if(routes.pending())return hint("请先应用或取消线路修改。");
   if(!w||worker||stroke||drawing)return hint("请等待当前操作结束。");
+  districts.flushEntry();
+  if(districts.unfinished())return hint("请先闭合或取消政区草图。");
   if(branch.length)return hint("请先完成或取消未画完的河道。");
   try{
     const doc=await packProject();
-    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.3.4.json");
+    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.9.0.json");
   }catch(e){console.error(e);hint("工程打包失败，建议检查可用内存。");}
 }
 async function floatPackage(){
@@ -134,10 +137,10 @@ async function restoreModel(doc,id){
   model=m;dirtyMap=false;modified=!!doc.studio.modified;
   applyMask(m.mask);$("localSeed").value=String(doc.studio.localSeed??"271828").slice(0,45);
   $("stats").textContent="已恢复工程　·　"+m.rivers.length+" 段河道　·　"+w+" × "+h;
-  $("save").disabled=false;document.querySelectorAll("#menu button").forEach(b=>b.disabled=false);
-  const next=["relief","topo","rain","biome","elev","temp","climate"].includes(doc.studio.tab)?doc.studio.tab:"relief";
+  $("save").disabled=false;exportMenu.refresh();
+  const next=["relief","topo","rain","biome","elev","temp","climate","political"].includes(doc.studio.tab)?doc.studio.tab:"relief";
   if(next==="climate"&&m.link){switchPane("simulation");show("climate");}
-  else if(next==="temp")mapGuides.open();else if(next==="topo")switchPane("atlas");else if(next==="biome")switchPane("ecology");else show(next);
+  else if(next==="political")switchPane("districts");else if(next==="temp")mapGuides.open();else if(next==="topo")switchPane("atlas");else if(next==="biome")switchPane("ecology");else show(next);
   afterModel();updateTopoPanel();
   if(doc.studio.dirty){
     const edits=doc.studio.pending;

@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -12,7 +13,7 @@ try{
   const idle=()=>p.waitForFunction(()=>!!model&&!worker&&!dirtyMap,null,{timeout:50000});
   const click=s=>p.click(s);
   const download=async selector=>{
-    const [f]=await Promise.all([p.waitForEvent("download"),click(selector)]);
+    const [f]=await Promise.all([p.waitForEvent("download"),clickExport(p,selector)]);
     return readFileSync(await f.path());
   };
   const fill=async (id,value)=>{
@@ -24,7 +25,7 @@ try{
     await p.setInputFiles("#file",{name:"grids.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(doc))});
     await p.waitForFunction(()=>!!model&&!worker&&model!==window.previous);
   };
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await idle();
   const synthetic=await evaluate(()=>{
     $("autoSave").checked=false;
@@ -70,7 +71,7 @@ try{
   await click('[data-tab="temp"]');
   await p.selectOption("#isoBase","paper");
   assert(await p.locator("#isothermOverlay").isVisible());
-  const svg=(await download("#isothermSvg")).toString();
+  const svg=(await download("[data-file=isothermSvg]")).toString();
   assert.match(svg,/data-celsius="0"/);
   assert(!/NaN|undefined|Infinity|<image|graticule/.test(svg));
   await click("#gridToggle");
@@ -80,13 +81,13 @@ try{
   await fill("longitude","175");
   await fill("lonSpan","40");
   await p.selectOption("#gridStep","5");
-  const grid=(await download("#gridSvg")).toString();
+  const grid=(await download("[data-file=gridSvg]")).toString();
   assert(grid.includes("170°E")&&grid.includes("180°")&&grid.includes("170°W"));
   assert(!/NaN|undefined|Infinity|<image|isotherms/.test(grid));
   assert(await p.evaluate(([a,b])=>[a,b].every(s=>!new DOMParser().parseFromString(s,"image/svg+xml").querySelector("parsererror")),[grid,svg]));
   await click('[data-tab="temp"]');
   await click("#streams");
-  const png=await download("#isoMapPng");
+  const png=await download("[data-file=isoMapPng]");
   assert.equal(png.subarray(1,4).toString(),"PNG");
   // Check compositing against the exact unannotated canvas in the browser.
   const pixels=await p.evaluate(async uri=>{
@@ -123,13 +124,13 @@ try{
     reference.height===model.meters&&JSON.stringify(model.rivers)===reference.channels));
   await click('[data-tab="temp"]');
   const saved=await evaluate(()=>packProject());
-  assert.equal(saved.version,"4.3.4");
+  assert.equal(saved.version,"4.9.0");
   const after=await levels();
   await click("#gridToggle");await p.selectOption("#isoInterval","2");
   await open(saved);
   assert.deepEqual(await evaluate(()=>mapGuides.settings()),saved.studio.geography);
   assert.deepEqual(await levels(),after);
-  assert.match(await p.textContent("#projectOrigin"),/4\.3\.4/);
+  assert.match(await p.textContent("#projectOrigin"),/4\.9\.0/);
   assert(await evaluate(()=>!!$("graticule")&&tab==="temp"));
   delete saved.studio.geography; delete saved.version;
   await open(saved);

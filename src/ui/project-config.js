@@ -9,7 +9,7 @@ function workspaceTools(){
 }
 function normalizeProject(p){
   const object=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
-  if(!object(p)||!/^az-relief-(?:1|2(?:\.1)?|3(?:\.[01256789])?|4\.[0123])$/.test(p.type)||
+  if(!object(p)||!/^az-relief-(?:1|2(?:\.1)?|3(?:\.[01256789])?|4\.[01234])$/.test(p.type)||
      typeof p.png!=="string"||!p.png.startsWith("data:image/png;base64,")||
      (p.cfg!=null&&!object(p.cfg))||(p.studio!=null&&!object(p.studio)))throw Error("Invalid project");
   const input=p.cfg||{},studio=p.studio||{},snap=studio.snapshot;
@@ -75,7 +75,7 @@ function restoreWorkspace(project,sample){
   $("configList").replaceChildren();
   const missing=project?.missing||[];
   $("projectOrigin").textContent=project?.fromHeights?"浮点高程包 · 保留原始海拔，补算河网和气候":project?
-    "工程 "+(/^4\.3\.\d+$/.test(project.version)?project.version:project.type.slice(10))+" · "+(project.studio.snapshot?"读取快照":"从底图生成")+
+    "工程 "+(/^4\.\d{1,2}\.\d{1,3}$/.test(project.version)?project.version:project.type.slice(10))+" · "+(project.studio.snapshot?"读取快照":"从底图生成")+
     (missing.length?" · "+missing.length+" 项已补齐":" · 已载入参数"):
     sample?"拖入底图或 JSON 工程，也可点击上传。":"图片不含工程参数。确认海陆识别后生成地图。";
   $("configDetails").dataset.fallback=missing.join(",");

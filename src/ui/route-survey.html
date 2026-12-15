@@ -1,0 +1,28 @@
+<div id="rsPanel" role="region" aria-label="沿线地形分析" hidden>
+  <div class="rsHead">
+    <span class="rsHeading"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1 14 7 5l3 5 3-8 6 12Z"/><path d="m11 7 2 1 2-1"/></svg>沿线地形</span>
+    <select id="rsRoute" aria-label="分析线路"></select>
+    <div class="rsStats">
+      <button id="rsTop" title="定位沿线最高点">最高点 <b></b></button>
+      <button id="rsMax" title="定位绝对坡度最大的采样位置">最大地表坡度 <b></b></button>
+      <span id="rsWaterTotal">跨水域 <b></b></span>
+    </div>
+    <div class="rsActions">
+      <label>陡坡 ≥ <select id="rsLimit" aria-label="陡坡阈值"><option value="0.5">0.5%</option><option value="1">1%</option><option value="2">2%</option><option value="3" selected>3%</option><option value="5">5%</option><option value="8">8%</option><option value="12">12%</option></select></label>
+      <label id="rsLayerLabel"><input id="rsMarks" type="checkbox" checked>地图标记</label>
+      <button id="rsExpand" aria-expanded="false" aria-controls="rsDetails">展开剖面</button>
+      <button id="rsFit" title="缩放至当前线路">全线</button>
+      <button id="rsClose" title="收起分析" aria-label="收起分析">×</button>
+    </div>
+  </div>
+  <div class="rsContent" id="rsDetails">
+    <div class="rsGraph">
+      <div id="rsPlot" tabindex="0" role="slider" aria-label="沿线海拔与地表坡度，方向键移动，回车定位" aria-valuemin="0" aria-valuemax="100"></div>
+      <div id="rsFoot"><span id="rsRead">移动查看海拔和坡度，点击定位</span><span id="rsResolution"></span></div>
+    </div>
+    <div class="rsReview">
+      <div id="rsKinds" role="group" aria-label="筛选沿线事件"></div>
+      <div id="rsRows"></div><div id="rsTip"></div>
+    </div>
+  </div>
+</div>

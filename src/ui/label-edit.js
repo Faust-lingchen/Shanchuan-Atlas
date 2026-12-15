@@ -145,16 +145,21 @@ function finishMark(e){
 }
 function initMarks(){
   document.querySelectorAll("[data-mark]").forEach(b=>b.onclick=()=>selectMark(b.dataset.mark));
+  const panel=$("annotationTools"),aside=$("panelScroll");
+  // The annotation card is now the final section. Reserve enough scroll
+  // space for the shortcut to align it with the top of a tall inspector.
+  const alignCard=()=>{panel.style.minHeight=Math.max(0,aside.clientHeight-20)+"px";};
+  new ResizeObserver(()=>{if(panel.style.minHeight)alignCard();}).observe(aside);
   $("markShortcut").onclick=()=>{
-    const panel=$("annotationTools"),aside=$("atlas").parentElement;
+    alignCard();
     aside.scrollTop+=panel.getBoundingClientRect().top-aside.getBoundingClientRect().top-10;
   };
   $("markUndo").onclick=()=>recallMarks(false);$("markRedo").onclick=()=>recallMarks(true);
-  $("markSave").onclick=()=>save("project");
   $("resetMarks").onclick=()=>editMarks(()=>markEdits={pins:[],hidden:[]});
   stage.addEventListener("pointerdown",markDown,true);stage.addEventListener("pointermove",moveMark,true);
   for(const k of ["pointerup","pointercancel","lostpointercapture"])stage.addEventListener(k,finishMark,true);
   document.addEventListener("keydown",e=>{
+    if(e.target.closest("#downloads")&&(!$("menu").hidden||e.code==="Space"))return;
     if(pane!=="atlas"||tab!=="topo"||e.target.matches("input,select,textarea")||$("keyPopup").open)return;
     if(e.key==="Escape"){selectMark("pan");return;}
     if(markTool!=="pan"&&e.code==="Space"){spaceHeld=true;e.preventDefault();}

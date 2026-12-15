@@ -1,0 +1,35 @@
+<nav hidden id="menu" aria-label="导出地图">
+  <div id="exportBar">
+    <label class="exportSearch">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="exportQuery" type="search" autocomplete="off" aria-label="搜索导出项" placeholder="搜索导出项，如政区、交通、CSV">
+    </label>
+    <select id="exportFormat" aria-label="按文件格式筛选">
+      <option value="">全部格式</option><option>PNG</option><option>SVG</option><option>CSV</option><option>JSON</option>
+    </select>
+  </div>
+  <div id="exportScroll">
+    <div id="exportQuick"></div>
+    <div id="pngOptions">
+      <div class="exportSettings">
+        <div class="pngSetting" id="exportScale"><label for="pngScale">PNG 分辨率</label>
+          <select id="pngScale"><option value="1">原尺寸 · 1×</option><option value="2">精细 · 2×</option><option value="4">高清 · 4×</option><option value="8">超清 · 8×</option><option value="custom">自定义长边</option></select>
+        </div>
+        <div id="pngCustom" class="pngSetting" hidden><label for="pngLong">长边 / px</label><input id="pngLong" type="number" min="64" max="16384" step="1" value="8192" required></div>
+        <details id="exportExtra">
+          <summary>图例与倍率</summary>
+          <div class="exportFlags">
+            <label><input type="checkbox" id="topoKeyExport" checked>分层设色图附图例</label>
+            <label><input id="ecoKey" type="checkbox">生态 SVG 附图例</label>
+            <label>高清矢量渲染默认倍率<select aria-label="高清矢量渲染默认倍率" id="topoRatio"><option value="2">2×</option><option selected value="4">4×</option><option value="8">8×</option></select></label>
+            <small>分辨率选原尺寸时，高清矢量渲染使用此倍率。</small>
+          </div>
+        </details>
+      </div>
+      <div id="exportSizes"><output id="pngSize" for="pngScale pngLong" aria-live="polite"></output><small id="pngPrint"></small></div>
+    </div>
+    <div id="exportGroups"></div>
+    <div id="exportEmpty" role="status" hidden>没有匹配的导出项，请更换关键词或格式。</div>
+  </div>
+  <div id="exportTip" role="status"></div>
+</nav>

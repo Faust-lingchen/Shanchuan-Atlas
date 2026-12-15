@@ -117,12 +117,18 @@ const ui = [
   ...["recognize","ui","ribbons","label-room","labels","label-ink","label-edit","contours","atlas-ui","vector-atlas","editor","studio"].map(uiPart),
   enginePart("ecotones"),enginePart("eco-blend"),
   ...["eco-panel","eco-svg","survey","sculpt","channels","records"].map(uiPart),
-  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("isotherms"),uiPart("geography"),uiPart("project-config"),uiPart("rebuild"),uiPart("png-codec"),uiPart("png-surface"),uiPart("png-export"),uiPart("actions"), uiPart("workbench")
+  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("isotherms"),uiPart("geography"),uiPart("project-config"),uiPart("rebuild"),uiPart("png-codec"),uiPart("png-surface"),uiPart("png-export"),enginePart("eco-trace"),uiPart("district-import"),uiPart("district-data"),uiPart("district-ops"),uiPart("place-art"),uiPart("district-borders"),uiPart("district-art"),uiPart("district-view"),uiPart("district-desk"),uiPart("district-policy"),uiPart("districts"),uiPart("place-files"),uiPart("layer-panel"),uiPart("place-sheet"),uiPart("places"),uiPart("route-art"),uiPart("route-works"),uiPart("route-style"),uiPart("route-brush"),uiPart("route-segments"),uiPart("route-survey"),uiPart("route-review"),uiPart("route-search"),uiPart("route-planner"),uiPart("route-network"),uiPart("route-path"),uiPart("route-options"),uiPart("route-growth"),uiPart("routes").replace("// @include route-inspector",()=>uiPart("route-inspector")).replace("// @include route-query",()=>uiPart("route-query")).replace("// @include route-builder",()=>uiPart("route-builder")),uiPart("export-menu"),uiPart("actions"), uiPart("workbench")
 ].join("\n");
 for (const script of [ecologySVG,flowWorker,ui]) new Function(script);
 const style = ["style","studio","annotate","eco-panel","rebuild"].map(n=>read("src/ui/"+n+".css"))
-  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css"),read("src/ui/geography.css"),read("src/ui/png-export.css")).join("\n");
+  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css"),read("src/ui/geography.css"),read("src/ui/png-export.css"),read("src/ui/places.css"),read("src/ui/districts.css"),read("src/ui/routes.css"),read("src/ui/route-planner.css"),read("src/ui/route-network.css"),read("src/ui/route-path.css"),read("src/ui/route-growth.css"),read("src/ui/route-survey.css"),read("src/ui/export-menu.css")).join("\n");
 const html = read("src/ui/page.html")
+  .replace("<!--EXPORT-MENU-->",()=>read("src/ui/export-menu.html"))
+  .replace("<!--DISTRICT-FLOAT-->",()=>read("src/ui/district-float.html"))
+  .replace("<!--DISTRICTS-->",()=>read("src/ui/districts.html"))
+  .replace("<!--ROUTE-PROFILE-->",()=>read("src/ui/route-survey.html"))
+  .replace("<!--ROUTES-->",()=>read("src/ui/routes.html"))
+  .replace("<!--PLACES-->",()=>read("src/ui/places.html"))
   .replace("/*REBUILD_WORKER*/",()=>rebuildWorker)
   .replace("/*CLIMATE_WORKER*/",()=>climateWorker)
   .replace("/*FLOW_WORKER*/",()=>flowWorker)
@@ -132,4 +138,4 @@ const html = read("src/ui/page.html")
   .replace("DATA_SAMPLE",()=>fs.readFileSync("assets/sample.png").toString("base64"))
   .replace("/*ENGINE*/",()=>worker)
   .replace("/*UI*/",()=>ui);
-fs.writeFileSync("dist/Shanchuan-Atlas-v4.3.4.html",html);
+fs.writeFileSync("dist/Shanchuan-Atlas-v4.9.0.html",html);

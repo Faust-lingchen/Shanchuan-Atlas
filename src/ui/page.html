@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山川图志 4.3.4 正式版 · Shanchuan Atlas</title>
+<title>山川图志 4.9.0 正式版 · Shanchuan Atlas</title>
 <script>try{if(localStorage.getItem('azgaar-relief-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>/*STYLE*/</style>
 <header>
@@ -8,40 +8,16 @@
       <path d="M4 23A15 15 0 1 1 32 23M7 27Q18 38 29 27M2 24l11-15 11 15H2ZM19 17l4-6 11 13H24M9 15l4 2 3-3M13 28h10"/>
       <circle cx="18" cy="8" r="1.6" fill="currentColor" stroke="none"/>
     </svg>
-    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.3.4 正式版">4.3.4<span> 正式版</span></span><span class="divider"></span>
+    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.9.0 正式版 · 城市公路网生成">4.9.0</span><span class="divider"></span>
     <button class="iconBtn" id="drawerToggle" type="button" aria-label="收起属性面板" title="收起属性面板" aria-expanded="true" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M16 9l-3 3 3 3"/></svg></button>
   </div>
-  <div id="tabs" role="group" aria-label="地图视图"><button data-tab="relief" class="active">地形</button><button data-tab="topo">分层设色</button><button data-tab="biome">生态</button><button data-tab="rain">降水</button><button data-tab="temp">等温线</button><button data-tab="elev">高程</button><button data-tab="mask">海陆</button><button data-tab="source">原图</button></div>
+  <div id="tabs" role="group" aria-label="地图视图"><button data-tab="relief" class="active">地形</button><button data-tab="topo">分层设色</button><button data-tab="political">政区图</button><button data-tab="biome">生态</button><button data-tab="rain">降水</button><button data-tab="temp">等温线</button><button data-tab="elev">高程</button><button data-tab="mask">海陆</button><button data-tab="source">原图</button></div>
   <div class="utilities">
     <span id="saveStatus" role="status"></span>
     <button type="button" class="iconBtn" id="themeToggle" title="切换到浅色主题" aria-label="切换到浅色主题"><svg aria-hidden="true" class="icon sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg aria-hidden="true" class="icon moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg></button>
     <button class="iconBtn help" id="help" aria-label="使用说明" title="使用说明" aria-controls="guide"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.6 2.5q-1.6.9-1.6 2.5m0 3h.01"/></svg></button>
     <div id="downloads"><button id="save" disabled aria-label="导出地图" aria-expanded="false" aria-controls="menu"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>导出地图</span><svg aria-hidden="true" class="icon caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      <nav hidden id="menu" aria-label="导出地图">
-        <div id="pngOptions">
-          <div class="pngSetting"><label for="pngScale">PNG 分辨率</label>
-          <select id="pngScale"><option value="1">原尺寸 · 1×</option><option value="2">精细 · 2×</option><option value="4">高清 · 4×</option><option value="8">超清 · 8×</option><option value="custom">自定义长边</option></select></div>
-          <div id="pngCustom" class="pngSetting" hidden><label for="pngLong">长边 / px</label><input id="pngLong" type="number" min="64" max="16384" step="1" value="8192" required></div>
-          <output id="pngSize" for="pngScale pngLong" aria-live="polite"></output>
-          <small id="pngPrint"></small>
-        </div>
-        <div class="menuTitle">图像导出</div>
-        <button data-file="view">当前视图 <span class="badge PNG">PNG</span></button>
-        <button data-file="atlasHD">高清矢量渲染 <small id="pngAtlasScale"></small><span class="badge PNG">PNG</span></button>
-        <button data-file="plate">晕渲地形图（含图例） <span class="badge PNG">PNG</span></button>
-        <button data-file="isoPng">透明等高线 <span class="badge PNG">PNG</span></button>
-        <button data-file="water">透明河流图层 <span class="badge PNG">PNG</span></button>
-        <button data-file="height">灰度高度图 <span class="badge PNG">PNG</span></button>
-        <button data-file="mask">黑白海陆图 <span class="badge PNG">PNG</span></button>
-        <div class="menuTitle">矢量编辑</div>
-        <button data-file="atlasSVG">分层设色全图 <span class="badge SVG">SVG</span></button>
-        <button data-file="ecoSVG">生态分布图 <span class="badge SVG">SVG</span></button>
-        <button data-file="iso">矢量等高线 <span class="badge SVG">SVG</span></button>
-        <button data-file="vector">矢量河网 <span class="badge SVG">SVG</span></button>
-        <div class="menuTitle">数据与工程</div>
-        <button data-file="float">浮点高程包 <span class="badge F32">F32</span></button>
-        <button data-file="project">保存工程 <span class="badge JSON">JSON</span></button>
-      </nav>
+      <!--EXPORT-MENU-->
     </div>
   </div>
 </header>
@@ -55,16 +31,18 @@
   <button data-pane="sculpt" title="地形精修" aria-label="地形精修" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 18.5 3.5a1.8 1.8 0 0 1 2.5 2.5L11 17M12 16q0 5-6 5H2q2-1 2-4c0-5 6-5 8-1Z"/></svg>精修</button>
   <button data-pane="channels" title="河道编辑" aria-label="河道编辑" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2q12 7 3 12T6 22M12 2q12 7 3 13t-2 7M2 8l8 3M21 8l-3 3"/></svg>河道</button>
   <button data-pane="survey" title="测绘流域" aria-label="测绘流域" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.5l13-13 6 6-13 13-6-6ZM6 12l3 3m1-7 2 2m2-6 3 3"/></svg>测绘</button>
+  <button data-pane="districts" title="政区与疆界" aria-label="政区与疆界" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v7l-6 3m6-3 6 2 6-3m-6 3v9"/></svg>政区</button>
+  <button data-pane="routes" title="交通网络" aria-label="交通网络" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></svg>交通</button>
+  <button data-pane="places" title="地名标注与图层" aria-label="地名标注与图层" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h16v4M12 4v16m-4 0h8M3 13v5m-2-3h4"/></svg>地名</button>
   <button data-pane="organize" title="图层存档" aria-label="图层存档" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>存档</button>
 </div>
 <aside id="propertyPanel" aria-label="工作区属性"><div id="panelScroll">
 <p class="note" id="workGuide" hidden>请先确认海陆并点击下方的生成按钮，再进入精修、河道或测绘。</p><div class="studio" id="ecology" hidden>
-<section><h2>生态分布<span class="eco-downloads"><button id="ecoDownload">导出 PNG ↓</button><button id="ecoSvg">导出 SVG ↓</button></span></h2>
+<section><h2>生态分布</h2>
 <div class="ecoModes" role="group" aria-label="生态显示方式">
 <button id="ecoSoft" aria-pressed="true">自然过渡</button><button id="ecoFlat" aria-pressed="false">分区纯色</button></div>
 <label class="slider">过渡带宽度<output></output><input type="range" id="ecoWidth" min="0" max="160" step="5" value="100"></label>
 <label class="slider">地形明暗<output></output><input type="range" id="ecoShade" min="0" max="100" value="38"></label>
-<label class="eco-clean"><input id="ecoKey" type="checkbox">SVG 附带图例</label>
 <p class="note" id="ecoReport" aria-live="polite"></p>
 </section>
 <section><h2>仅重算生态<button id="ecoReset">恢复参数</button></h2>
@@ -79,7 +57,7 @@
 <div class="row buttons"><button id="ecoUndo">撤销生态</button><button id="ecoRedo">重做生态</button></div>
 <p>精修地形或河道后，按当前种子应用即可更新生态。下方按钮会换一个生态种子，地形、河流与降水图保持不变。</p>
 </section>
-<section><h2>陆地占比<button id="ecoProject">下载工程</button></h2><div id="ecoAreas"></div>
+<section><h2>陆地占比</h2><div id="ecoAreas"></div>
 <p>按主导生态统计，过渡带颜色会混合。水域不计入分母。</p></section></div>
 <div id="sculpt" class="studio" hidden>
 <section><h2>地形精修<button data-act="pan">平移</button></h2>
@@ -103,7 +81,7 @@
 <label class="slider">边界过渡<output></output><input type="range" id="feather" min="0" max="100" value="20"></label>
 <button class="action" id="regrow">仅重生成选区高程</button>
 <p>锁区保护高程和海陆。局部生成使用当前自然模拟参数，保留选区外高程与所有河道。可在“河道”中按新地势重算水系。</p>
-<div class="row buttons"><button id="clearLocks">清空锁区</button><button id="rawDEM">浮点高程包</button></div></section>
+<div class="row buttons"><button id="clearLocks">清空锁区</button></div></section>
 </div>
 <div id="channels" class="studio" hidden>
 <section><h2>河道编辑<button data-act="pan">平移</button></h2>
@@ -127,13 +105,12 @@
 <div class="row buttons"><button id="trace">沿线测量</button><button id="shorten">退一点</button><button id="emptyTrace">清空</button></div>
 <div class="note" id="traceInfo"></div>
 <div id="profileGraph"></div>
-<div class="row buttons"><button id="chartExport">剖面 SVG</button><button id="profileCSV">采样 CSV</button></div>
 </section>
 <section id="geoPanel">
 <h2>经纬网<label><input type="checkbox" id="gridOn">显示</label></h2>
 <div id="boundsSurvey"></div>
 <div class="row"><label for="gridStep">网格间隔</label><select id="gridStep"><option value="0">自动</option><option value="1">1°</option><option value="2">2°</option><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="30">30°</option></select></div>
-<div class="row"><label><input type="checkbox" id="gridLabels" checked>度数标注</label><button id="gridSvg">经纬网 SVG</button></div>
+<div class="row"><label><input type="checkbox" id="gridLabels" checked>度数标注</label></div>
 <p id="geoExtent" class="note"></p>
 <details id="legacyCoords"><summary>旧版参数换算</summary>
 <p>修改中心纬度会切换到旧版的 84° 纬度跨度。经度跨度留空时按画幅比例换算。</p>
@@ -147,8 +124,10 @@
 <div class="row"><label><input id="showDivides" type="checkbox" checked>分水岭</label><button id="backView">返回地形</button></div>
 <label class="slider">最小显示面积<output></output><input id="areaCut" type="range" min="0" max="100" value="12"></label>
 <p id="waterInfo" class="note">按地形坡降和河网估算汇水区。切换流域图后点选陆地查看面积。</p>
-<div class="row buttons"><button id="catchPNG">流域 PNG</button><button id="catchCSV">流域表 CSV</button></div>
 </section></div>
+<!--DISTRICTS-->
+<!--ROUTES-->
+<!--PLACES-->
 <div id="organize" class="studio" hidden>
 <section id="rebuildPanel">
 <h2>图层重算<button id="inspectSettings">查看参数</button></h2>
@@ -166,15 +145,15 @@
 <button id="rebuildNow" class="action">更新全部派生图层</button>
 <div class="row buttons"><button data-act="undo">撤销</button><button data-act="redo">重做</button></div>
 </section>
-<section><h2>图层管理<button id="defaultLayers">重置</button></h2>
+<div id="layerHome"><section id="vectorLayers"><h2>矢量底图<button id="defaultLayers">重置</button></h2>
 <p>矢量分层设色的图层从上到下叠放。可调整显示、透明度和顺序。最下方是水域和陆地底色。</p>
 <div id="mapLayers"></div><button class="action" id="toVector">查看矢量合成</button>
 <p>等高线、高程注记和河流还受各自的总开关控制。整图 SVG 和高清 PNG 保留合成效果。</p>
-</section>
+</section></div>
 <section><h2>工程存档</h2>
 <label><input id="autoSave" type="checkbox" checked>在本浏览器自动保存</label>
-<p class="note" id="saveState">可下载 JSON 工程跨设备保存。</p>
-<div class="row buttons"><button id="checkpoint">保存版本</button><button id="projectFile">下载工程</button></div>
+<p class="note" id="saveState">在右上角「导出地图」保存工程 JSON。</p>
+<div class="row buttons"><button id="checkpoint">保存版本</button></div>
 <h2>本地历史<button id="reloadHistory">刷新</button></h2>
 <div id="previous"></div>
 <p>当前浏览器保留最近 5 个自动版本，手动版本单独保留。清除浏览器数据可能删除本地历史。</p></section></div><div id="atlas" hidden>
@@ -192,9 +171,7 @@
 <div class="pen" id="topoMajorWidthRow"><label for="topoMajorWidth">计曲线</label><input type="range" id="topoMajorWidth" min="10" max="300" step="5" value="100"><output id="topoMajorWidthVal" for="topoMajorWidth">100%</output></div>
 <div class="pen" id="topoCoastWidthRow"><label for="topoCoastWidth">海岸线</label><input type="range" id="topoCoastWidth" min="0" max="300" step="5" value="100"><output id="topoCoastWidthVal" for="topoCoastWidth">100%</output></div>
 </div>
-<div class="row buttons"><button id="atlasDownload">整图 SVG ↓</button><button id="hdDownload">高清 PNG ↓</button></div>
-<div class="row"><label><input type="checkbox" id="topoKeyExport" checked>附图例</label><select aria-label="高清 PNG 尺寸" id="topoRatio"><option value="2">2 倍 PNG</option><option selected value="4">4 倍 PNG</option><option value="8">8 倍 PNG</option></select></div>
-<p id="vectorHelp"></p><div id="topoKey"></div>
+<div id="topoKey"></div>
 </section>
 <section><h2>等高线<label><input type="checkbox" id="topoLines" checked>显示</label></h2>
 <div class="row"><label for="topoStep">等高距</label><select id="topoStep"><option>50</option><option>100</option><option>200</option><option selected>250</option><option>500</option><option>1000</option></select></div>
@@ -216,13 +193,10 @@
 <div id="markReport" class="note" aria-live="polite"></div>
 <h2>手动标注<button id="resetMarks">清除手改</button></h2>
 <div class="toolGrid" id="markTools"><button data-mark="line">补标等高线</button><button data-mark="spot">点测高程</button><button data-mark="move">移动文字</button><button data-mark="remove">删除</button><button data-mark="pan" class="selected">平移</button><button id="markUndo">撤销</button></div>
-<div class="row buttons"><button id="markRedo">重做</button><button id="markSave">下载工程</button></div>
+<div class="row buttons"><button id="markRedo">重做</button></div>
 <p id="markHelp">等高线数字沿线排布。▲ 为局部峰顶，圆点为手动测点，均取实际栅格海拔。</p>
 </section>
-<section><h2>其他导出</h2>
-<div class="row buttons"><button id="plateDownload">晕渲 PNG</button><button id="isoDownload">等高线 SVG</button></div>
-<p>晕渲 PNG 始终附带图例。导出“当前视图”可保留原尺寸。高程单位为米，数值由模型估算。</p>
-</section></div>
+</div>
 <div id="design" hidden>
 <section><h2>绘制地理约束<button id="moveTool">平移</button></h2>
 <div id="brushes"></div>
@@ -234,7 +208,7 @@
 </section>
 <section><h2>约束图层</h2>
 <input id="layerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-<div class="row buttons"><button id="openLayer">导入本层</button><button id="saveLayer">导出本层</button></div>
+<div class="row buttons"><button id="openLayer">导入本层</button></div>
 <label><input id="reverseLayer" type="checkbox">黑色为选区（默认白色）</label>
 <p>黑白图以亮度为强度，透明图以不透明度为强度。整张图片按底图尺寸对齐。导入会替换所选图层，可撤销。</p>
 <div id="layerStatus"></div>
@@ -250,7 +224,6 @@
 <div class="flowModes"><label title="密集区域用细线将温度连回对应的等温线"><input id="isoLeaders" type="checkbox" checked>密集处引线</label><label title="指向等温线时高亮同温线并在底栏读数"><input id="isoProbe" type="checkbox" checked>悬停读数</label></div>
 <div class="row"><label><input id="isoSmooth" type="checkbox" checked>平滑线条</label><span class="zeroKey">0 °C 线</span></div>
 <p id="isoStatus" class="note" role="status">生成后可查看陆地等温线。</p>
-<div class="row buttons"><button id="isoMapPng">等温线图 PNG</button><button id="isothermSvg">透明 SVG</button></div>
 </section>
 <section id="climatePanel">
 <h2>环流气候联动<label><input id="climateLink" type="checkbox" disabled aria-controls="climateDetail">启用</label></h2>
@@ -268,7 +241,7 @@
 </div>
 <div id="climatePoint">指向陆地查看原值与联动值</div>
 <label class="slider">联动强度<output>100%</output><input id="climateStrength" type="range" min="10" max="100" value="100" step="5"></label>
-<div class="row buttons"><button id="climateRefresh">更新联动</button><button id="climatePng">导出对比 PNG</button></div>
+<div class="row buttons"><button id="climateRefresh">更新联动</button></div>
 <p>降水为相对指数。切换下方季节后点击更新。关闭联动会恢复启用前的气候、生态与种子。</p>
 </div>
 </section>
@@ -288,7 +261,6 @@
 </div>
 <div class="note" id="flowState" role="status">开启洋流或风向后自动计算。</div>
 <div id="flowPoint">指向地图查看局部流向和相对强度</div>
-<div class="row buttons"><button id="flowPng" disabled>合成 PNG</button><button id="flowSvg" disabled>透明 SVG</button></div>
 <p>箭头指向流动方向。橙色向极，蓝色向赤道，青色表示过渡。箭头开关只控制显示。使用上方联动开关将环流应用到气候和生态。</p>
 </section>
 <section><h2>生态分布</h2><button id="ecoOpen">查看或重新生成生态 →</button></section>
@@ -342,19 +314,25 @@
 </div>
 <div class="row buttons"><button id="newRain">重算降水</button><button id="openRebuild">图层重算</button></div>
 </section></div></div>
-<div class="go"><button id="ecoRoll" hidden>重新生成生态</button><button id="studioSave" hidden>下载工程 JSON</button><button id="run">生成地形与河流</button></div></aside>
+<div class="go">
+  <div id="pnSaveNote" hidden></div>
+  <button id="pnSave" type="button" aria-describedby="pnSaveNote" aria-keyshortcuts="Control+s Meta+s" title="保存当前地名并退出编辑（Ctrl+S）" hidden>保存地名</button>
+  <button id="ecoRoll" hidden>重新生成生态</button><button id="run">生成地形与河流</button></div></aside>
 <article>
 <div class="mapframe">
 <div class="tools glass" role="group" aria-label="地图叠加层">
 <label><input id="streams" type="checkbox" checked>河流</label><input type="range" title="河流线宽" aria-label="河流线宽" min="40" max="260" id="weight" value="94"><output for="weight" id="weightReadout">94%</output><button id="flowOpen" title="显示环流并打开模拟面板" aria-pressed="false" aria-controls="flowPanel"><svg aria-hidden="true" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h10a3 3 0 1 1-3 3"/></svg>环流</button><button id="gridToggle" type="button" aria-label="经纬网" aria-pressed="false" title="显示经纬网，参数在测绘面板"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.4" ry="9.4"/><path d="M3 12h18M5 6.3Q12 10 19 6.3M5 17.7Q12 14 19 17.7"/></svg><span>经纬网</span></button></div>
 <div id="north"><b>N</b><svg width="25" height="36" viewBox="0 0 25 36"><path d="M12 1L2 33 12 25 22 33Z" fill="white" stroke="currentColor"/><path d="M12 1L2 33 12 25Z" fill="currentColor"/></svg></div>
-<div id="stage"><div id="paper"><canvas id="map"></canvas><canvas id="lines"></canvas><div id="vectorSheet" hidden></div><div id="flowOverlay" aria-hidden="true" hidden></div><div id="gridOverlay" hidden aria-hidden="true"></div><div id="isothermOverlay" hidden aria-hidden="true"></div><canvas id="protected" hidden></canvas><canvas id="draft" hidden></canvas><canvas id="guides" hidden></canvas></div>
+<!--DISTRICT-FLOAT-->
+<div class="glass" id="rtStrip" role="toolbar" aria-label="绘制线路" hidden><span id="rtStatus"></span><button id="rtStep">退一点</button><button id="rtDone">完成</button><button id="rtClose">取消</button></div>
+<div id="stage"><div id="paper"><canvas id="map"></canvas><div id="daSurface" aria-hidden="true" hidden></div><canvas id="lines"></canvas><div id="vectorSheet" hidden></div><div id="flowOverlay" aria-hidden="true" hidden></div><div id="gridOverlay" hidden aria-hidden="true"></div><div id="isothermOverlay" hidden aria-hidden="true"></div><div id="daWater" hidden aria-hidden="true"></div><div id="rtLayer" aria-hidden="true" hidden></div><div id="daArt" hidden></div><div id="daSelection" aria-hidden="true" hidden></div><div id="daDraft" hidden></div><div id="rsMap" aria-hidden="true"></div><div id="rsAim" aria-hidden="true"></div><div id="rtHubs" aria-hidden="true" hidden></div><div id="rtHandles" hidden aria-hidden="true"></div><div id="pnHandles" aria-hidden="true"></div><canvas id="protected" hidden></canvas><canvas id="draft" hidden></canvas><canvas id="guides" hidden></canvas></div>
 <div id="hint" class="glass" role="status" hidden></div>
 <div id="busy" class="glass" role="status" hidden><div class="loader"></div><span id="phase">正在生成</span></div>
 </div>
 <div class="dock"><div class="keys"><div id="legend" class="glass"></div><div id="scaleBar" class="glass" hidden></div></div>
 <div class="zoom glass"><button class="iconBtn" id="minus" aria-label="缩小" title="缩小"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button id="fit" title="适合窗口">100%</button><button class="iconBtn" id="plus" aria-label="放大" title="放大"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
 </div></div>
+<!--ROUTE-PROFILE-->
 <footer><svg aria-hidden="true" class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17l6-11 4 7 3-4 7 10H2ZM6 10l2 2 2-2"/></svg><span id="stats">等待底图</span><span class="location"><svg aria-hidden="true" class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span id="coords"></span></span></footer>
 </article></main>
 <dialog id="pngProgress" aria-labelledby="pngPhase">
@@ -362,11 +340,47 @@
   <progress id="pngMeter" max="100" value="0"></progress>
   <div class="pngSetting"><span id="pngCount" role="status"></span><button id="pngStop" type="button">取消导出</button></div>
 </dialog>
-<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.3.4 正式版 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.9.0 正式版 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p>从「底图」载入图片或工程，按顶部标签切换地图视图。再次点击已选工作区可收起属性面板。使用顶栏的日月图标切换主题。</p>
+<h2>政区与疆界</h2><p>点「＋ 建国」或按 N 直接起笔，单击选择，双击改名，右键打开政区操作。名录支持批量命名，按 Tab 自动保存并切换。重新导入时可按相同的国色保留名称、备注和线型。</p>
+<p>V 选择、B 画笔、E 擦除、G 整片、L 套索、P 多边形、I 吸管、R 推界、S 平滑、H 平移。Shift 加滚轮或方括号调整笔刷，按住空格平移。画笔和套索模式下右键吸取政区。多边形连续两点吸附到同一条河时沿河道连接。推界只改变相接的两个政区。Esc 取消，Ctrl+Z 撤销。</p>
+<p>在「政区」切换「国界」和「省界」，限制推界、平滑和画笔的范围。右键锁定领土，下属省州自动受保护，名称和颜色仍可改。按 M 或点「多选」，在地图或名录中选择同级政区。「转移至」改变省州的所属国家，「合并至」会移除来源国家并保留下属省州。查看金色改动范围后再应用，按 Ctrl+Z 可整批撤销。Esc 退出多选。</p>
+<p>在「整理边界与领土」检查飞地、补缝、调整边界或自动分省。先查看预览，再决定是否应用。带描边的政区图片可尝试智能识别，原有线条遮住的领土只能估算。需要精确保留纯色图的小国或走廊时选择「保留原色」。</p><p>在「政区 → 地图图式」选择国界线型。默认用双点划线表示国界、细虚线表示省界。海岸和湖岸保留水陆底色。放大时界线保持纤细，导出线宽按整图比例计算。设为 0 可隐藏所有界线。</p><p>在「政区」输入国家名称，点「创建并绘制」。逐点勾画范围，拖动顶点微调，点首点或「闭合填色」完成。画笔可以转移邻国的领土，打开「仅填空白领土」可保护已有边界。「整片」填满连续空地。选中国家后点「下属省州」细分国内区域。</p>
+<p>政区图与模型网格同精度，每个陆地格只归属一处。面积按测绘面板的图幅宽度和平面比例估算，国家统计含下属省州。导入平涂图片时透明区跳过，同色的飞地合并成一个国家。工程 JSON 保存完整层级与属性，纯色分区 PNG 按国家合并省州。需要保留省州、名称和锁定状态时，请下载完整工程 JSON。</p>
+<h2>统一导出</h2>
+<p>点击右上角「导出地图」，输入关键词或按 PNG、SVG、CSV、JSON 筛选。灰色项会显示启用条件。当前视图 PNG 输出完整图幅和可见图层，保存工程 JSON 可继续编辑。两项均放在菜单顶部。</p>
+<p>可在「图例与倍率」设置分层设色图、生态 SVG 的图例和高清矢量渲染倍率。纯色分区与手绘约束按原始网格输出。沿线地形 CSV 可选已完成的公路和铁路，测绘剖面和流域需要先在「测绘」中标点或计算。</p>
+<h2>保存单个地名</h2><p>放置或选中一个地名后，点面板底部“保存地名”或按 Ctrl+S，可结束当前地名的编辑。名录会标出刚保存的条目，不会新建另一条地名。要再修改它，点名称或地图上的标注即可。保存地名只确认当前工程中的编辑，跨设备请另行下载工程 JSON。</p>
+<h2>地名样式和表格</h2><p>城市和首都可以选星标、船锚等符号。“我的样式预设”会保存字体、字号、点符号和描边等设置。本机字体只记录名称，未安装时会使用备选字体。地名表支持 CSV 和 JSON，导入会追加条目，支持撤销。CSV 至少填写 name、x、y，坐标从左上角向右、向下按底图像素计。</p>
+<h2>矢量政区与交通网络</h2>
+<p>在「政区」编辑时，色块、界线、文字和河流使用 SVG 显示。滚轮最高可放大到 48 倍。导入缩略图和修改前的放大预览也使用 SVG。放大窗口可单击定位、滚轮缩放、拖动平移，点击百分比回到全图。晕渲会叠加栅格明暗，边缘过密时界面会提示改用栅格预览。归属判定和面积仍使用底图网格。</p>
+<p>进入「交通」，选择政区图、等高线或地形。按 1、2、3 分别新建公路、铁路或航线。单击落点，至少三点可形成穿过节点的平滑曲线，双击或回车完成。右键退一点，Esc 取消，按住空格拖动平移。选择「折线」可逐段直连。点击中间节点后可单独「设为折角」或「恢复圆滑」。</p>
+<p>双击线路加点，拖动节点改线，Delete 删除选中节点。重合节点联动，按住 Alt 单独移动或临时关闭吸附。交叉处需设置重合节点才能联动。城市吸附只记录落点。里程按测绘图幅宽度估算。放大时可精简标注，导出保留原有标注样式。</p>
+<p>「交通线路 SVG」导出可见线路。「政区交通图 SVG」还包括政区、可见河流和地名，省略栅格晕渲。未完成的线路只随工程 JSON 保存。路线可跨水域和山地，需自行核对桥梁、隧道与渡口的位置。</p>
+<h2>地形辅助选线</h2>
+<p>选中公路或铁路后点「地形选线」，也可勾选「画完自动比选」。用画笔给出大致走向，或逐点指定起点、途经点和终点。逐点绘制后自动比选会先固定手动途经点。</p>
+<p>切换方案比较里程、最大地表坡度、跨河次数与跨水里程。点白色原节点可设必经点，金色自选点可取消，绿色固定点包含端点、路口和桥隧所在段的端点。范围越宽，允许的绕行空间越大。默认避开水面，原有桥隧段保持不变。</p>
+<p>Enter 应用后仍可拖动节点。Esc 保留原线，Ctrl+Z 撤销已应用的修改。地表采样用于虚构地图选线，不代表施工条件。</p>
+<h2>生成城市公路网</h2>
+<p>在「交通 → 生成路网」选择 2 至 8 个地点。可从城市和港口列表搜索，或直接在图上点选。重复点击可移除地点。载入示例线路后可用「示例城镇」试算。</p>
+<p>默认优先沿用可见公路，绿色表示沿用部分，橙色为新建线路，红色标示当前调整的线路，虚线表示未选。点选候选路，双击加点或拖动白点调整。道路等级改变应用后的图式。按 Esc 可退出并放弃预览。点「应用已选」一次写入，Ctrl+Z 整批撤销。</p>
+<p>搜索范围有限。若仍有地点未连通，可增加沿途地点。允许跨水时请核对水域和桥梁。应用后用「路网检查」复核相交线路，用「路网寻路」检查两点间的里程。各项导出都在「导出地图」。</p>
+<h2>道路等级、线路编号与桥隧</h2>
+<p>在「当前线路」选择图式，输入编号显示号牌。切换图式会套用预设颜色和线宽，可以再修改。关闭「号牌」仍可按编号查找线路。</p>
+<p>选中公路或铁路，点「桥梁」或「隧道」，沿线拖动或依次点击两处。预览后按 Enter 应用，Esc 取消。「清除标记」可还原一部分，展开桥隧列表可定位和删除整段。手工标记只改变图面，剖面仍显示地表。</p>
+<h2>编辑交通线路</h2>
+<p>选中线路后，用「续画」从任一端点向外拖画，或用「重绘」从一个节点拖到另一个节点。虚线标记原路，实线显示新路。可以切换节点密度再按 Enter 应用，Esc 取消。</p>
+<p>用「拆分」点中间节点分成两条。同类线路的起点或终点重合时可「合并」。框选或按 Shift 逐个选点，拖动整组或按 Delete 删除。按住 Alt 拖动可与其他线路分开。</p>
+<h2>画笔绘制交通路线</h2>
+<p>进入「交通」，选公路、铁路或航线，点击「画笔绘制」或按 B。按住鼠标左键、触控笔或手指拖画，松手后自动生成曲线和可编辑节点。按住 Alt 可临时关闭首尾吸附。按 Esc 放弃当前一笔，按住空格可在落笔前平移。</p>
+<p>在「节点密度」中选择精简、适中或细致。松手后、手动改点前，可用「重算节点」重新拟合这一笔。拖动节点微调，双击曲线增加节点，选中后按 Delete 删除节点。每笔完成后自动回到选择工具，按 B 再画。工程仅保存生成的节点，原始笔迹不会写入工程。</p>
+<h2>沿线地形分析</h2>
+<p>在「交通」选中公路或铁路，点「沿线地形分析」。在曲线上方移动鼠标查看里程、海拔和地表坡度，单击即可定位。点「全线」返回整条路线。跨河、陡坡、越岭和水域可单独筛选，再点一次显示全部。拖动节点后松开鼠标，图表会重新计算。关闭分析或切换面板可隐藏标记，导出成图不含分析标记。</p>
+<p>里程和坡度使用「测绘」中的图幅宽度。地表坡度以约四格内的高差估算，海面和湖面不参与计算。越岭表示沿线局部高点，左右约 24 格内两侧分别下降至少 200 m。跨河记录与河流中心线的相交位置。受底图分辨率与采样间距影响，较窄的水域可能漏检。地表估算仅供虚构地图构思，无法判断桥隧可行性或实际道路纵坡。</p>
+<h2>地名与图层</h2><p>在「地名」选择类别，输入名称与可选副名，点击「在图上放置」后点选地图。拖动文字调整位置，拖圆点改锚点，拖菱形调整弧度。名录支持搜索、批量改色和导入已命名河道。图层支持锁定、拖动排序与混合模式。地名跟随工程保存，可单独导出 SVG。原图和海陆识别视图不显示地名。</p>
 <p>4.3.4　等温线数字自动避开邻线，密集处可用引线连接，空间不足时会减少数字。悬停在等温线旁可高亮同温线，底栏会同时显示线温和当地格点气温。关闭温度注记也可悬停读数。</p>
 <p>4.3.3　高程数字自动避开相邻等高线，放不下时用细引线指向原线或峰顶。关闭「密集处引线」可只保留有空位的自动注记。手动放置的数字优先保留。在分层设色图上把鼠标移到线旁，底栏分别显示等高线高程和当地地面海拔，矢量预览还会点亮同一海拔的线。</p>
-<p>4.3.2　「导出地图」可选 1、2、4、8 倍或自定义长边。选择「当前视图」会输出完整图幅及当前可见的地图图层。高清矢量渲染默认使用「等高」中的倍率，可在导出菜单改选其他尺寸。大图分块写入，可随时取消。高倍率会重新绘制线条与文字，原始高程和气候网格精度保持不变。</p>
+<p>4.3.2　「导出地图」可选 1、2、4、8 倍或自定义长边。选择「当前视图」会输出完整图幅及当前可见的地图图层。高清矢量渲染默认使用「图例与倍率」中的设置，可在导出菜单改选其他尺寸。大图分块写入，可随时取消。高倍率会重新绘制线条与文字，原始高程和气候网格精度保持不变。</p>
 <p>4.3　点顶栏「等温线」，在「模拟」中设置等温距、底图和标注。加粗深蓝线为 0 °C。只绘制陆地，平滑只改变显示。切换地图季节后请点击「应用季节」。若已启用气候联动，可将环流季节设为「跟随地图」。</p>
 <p>点击画布上方的地球按钮切换经纬网。在「底图」或「测绘」填写北界、南界、西界和东界。北纬、东经为正，南纬、西经为负。西界 170、东界 −170 表示跨 180° 的 20° 区域。改动纬度后点击「应用范围」，保留已有高程和河网。平面比例尺独立校准。「当前视图」包含已显示的图层。</p>
 <p>4.2　打开 JSON 时按工程恢复参数，在“底图 → 当前工程参数”查看。旧文件缺项用默认值补齐。图片不含工程参数，请核对海陆与高度识别，再生成地形。仅有底图和参数的旧工程将按当前版本生成。也可以打开浮点高程包 JSON，保留原始海拔并补算河网、气候和生态。</p>
@@ -375,7 +389,7 @@
 <p>修改环流季节、风向偏转、地形影响或联动强度后，点击“更新联动”。每次均从原始快照计算，关闭会恢复启用前的气候和生态。重新生成全图或重算河网将建立新的气候基准。环流为制图近似，未模拟逐日天气或气候对河流的反馈。工程保存两套结果。</p>
 <p>4.0　点击地图上方的“环流”，或打开“模拟”中的“洋流与风向”。再次点击“环流”可以隐藏叠加层。风向偏转以顺时针为正。动态流线显示流动方向，导出为静态箭头。图层可叠加在地形、分层设色、生态、降水和高程图上。在海陆、原图及流域预览中暂时隐藏。</p>
 <p>环流基于纬度风带、海陆热力差和山地偏转估算。洋流仅计算与图幅边界相通的水体，外海可穿过图幅边缘。大陆和大岛各自引导绕流，寒暖流按上游温差和当地流向分段标色。相对强度用于同一图层内的比较，不代表实测流速。季节预览不会重生成地形。工程会保存图层设置，打开后自动复算。</p>
-<p>3.9　“生态”中的“边界整理”适用于所有陆地生态。选择强度后点击“按当前种子应用”，即可整理交界处的碎斑、细缝和对角交错。强力模式可能合并狭窄的真实小斑块。需要保留它们时请使用轻度。旧版分区在首次应用前保持原样。</p><p>3.8　在“生态”中可导出 SVG。自然过渡用分级矢量色带近似显示，分区纯色便于按类别改色。河流和比例尺跟随当前开关。选择“仅湿地 · 3.8”，点击“按当前种子应用”可修整湿地内的细缝和小块杂色。旧工程保留原分类，直至手动应用。</p><p>3.7　点击地图上方的“生态”。“自然过渡”按温度和水分渐变显示，“分区纯色”用于核对每个位置的主导生态。点击“重新生成生态”会换一个生态种子，仅更新生态。调整参数后点击“按当前种子应用”可固定生态种子。重新计算只读取现有高程、河流和已生成的气候，原有地图和手动标注会保留。</p><p>3.6　点击“等高”中的“高程注记与山峰”可设置注记间隔、字号和密度，沿线补标或点测陆地海拔。移动数字时，靠近原高度的等高线会自动吸附，移远后保留原点和引线。数字为米，▲ 表示山峰。下载工程可保留手动标注。全图重生成会清除手改注记。</p><p>3.5　精修直接改变海拔，框选可限制范围。蓝色斜纹表示锁定高程。编辑时按空格拖动平移，Ctrl+Z 撤销。河道支持拖动节点和绘制支流。地形修改后流域可重算，默认保留原河道。测绘前按世界设定校准地图宽度。自定义分层在“等高”面板内。图层顺序影响矢量视图及其导出。</p><p>在“存档”中可恢复浏览器内保存的历史。请定期下载 JSON，存储空间有限。3.6 存档内含高程与河道快照。旧存档会重新生成。灰度 PNG 为兼容导出，浮点高程包保留精度。</p><p>3.2　“分层设色”内可分别调节普通等高线与加粗计曲线，100% 保持原线宽。海岸线宽度用于矢量模式和高清导出，设为 0% 可隐藏描边。河流宽度仍由地图上方的滑块控制。重置线宽保留配色和其他设置。</p><p>3.1　分层设色默认使用矢量预览，可选折线或二次贝塞尔曲线。整图 SVG 和高清 PNG 使用可选海洋分层与矢量色带，随河流和等高线开关变化。附图例会增加画幅高度。要保留像素晕渲，请切换预览模式并导出晕渲 PNG。高程平滑会改变用于绘制的高程，边界拟合仅调整曲线。矢量模式不会增加地形数据的采样精度。</p><p>3.0　先按连续陆块的主轴生成构造带和低地，再计算降水、侵蚀与河流。切换到“约束”可以指定挤压带、裂谷与相对运动方向。地形视图的雪色按温度和海拔估算。旧工程导入后按新算法重算，结果会变化。</p><p>1. 点击左上角缩略图或把文件拖入窗口。黑海白陆、透明海洋或蓝色水域最易识别。自动识别会参考图片边缘，若识别错误，可反转海陆，或点击“拾取海色”后在原图上点选海洋，调整容差。海陆预览中白色是陆地。本工具导出的彩色“地形”PNG 可以选“山川图志地形 PNG”去除旧河线。它按调色板识别水域并忽略小于 6 像素的独立水色斑点。原始黑白图能更准确地保留海岸。如果彩色底图已有河流，可尝试把“清除细水道”从 0 调到 2 至 5 像素。此功能按半径填合狭窄水域，可能一起填掉小湖和窄海峡。</p>
+<p>3.9　“生态”中的“边界整理”适用于所有陆地生态。选择强度后点击“按当前种子应用”，即可整理交界处的碎斑、细缝和对角交错。强力模式可能合并狭窄的真实小斑块。需要保留它们时请使用轻度。旧版分区在首次应用前保持原样。</p><p>3.8　在「导出地图」可导出生态 SVG。自然过渡用分级矢量色带近似显示，分区纯色便于按类别改色。河流和比例尺跟随当前开关。选择“仅湿地 · 3.8”，点击“按当前种子应用”可修整湿地内的细缝和小块杂色。旧工程保留原分类，直至手动应用。</p><p>3.7　点击地图上方的“生态”。“自然过渡”按温度和水分渐变显示，“分区纯色”用于核对每个位置的主导生态。点击“重新生成生态”会换一个生态种子，仅更新生态。调整参数后点击“按当前种子应用”可固定生态种子。重新计算只读取现有高程、河流和已生成的气候，原有地图和手动标注会保留。</p><p>3.6　点击“等高”中的“高程注记与山峰”可设置注记间隔、字号和密度，沿线补标或点测陆地海拔。移动数字时，靠近原高度的等高线会自动吸附，移远后保留原点和引线。数字为米，▲ 表示山峰。下载工程可保留手动标注。全图重生成会清除手改注记。</p><p>3.5　精修直接改变海拔，框选可限制范围。蓝色斜纹表示锁定高程。编辑时按空格拖动平移，Ctrl+Z 撤销。河道支持拖动节点和绘制支流。地形修改后流域可重算，默认保留原河道。测绘前按世界设定校准地图宽度。自定义分层在“等高”面板内。图层顺序影响矢量视图及其导出。</p><p>在“存档”中可恢复浏览器内保存的历史。请定期下载 JSON，存储空间有限。3.6 存档内含高程与河道快照。旧存档会重新生成。灰度 PNG 为兼容导出，浮点高程包保留精度。</p><p>3.2　“分层设色”内可分别调节普通等高线与加粗计曲线，100% 保持原线宽。海岸线宽度用于矢量模式和高清导出，设为 0% 可隐藏描边。河流宽度仍由地图上方的滑块控制。重置线宽保留配色和其他设置。</p><p>3.1　分层设色默认使用矢量预览，可选折线或二次贝塞尔曲线。整图 SVG 和高清 PNG 使用可选海洋分层与矢量色带，随河流和等高线开关变化。附图例会增加画幅高度。要保留像素晕渲，请切换预览模式并导出晕渲 PNG。高程平滑会改变用于绘制的高程，边界拟合仅调整曲线。矢量模式不会增加地形数据的采样精度。</p><p>3.0　先按连续陆块的主轴生成构造带和低地，再计算降水、侵蚀与河流。切换到“约束”可以指定挤压带、裂谷与相对运动方向。地形视图的雪色按温度和海拔估算。旧工程导入后按新算法重算，结果会变化。</p><p>1. 点击左上角缩略图或把文件拖入窗口。黑海白陆、透明海洋或蓝色水域最易识别。自动识别会参考图片边缘，若识别错误，可反转海陆，或点击“拾取海色”后在原图上点选海洋，调整容差。海陆预览中白色是陆地。本工具导出的彩色“地形”PNG 可以选“山川图志地形 PNG”去除旧河线。它按调色板识别水域并忽略小于 6 像素的独立水色斑点。原始黑白图能更准确地保留海岸。如果彩色底图已有河流，可尝试把“清除细水道”从 0 调到 2 至 5 像素。此功能按半径填合狭窄水域，可能一起填掉小湖和窄海峡。</p>
 <p>2. 设置种子与网格精度，点击“生成地形与河流”。轮廓图会合成山脉与平原。使用灰度高度图时，阈值以下及等于阈值的区域为水，较亮的陆地更高。导出的灰度高度图再次导入时请将阈值设为 0。</p>
 <p>3. 鼠标滚轮缩放，按住拖动平移。点击百分比恢复全图。原图视图可叠加河流。导出当前视图会保留河流开关与线宽，输出完整画幅，透明河流和矢量河网可单独用于绘图软件。</p>
 <p>底图仅在本机处理。长边上限为 4096 像素，总像素上限约 1050 万。海陆图会保留识别出的内陆湖及新增湖盆，极小岛湖可能无法被网格采样。文字、国界和蓝色陆地区域可能需要预先清理。山脉位置、降水和流量均为模拟结果。工程文件只用于本工具，与 FMG 的 .map 存档格式不同。</p>

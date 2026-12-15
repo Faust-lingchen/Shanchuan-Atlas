@@ -27,8 +27,8 @@ const circulation=(()=>{
     $("flowRefresh").disabled=!model||!enabled();
   }
   function ready(ok){
-    $("flowPng").disabled=$("flowSvg").disabled=!ok;
     if(!ok){layer.hidden=true;layer.replaceChildren();markup="";point.textContent="指向地图查看局部流向和相对强度";}
+    exportMenu.refresh();
   }
   function invalidate(){
     clearTimeout(timer);task?.terminate();task=null;
@@ -206,8 +206,6 @@ const circulation=(()=>{
     const chosen={ocean:ocean.checked,wind:air.checked};
     load(chosen);sync();queueSave();
   };
-  $("flowSvg").onclick=()=>{if(markup)download(new Blob([markup],{type:"image/svg+xml;charset=utf-8"}),"circulation.svg");};
-  $("flowPng").onclick=exportPNG;
   stage.addEventListener("pointerleave",()=>probe(null));
   return {sync,load,settings,invalidate,parameters,install,visible,pngLayer:()=>markup,exportPNG,probe};
 })();

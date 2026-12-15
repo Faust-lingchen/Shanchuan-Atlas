@@ -218,5 +218,5 @@ function isothermArt(result,W,H,labels,leaders=true,land,water){
   const markup='<g id="isotherms" fill="none" stroke-linecap="round" stroke-linejoin="round">'+paths.join("")+'</g>'+
     (links.length?'<g id="temperature-leaders" fill="none" stroke-linecap="round">'+links.join("")+'</g>':"")+
     '<g id="temperature-labels" font-family="Times New Roman,serif" font-weight="bold" font-size="'+fmt(15*unit)+'" text-anchor="middle" dominant-baseline="central" stroke="#fffdf6" stroke-width="'+fmt(2.2*unit)+'" stroke-linejoin="round" paint-order="stroke">'+tags.join("")+'</g>';
-  return {markup,levels:groups.size,room,count:placed.length};
+  return {markup,levels:groups.size,room,placed,count:placed.length};
 }

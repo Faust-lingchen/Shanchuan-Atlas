@@ -1,0 +1,202 @@
+/* Political map inspector */
+#districts .pnNav { grid-template-columns:1fr 1fr 1.48fr }
+#districts section { padding:12px }
+#districts h2 {margin-bottom:9px}
+#districts p,#pnExchange p {font-size:11.5px;line-height:1.57;margin:8px 0 0;color:var(--muted)}
+#districts .row {margin:8px 0}
+#districts .row:last-child {margin-bottom:0}
+#districts button,#districts select,#districts input,#districts summary {scroll-margin-top:50px}
+#districts label {font-size:12px}
+#districts h2 button,#districts #daChild {color:var(--link)}
+#districts #daRedo {margin-left:0}
+#daStart {background:linear-gradient(135deg,var(--tint),var(--card) 90%);border-color:var(--tint-edge)}
+#daStart button,#daOutput {margin-top:10px}
+#districts #daSave,#districts #daClose,#districts #daAccept {background:var(--accent);color:var(--on-accent,#081f20);font-weight:600}
+:root[data-theme=light] #districts :is(#daSave,#daAccept,#daClose){color:white}
+#districts #daDelete {color:var(--danger)}
+.daName,.daSelect,.daShield {display:flex;align-items:center;gap:8px;margin:7px 0}
+#districts i {display:block;flex:none;width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #0001}
+#districts :is(input[type=text],.daSelect select),#pnPresetName {width:100%;min-width:0;max-width:none;flex:1}
+#districts #daName,#districts textarea {background:var(--field);border:1px solid var(--edge);padding:6px 8px;border-radius:6px;color:var(--ink);font:inherit;min-width:0;width:100%}
+#districts #daParent {max-width:81%;flex:1}
+#districts input[type=color] {width:31px;height:29px;flex:none;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:1px}
+#districts input[type=color]::-webkit-color-swatch {border:0;border-radius:3px}
+#districts textarea {resize:vertical}
+#daMeta summary,#pnExchange summary,#pnLibrary summary {cursor:pointer;color:var(--soft);font-size:12px;padding:4px 0}
+#daMeta summary,#pnExchange[open] summary,#pnLibrary[open] summary {margin-bottom:5px}
+#daGrid,#daSkins,#daBorder {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#daGrid button,#daSkins button,#daBorder button {display:flex;align-items:center;justify-content:center;gap:4px;background:var(--field);border:1px solid var(--line);color:var(--soft);padding:7px 1px;font-size:12px;min-width:0}
+#daGrid button:is(:hover,[aria-pressed=true]),#daSkins button:is(:hover,[aria-pressed=true]),#daBorder button:is(:hover,[aria-pressed=true]) {border-color:var(--accent);color:var(--link);background:var(--tint)}
+#districts .daShield {margin:10px 0 0}
+#daStats,#daSkins,#daBorder {grid-template-columns:1fr 1fr}
+#daStats {display:grid;gap:5px}
+#daStats div {border-radius:6px;padding:6px 8px;background:var(--field);font-size:11px;color:var(--muted)}
+#daStats b {display:block;color:var(--ink);font-weight:550;font-variant-numeric:tabular-nums;font-size:13px;margin-top:2px}
+#daSkins button {flex-direction:column}
+#daSkins span {width:84%;height:11px;border-radius:4px}
+#daRows {margin-top:8px;max-height:45vh;overflow:auto}
+#daRows button {display:flex;width:100%;gap:7px;align-items:center;color:var(--ink);text-align:left;padding:8px 6px}
+#daRows small {margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+#daRows span {text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#daRows .daSub {padding-left:22px;font-size:12px}
+#daRows button[aria-pressed=true],#daRows button:hover {background:var(--tint);color:var(--link)}
+#daPreview {width:100%;margin-top:8px;border-radius:6px;background:var(--field)}
+#daArt,#daDraft {position:absolute;inset:0;pointer-events:none}
+#daDraft {z-index:8}
+#daArt svg,#daDraft svg {width:100%;height:100%;display:block;overflow:hidden}
+#legend .daKey {max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pnExchange {margin-top:var(--gap);padding:10px 12px}
+#pnLibrary {border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+#pnLibrary select {max-width:100%;width:100%}
+#pnPresetName {margin:6px 0 0}
+#pnLibrary .buttons,#pnExchange .buttons {margin:6px 0 0}
+#pnLibrary .buttons button,#pnExchange .buttons button {font-size:12px;padding-inline:3px}
+#pnPresetRemove {color:var(--danger)}
+@media(min-width:811px) {
+ #tabs button {padding-inline:clamp(5px,calc((100vw - 770px)/41),17px)}
+ #switcher button {height:clamp(38px,calc((100dvh - 154px)/10),51px)}
+}
+@media(min-width:811px) and (max-width:1030px){.identity .tag,.divider,#save span {display:none} #tabs button {padding-inline:5px} header {gap:5px}}
+@media(min-width:811px) and (max-width:870px){#tabs button {padding-inline:3px} .identity,.utilities {gap:4px}}
+@media(max-width:810px){
+ #switcher button {min-width:25px}
+ #districts section {padding:9px}
+ #districts .row {margin:6px 0}
+}
+@media(max-width:370px),(min-width:540px) and (max-width:640px) and (max-height:420px) {
+ #tabs button {padding-inline:1px;font-size:11px}
+ #tabs {gap:1px}
+}
+@media (max-width:810px) and (orientation:portrait) {
+ #daTools {position:relative}
+ #daGrid {grid-template-columns:repeat(6,minmax(0,1fr))}
+ #daGrid button {flex-direction:column;font-size:11px}
+}
+
+.pnContrast {display:flex;align-items:center;gap:6px;margin:10px 0;font-size:12px}
+#pnPresetSave {flex:1;color:var(--accent)}
+#pnLibrary .row.buttons button {flex:auto}
+#pnLibrary select:disabled {color:var(--muted)}
+#pnExchange .action {margin-top:0}
+
+#daBorderTitle {color:var(--soft);font-size:12px;font-weight:500;margin:12px 0 7px}
+#daBorder {margin-bottom:10px}
+#daBorder button {gap:7px}
+#daBorder svg {max-width:38%;flex-shrink:1}
+
+/* Keep the editing strip outside the transformed map. */
+#daToolbar {position:absolute;z-index:2;top:calc(var(--inset) + 47px);left:50%;transform:translateX(-50%);display:flex;align-items:center;width:max-content;max-width:calc(100% - 2 * var(--inset));gap:3px;padding:4px 6px;border-radius:13px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none}
+#daToolbar button {display:flex;flex:none;align-items:center;gap:5px;font-size:12px;height:31px;padding:0 7px;white-space:nowrap;justify-content:center;color:var(--soft);border-radius:7px;min-width:29px}
+#daToolbar svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#daToolbar #daQuick {background:var(--tint);color:var(--link);font-weight:600}
+#daToolbar #daCurrent {max-width:124px;color:var(--ink)}
+#daCurrent i {width:12px;height:12px;border:1px solid var(--line);border-radius:4px;flex:none}
+#daCurrent span {text-overflow:ellipsis;overflow:hidden}
+#daFloats {display:flex;align-items:center;gap:2px;border-inline:1px solid var(--edge);padding-inline:6px;margin-inline:3px}
+#daToolbar button:hover,#daContext button:hover,#daContext button:focus-visible {background:var(--tint);color:var(--link)}
+#daToolbar button[aria-pressed=true] {color:var(--on);background:var(--accent);font-weight:600}
+#daToolbar :is(#daStepBack,#daStepNext,#daMore) {padding:0 5px}
+#daContext {position:fixed;z-index:50;padding:6px;width:188px;max-height:calc(100dvh - 16px);overflow:auto;background:var(--bar)}
+#daContext strong {display:block;font-size:12px;color:var(--soft);padding:6px 9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:1px solid var(--edge);margin-bottom:3px}
+#daContext button {width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-size:12px;text-align:left}
+#daContext button[data-dcmd=delete] {color:var(--danger);border-top:1px solid var(--line)}
+#daEditor,#daCompare {padding:18px;max-height:90dvh;overflow:auto;width:min(390px,94vw)}
+#daCompare {width:min(920px,94vw)}
+#daEditor h2,#daCompare h2 {font-size:16px;margin:0 0 14px}
+#daEditor label,#daCompare .row {display:flex;align-items:center;gap:10px;margin-top:10px}
+#daCompare .row {justify-content:space-between;flex-wrap:wrap}
+#daEditor p,#daCompare p,#daCompare small {color:var(--muted);line-height:1.6;font-size:12px}
+#daEditor input,#daEditor select {min-width:0;flex:1;border:1px solid var(--edge);border-radius:7px;padding:6px 8px;color:var(--ink);background:var(--field)}
+#daEditor input[type=color] {height:34px;padding:3px}
+#daCompareMap {width:100%;height:auto;max-height:55vh;object-fit:contain;border-radius:8px}
+#daCompare label {gap:7px}
+#daEditor .row button,#daCompare .buttons button {flex:1;height:34px;background:var(--card);border:1px solid var(--edge)}
+#daEditor #daEditOK,#daCompare #daCompareOK {color:var(--on);background:var(--accent);font-weight:600}
+#daManage {border:1px solid var(--line);border-radius:9px;padding:11px;background:var(--card)}
+#daManage p + button {margin-top:10px}
+#daManage summary {cursor:pointer;color:var(--soft);font-weight:550}
+#daBatch {margin-top:7px}
+#daBatch[aria-pressed=true] {background:var(--tint);color:var(--link)}
+#daRows .daBatchRow {display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:5px;margin:0 0 5px}
+#daRows .daBatchRow button {padding:0;height:20px;border:1px solid var(--edge);border-radius:5px}
+#daRows .daBatchRow input {font-size:12px;padding:6px;border:1px solid var(--edge);border-radius:5px}
+#daExclude {display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;max-height:130px;overflow:auto}
+#daExclude button {flex:none;width:21px;height:21px;padding:0;border-radius:5px;border:1px solid var(--edge);color:white;text-shadow:0 1px 2px black}
+#daExclude button[aria-pressed=true] {border-color:var(--danger)}
+#daExclude p {width:100%;margin:0}
+#daGrid {grid-template-columns:repeat(5,minmax(0,1fr))}
+#daGrid button {flex-direction:column;font-size:11px;white-space:nowrap}
+.mapframe:has(#daToolbar:not([hidden])) #hint {top:calc(94px + var(--inset))}
+@container(min-width:1100px){
+ #daToolbar {left:calc(var(--inset) + 430px);top:var(--inset);transform:none;max-width:calc(100% - 520px);padding:3px 5px}
+ .mapframe:has(#daToolbar:not([hidden])) #hint {top:calc(var(--inset) + 52px)}
+}
+@container(max-width:1400px){
+ #daToolbar #daFloats button:not([aria-pressed=true]) span {display:none}
+ #daToolbar #daFloats button {padding:0 6px}
+}
+@container(max-width:720px){
+ #daToolbar {top:calc(var(--inset) + 39px);padding:3px;gap:1px}
+ #daToolbar #daFloats button {padding:0 5px}
+ #daToolbar #daCurrent {max-width:79px}
+ #daFloats {gap:0;padding-inline:2px;margin-inline:1px}
+}
+@container(max-width:500px){
+ #daToolbar {max-width:calc(100% - 12px)}
+ #daToolbar #daCurrent {max-width:66px}
+ #daToolbar button {font-size:11px;gap:3px;padding:0 5px}
+ #daToolbar #daFloats button span {display:none}
+}
+@media(max-height:500px){
+ .mapframe:has(#daToolbar:not([hidden])) #hint {top:auto;bottom:50px}
+}
+
+/* Scope, lock and multi-selection controls. The live overlay never enters exports. */
+#daSelection {position:absolute;inset:0;pointer-events:none;z-index:6}
+#daSelection svg {width:100%;height:100%;display:block;overflow:hidden}
+#daScopeBox {padding:9px 11px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+#daScopes {display:flex;background:var(--field);padding:3px;gap:3px;border-radius:8px}
+#daScopes button,#daSecurity button,#daCart button {flex:1;border-radius:6px;color:var(--soft);font-size:12px;padding:6px 4px;white-space:nowrap}
+#daScopes button:hover,#daSecurity button:hover,#daCart button:hover {color:var(--link);background:var(--tint)}
+#daScopes button[aria-pressed=true],#daToolbar #daLevel:not([data-scope=auto]),#daListMulti[aria-pressed=true] {color:var(--link);background:var(--tint);box-shadow:inset 0 0 0 1px var(--tint-edge);font-weight:600}
+#districts #daScopeTip {margin:5px 0 0;line-height:1.45}
+#daSecurity {display:flex;gap:5px;margin-bottom:8px}
+#daSecurity button {background:var(--field);border:1px solid var(--line);display:flex;align-items:center;gap:5px;justify-content:center}
+#daSecurity button[aria-pressed=true],#daToolbar #daCurrent.daFrozen {color:var(--gold-text)}
+#daCurrent.daFrozen::after {content:"锁";font-size:10px;border:1px solid currentColor;border-radius:3px;line-height:14px;padding-inline:2px}
+#daCart {position:absolute;z-index:4;display:flex;align-items:center;bottom:calc(61px + var(--inset));left:50%;transform:translateX(-50%);padding:5px 7px;gap:4px;max-width:calc(100% - 14px);width:max-content;overflow:auto;scrollbar-width:none}
+#daCart button {flex:none;padding:7px 10px}
+#daCart #daCount {font-size:12px;font-weight:600;padding:0 12px 0 6px;border-right:1px solid var(--edge);white-space:nowrap}
+#daCart #daTransfer,#daMove #daMoveNext {background:var(--accent);color:var(--on);font-weight:600}
+#daCart #daClearSet {font:19px/1 "Times New Roman",serif;padding:5px 8px}
+#daMove {width:min(398px,94vw);padding:19px;max-height:88dvh;overflow:auto}
+#daMove label {gap:10px;font-size:13px}
+#daMove select {min-width:0;flex:1;max-width:76%;border:1px solid var(--edge);background:var(--field);border-radius:6px;padding:7px}
+#daMove p {font-size:13px;line-height:1.6;overflow-wrap:anywhere;color:var(--soft)}
+#daMove #daSources {max-height:20vh;overflow:auto;color:var(--link)}
+#daMove .buttons button {flex:1;border:1px solid var(--edge);padding:8px;background:var(--card)}
+#districts #daListMulti,#districts #daBatch {margin:0;flex:1;font-size:12px}
+#daRows .daCheck::before {content:"";display:inline-grid;place-items:center;width:14px;height:14px;flex:none;border:1px solid var(--edge);border-radius:4px;background:var(--field)}
+#daRows .daCheck[aria-pressed=true]::before {content:"✓";color:var(--on);background:var(--accent);border-color:var(--accent);font:12px/1 sans-serif}
+@container(min-width:1100px) and (max-width:1280px){
+ #daToolbar #daCurrent {max-width:80px}
+ #daToolbar button {gap:3px;padding-inline:5px}
+ #daToolbar #daFloats button {padding-inline:4px;min-width:25px}
+ #daToolbar #daFloats {gap:1px;margin-inline:1px;padding-inline:3px}
+}
+@container(max-width:600px){
+ #daCart {bottom:calc(var(--inset) + 79px);padding:4px;gap:2px}
+ #daCart button {padding:6px}
+ #daCart #daCount {font-size:11px;padding-inline:5px}
+}
+@media(max-height:540px) {#daCart {bottom:calc(var(--inset) + 44px)}}
+
+
+
+#daFindDestination {width:100%;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:7px;padding:8px 10px;margin-bottom:12px}
+#daScopeBox {margin-bottom:var(--gap)}
+@container(min-width:1100px) and (max-width:1150px){
+ #daToolbar #daCurrent {max-width:65px}
+ #daToolbar #daFloats button span {display:none}
+ #daToolbar button {padding-inline:3px}
+}

@@ -1,0 +1,67 @@
+#rtDesk .rqTools{gap:4px}
+#rtDesk .rqTools button{min-width:0;white-space:nowrap;padding:8px 0;gap:3px;font-size:11.5px}
+#rtDesk .rqTools svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+#rbOpen{background:var(--tint)}
+#routes.rtBuilding section:not(#rbDesk){display:none}
+#rbDesk,#rbDesk button,#rbDesk select{font-size:12px;font-variant-numeric:tabular-nums}
+#rbDesk button{padding:5px 7px;font-weight:600;border:1px solid var(--edge);border-radius:6px}
+#rbDesk button:hover:not(:disabled),#rbDesk [aria-pressed=true],#rbDesk .rbActive{background:var(--tint);color:var(--link)}
+#rbDesk h2 button{margin-left:auto;color:var(--link)}
+#rbDesk .rbBar,#rbProfiles,#rbPins,#rbDesk label{display:flex;align-items:center;gap:5px}
+#rbDesk .rbBar{margin:8px 0}
+#rbDesk .rbBar :first-child{margin-right:auto}
+#rbDesk p,#rbStats,#rbCities{font-size:11.5px;line-height:1.65;margin:6px 0;color:var(--soft)}
+#rbDesk label{margin:9px 0}
+#rbDesk input[type=checkbox]{margin:0}
+#rbRows input[type=checkbox]{width:16px;height:16px;border-radius:4px;padding:0;display:grid;place-content:center}
+#rbRows input[type=checkbox]::after{display:none}
+#rbRows input[type=checkbox]:checked::before{content:"";width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#rbDesk .rbMain{width:100%;padding:10px 6px;margin-top:5px;background:var(--accent);color:white;border-color:transparent}
+#rbDesk .rbMain:hover:not(:disabled){background:var(--accent);color:white;filter:brightness(.93)}
+#rbPins{flex-wrap:wrap}
+#rbPins button{border-radius:14px;font-size:11.5px;background:var(--tint);color:var(--link);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbPlaces{padding:8px 0;color:var(--link);border-block:1px solid var(--edge);margin:10px 0}
+#rbPlaces summary{cursor:pointer}
+#rbDesk #rbSearch{margin:8px 0 0;padding:7px;width:100%;font-size:12px}
+#rbCities{max-height:145px;overflow:auto}
+#rbCities button{display:block;width:100%;border:none;text-align:left}
+#rbDesk progress{width:100%;display:block;margin:12px auto;accent-color:var(--accent)}
+#rbTotals{background:var(--tint);padding:10px;border-radius:8px;color:var(--link);margin:10px 0 12px}
+#rbTotals div{display:flex;line-height:1.5}
+#rbTotals div:first-of-type{font-size:11.5px;color:var(--ink);margin-top:7px}
+#rbTotals div>*{width:50%;min-width:0;overflow-wrap:anywhere}
+#rbTotals span:before{content:"";display:inline-block;border-radius:2px;width:14px;height:4px;background:#da6023;vertical-align:middle;margin-right:5px}
+#rbTotals span+span:before{background:#037d72}
+#rbTotals strong{font-size:16px}
+#rbRows{max-height:224px;overflow:auto}
+.rbRow{display:flex;gap:6px;align-items:center;padding:2px 7px;border-radius:6px;border:1px solid transparent}
+#rbRows .rbActive{border-color:var(--accent)}
+#rbRows button{min-width:0;display:flex;gap:4px;flex:1;padding:7px 0;align-items:center;white-space:nowrap;border:none;font-size:11.5px;font-weight:400}
+.rbRow span{overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600;margin-right:auto}
+.rbRow:has(input:not(:checked)) button{color:var(--soft)}
+#rbEdit{border-top:1px solid var(--edge);margin-top:10px}
+#rbEdit select{flex:1;margin-left:6px;padding:4px}
+#rbProfiles button{flex:1}
+#rbProfiles [aria-pressed=true]{border-color:var(--accent)}
+#rbNotice{line-height:1.55;margin:8px 0;color:var(--link)}
+#rbNotice:empty{display:none}
+@media(max-width:810px),(max-height:690px){
+  #rbRows{max-height:144px}
+  #rbDesk .rbBar{margin:5px 0}
+  #rbTotals{padding:7px;margin:7px 0}
+  #rbDesk p{margin:3px 0}
+}
+
+#rbModes{display:flex;gap:3px;padding:3px;border-radius:8px;background:var(--field);margin-bottom:10px}
+#rbModes button{flex:1;border:1px solid transparent}
+#rbModes button[aria-pressed=true]{border-color:var(--accent);color:var(--link);background:var(--tint)}
+#rbDesk #rbRadius,#rbBackup,#rbGates select{margin-left:auto;font-size:12px;width:54%;min-width:0;padding:5px}
+#rbAccess{font-size:11.5px;color:var(--link);margin:8px 0}
+#rbGates label{display:grid;grid-template-columns:minmax(52px,1fr) minmax(130px,2fr)}
+#rbGates span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbGates select{width:100%}
+#rbInfo{background:var(--tint);color:var(--link);font-weight:600;padding:8px 6px;border-radius:6px;margin:5px 0}
+#rbTotals.rbLoop span+span:before{display:none}
+#rbDesk #rbGrade{min-width:0}
+#rbDesk [hidden]{display:none!important}
+

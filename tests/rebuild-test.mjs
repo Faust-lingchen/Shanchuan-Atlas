@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {gzipSync,gunzipSync} from "node:zlib";
@@ -15,7 +16,7 @@ try{
     await p.waitForFunction(()=>!!model&&model!==window.prev&&!worker);
   };
   const download=async button=>{
-    const [f]=await Promise.all([p.waitForEvent("download"),p.click(button)]);
+    const [f]=await Promise.all([p.waitForEvent("download"),clickExport(p,button)]);
     return readFileSync(await f.path(),"utf8");
   };
   const refresh=async k=>{
@@ -36,7 +37,7 @@ try{
       eco:sum(model,["biome","habitat"]),base:model.link?sum(model.link.base,["rainfall","temperature","biome","habitat"]):null
     };
   });
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await wait();
   const legacy=await p.evaluate(()=>{
     $("autoSave").checked=false;
@@ -60,7 +61,7 @@ try{
   assert.match(await p.innerText("#configList"),/补齐/);
   await p.click('[data-pane="atlas"]');
   await p.selectOption("#oceanBands","7");await p.selectOption("#oceanPalette","teal");
-  const svg=await download("#atlasDownload");
+  const svg=await download("[data-file=atlasSVG]");
   assert(!/<image|base64|NaN|undefined|Infinity/.test(svg));
   assert(svg.includes('id="bathymetry"')&&svg.includes('data-relative-depth="7"'));
   assert.equal(await p.evaluate(()=>new Set([...$("bathymetry").children].map(path=>path.getAttribute("fill"))).size),7);
@@ -86,7 +87,7 @@ try{
     $("weight").value=121;$("seed").value="旧档 A";
     switchPane("organize");
   });
-  const saved=JSON.parse(await download("#projectFile"));
+  const saved=JSON.parse(await download("[data-file=project]"));
   assert.equal(saved.type,"az-relief-4.2");
   const before=await fingerprint();
   await p.evaluate(()=>{$("diam").value=90;$("seed").value="0000";$("flowTurn").value=80;});
@@ -112,7 +113,7 @@ try{
   await p.click("#newRain");await wait();
   const wet=await fingerprint();
   assert.notEqual(wet.rain,blank.rain);assert.deepEqual({...wet,rain:blank.rain},blank);
-  assert.deepEqual(await p.evaluate(()=>[tab,dirtyMap,$("atlasDownload").disabled]),["rain",false,false]);
+  await openExports(p);assert.deepEqual(await p.evaluate(()=>[tab,dirtyMap,document.querySelector("[data-file=atlasSVG]").disabled]),["rain",false,false]);await p.keyboard.press("Escape");
   await p.click("#openRebuild");await p.click('#rebuildPanel [data-act="undo"]');
   assert.deepEqual(await fingerprint(),blank);
   await p.click('#rebuildPanel [data-act="redo"]');assert.deepEqual(await fingerprint(),wet);
@@ -142,7 +143,7 @@ try{
   assert.deepEqual(unlinked.geometry,before.geometry);
   // Standalone F32 files from earlier versions have no configuration.
   await p.evaluate(()=>switchPane("sculpt"));
-  const grid=JSON.parse(await download("#rawDEM"));
+  const grid=JSON.parse(await download("[data-file=float]"));
   delete grid.cfg;delete grid.sim;delete grid.topography;
   await open(grid);
   assert.deepEqual((await fingerprint()).geometry.slice(0,2),before.geometry.slice(0,2));

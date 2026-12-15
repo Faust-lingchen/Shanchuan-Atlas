@@ -180,7 +180,7 @@ function syncRaster(x0,y0,x1,y1,before){
 }
 function completeJob(job,next,region){
   dirtyMap=false;pendingEdits.clear();updateTopoPanel();$("save").disabled=false;
-  document.querySelectorAll("#menu button").forEach(b=>b.disabled=false);
+  exportMenu.refresh();
   updateRunButtons();
   if(job==="route"){
     let saved={};

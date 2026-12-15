@@ -1,0 +1,73 @@
+/* The catalogue scrolls inside the popover. Keep search and file help in reach. */
+.go:not(:has(button:not([hidden]))) {display:none}
+#menu {
+  display:flex;flex-direction:column;width:min(542px,calc(100vw - 24px));padding:0;
+  max-height:min(900px,calc(100dvh - 66px));overflow:hidden;
+}
+#exportBar,#exportTip {flex:none;background:var(--bar);padding:10px 13px}
+#exportBar {display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+#menu :is(input[type=search],select,input[type=number]) {
+  background-color:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:6px;
+  height:31px;min-height:0;padding:0 8px;font-size:12px;
+}
+#menu #exportBar select,#menu #exportScroll select {padding-right:23px}
+.exportSearch {flex:1;display:flex;min-width:0;position:relative}
+.exportSearch svg {position:absolute;left:10px;pointer-events:none;color:var(--muted)}
+#menu #exportQuery {width:100%;padding-left:33px}
+#exportQuery::placeholder {color:var(--muted)}
+#menu #exportFormat {width:108px}
+#exportScroll {min-height:0;overflow:auto;overscroll-behavior:contain;padding:11px 12px 13px;scroll-padding:8px}
+#exportGroups,#exportQuick>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+#exportGroups {row-gap:8px}
+#menu .exportGroup {padding:0;min-width:0}
+#menu .exportGroup h3 {
+  display:flex;align-items:center;gap:8px;color:var(--gold-text);font-size:12px;
+  font-weight:600;letter-spacing:1px;padding:3px 7px;margin:0 0 1px;line-height:21px
+}
+#menu .exportGroup h3::after {content:"";height:1px;flex:1;background:var(--line)}
+#menu .exportRow {min-width:0}
+#menu .exportRow button {height:auto;min-height:32px;gap:2px;line-height:1.4;padding:5px 7px;text-align:left;border-radius:6px;font-size:13px}
+#menu .exportRow button:focus-visible {outline-offset:-2px}
+#menu .exportRow button:disabled {opacity:1;cursor:default;color:var(--muted)}
+#menu button:disabled .badge {color:var(--muted)}
+#menu .badge {text-align:center;flex:none;font:600 10px/17px var(--sans);letter-spacing:.3px}
+#menu .CSV {color:var(--violet)}
+#menu .JSON {color:var(--gold-text)}
+#menu #pngAtlasScale {display:inline}
+#menu .exportRow select {display:block;max-width:calc(100% - 14px);width:calc(100% - 14px);margin:0 7px 2px;height:27px}
+.exportReason {display:block;color:var(--muted);font-size:11px;line-height:16px;margin:-3px 7px 4px}
+#exportQuick {margin-bottom:9px}
+#menu #exportQuick button {min-height:39px;font-weight:600;background:var(--card);border:1px solid var(--edge);padding:7px 10px}
+#menu #exportQuick button:enabled:hover {border-color:var(--accent);background:var(--tint)}
+#menu #exportQuick [data-file=view]:enabled {color:var(--link);border-color:var(--tint-edge);background:var(--tint)}
+#exportQuick .exportReason {margin-top:2px}
+#menu #pngOptions {margin:0 0 8px;padding:7px 9px;background:var(--side);border-color:var(--line)}
+.exportSettings,.exportFlags,#exportSizes {display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px}
+#exportSizes {justify-content:space-between;gap:0 5px;margin-top:4px}
+#menu #pngCustom {margin:0}
+#menu #pngLong {width:84px}
+#menu #pngScale {height:27px;width:115px}
+#menu #pngSize {margin:0;font-size:12px}
+#menu #exportExtra {margin:0 0 0 auto;font-size:12px;background:none;padding:0;border:0}
+#menu #exportExtra[open] {flex:1 1 100%}
+#menu #exportExtra summary {cursor:pointer;color:var(--link);padding:3px 0}
+#menu .exportFlags {font-size:12px;margin:5px 0}
+#menu .exportFlags label {display:flex;gap:6px;font-size:12px;white-space:nowrap}
+#menu .exportFlags small {font-size:11px;color:var(--soft)}
+#menu #topoRatio {width:62px;height:25px}
+#exportTip {border-top:1px solid var(--line);font-size:12px;line-height:18px;color:var(--soft);padding-block:8px}
+#exportEmpty {text-align:center;padding:24px 4px;color:var(--muted)}
+@media(max-width:545px){
+  #menu {width:calc(100vw - 20px);max-height:calc(100dvh - 57px)}
+  #exportScroll {padding:9px}
+  #exportGroups {grid-template-columns:1fr}
+  #menu .exportGroup .exportRow button {min-height:38px}
+  #menu #exportQuick button {padding:5px 7px;font-size:12px}
+  #exportQuick>div {gap:6px}
+  #menu #exportFormat {width:88px}
+  #menu #pngPrint {display:none}
+  #menu #exportExtra {margin-left:0}
+  #exportTip {font-size:11px;line-height:16px}
+}
+@media(max-height:500px){#exportTip {display:none}}
+

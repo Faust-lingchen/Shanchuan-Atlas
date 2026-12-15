@@ -19,7 +19,6 @@
 #flowKey .air { --swatch: var(--ink) }
 #flowKey.no-air .air,#flowKey.no-sea :not(.air) { opacity: .38 }
 #flowPoint { font-size: 12px; color: var(--soft); min-height: 38px; white-space: pre-line }
-#flowPanel .buttons #flowPng { border-color: var(--tint-edge); background: var(--tint); color: var(--link) }
 @container (max-width: 520px) {
   #flowOpen { font-size: 11px; gap: 3px; padding: 2px 7px }
   .tools { gap: 6px; padding: 0 6px 0 9px }

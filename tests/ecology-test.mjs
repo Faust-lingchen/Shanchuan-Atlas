@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,7 @@ try{
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,200));});
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
  const open=()=>p.click('[data-tab="biome"]');
  const run=async id=>{await p.click(id);await p.waitForFunction(()=>!worker);assert.deepEqual(errors,[]);};
@@ -28,7 +29,7 @@ try{
  });
  const set=(id,v)=>p.evaluate(({id,v})=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));},{id,v});
  const download=async(id,name)=>{
-   const [d]=await Promise.all([p.waitForEvent('download'),p.click(id)]);await d.saveAs(name);
+   const [d]=await Promise.all([p.waitForEvent('download'),clickExport(p,id)]);await d.saveAs(name);
  };
  await open();
  const ref=await snap();
@@ -55,7 +56,7 @@ try{
  console.log("RGB steps across N/S or E/W biome boundaries without relief shading",metrics);
  assert.ok(metrics.soft.mean<metrics.hard.mean*.6&&metrics.soft.high<metrics.hard.high);
  const areas=await p.innerText('#ecoAreas');
- await download('#ecoDownload','test-ecology.png');
+ await download('[data-file=eco]','test-ecology.png');
  await p.click('#ecoFlat');
  assert.ok(await p.isDisabled('#ecoWidth'));
  assert.equal(areas,await p.innerText('#ecoAreas'));
@@ -71,7 +72,7 @@ try{
  await run('#ecoApply');const tuned=await snap();
  assert.notEqual(tuned.biome,ref.biome);assert.deepEqual(tuned.stable,ref.stable);
  await set('ecoWidth',135);await set('ecoShade',20);
- await download('#ecoProject','test-ecology.json');
+ await download('[data-file=project]','test-ecology.json');
  await run('#ecoRoll');await load('test-ecology.json');
  assert.deepEqual(await snap(),tuned);
  assert.deepEqual(await p.evaluate(()=>[+$("ecoWidth").value,+$("ecoShade").value,+$("ecoWarmth").value]),[135,20,4.5]);

@@ -32,12 +32,9 @@ function widths(r) {
   }
   return widths;
 }
-function ribbon(r) {
-  let p = r.path,
-    z = widths(r),
-    q = [],
-    L = [],
-    R = [];
+function riverCenterline(r,z=null) {
+  const p=r.path,q=[];
+  if(p.length<2)return q;
   for (let j = 1; j < p.length; j++) {
     let a = p[j - 2] || p[0],
       b = p[j - 1],
@@ -54,10 +51,15 @@ function ribbon(r) {
           3 * (c[i] - 0.145 * (d[i] - b[i])) * m * t * t +
           c[i] * t * t * t,
       );
-      q.push([...xy, (z[j - 1] * m + z[j] * t) * 0.5]);
+      q.push(z?[...xy,(z[j-1]*m+z[j]*t)*.5]:xy);
     }
   }
-  q.push([...p.at(-1), z.at(-1) * 0.5]);
+  q.push(z?[...p.at(-1),z.at(-1)*.5]:p.at(-1));
+  return q;
+}
+function ribbon(r) {
+  const q=riverCenterline(r,widths(r)),L=[],R=[];
+  if(!q.length)return "";
   for (let i = 0; i < q.length; i++) {
     const [x, y, rad] = q[i],
       a = q[Math.max(0, i - 2)],
@@ -99,6 +101,7 @@ function drawLines() {
   c.clearRect(0, 0, w, h);
   lines.hidden = !$("streams").checked || tab === "mask";
   if (!model) return;
+  if(tab==="political"&&districts.water())return;
   c.fillStyle = riverColor();
   for (let r of model.rivers) c.fill(new Path2D(ribbon(r)));
   c.globalCompositeOperation = "destination-in";

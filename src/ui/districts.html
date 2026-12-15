@@ -1,0 +1,85 @@
+<div id="districts" class="studio" hidden>
+  <div class="pnNav" role="group" aria-label="政区工作台">
+    <button data-dview="edit" aria-pressed="true">绘制</button>
+    <button data-dview="list" aria-pressed="false">名录</button>
+    <button data-dview="style" aria-pressed="false">地图图式</button>
+  </div>
+  <div id="daScopeBox" hidden>
+    <div role="group" aria-label="编辑范围" id="daScopes"><button data-scope="auto">混合</button><button data-scope="country">国界</button><button data-scope="province">省界</button></div>
+    <p id="daScopeTip"></p>
+  </div>
+  <div id="daEdit">
+    <section id="daStart">
+      <h2>开始划分政区</h2>
+      <p>点击「＋ 建国」即可起笔，之后可在名录中批量命名。海岸和湖岸自动留白。</p>
+      <button class="action" id="daExample">体验海岬群岛示例</button>
+    </section>
+    <section>
+      <h2>当前政区<button id="daNew">＋ 新建</button></h2>
+      <div class="daSelect"><i id="daChip"></i><select id="daTarget" aria-label="选择当前政区"></select></div>
+      <div id="daSecurity" hidden><button id="daLock" aria-pressed="false" title="锁定范围和归属，仍可修改名称和颜色"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path id="daShackle" d="M8 10V7a4 4 0 0 1 8 0"/><path d="M12 14v3"/></svg><span>锁定领土</span></button><button id="daPickSet">多选与转移</button></div>
+      <label class="daName"><input id="daName" type="text" aria-label="政区名称" maxlength="40" placeholder="国家或省州名称"><input type="color" id="daColor" aria-label="政区颜色" value="#eac17f"></label>
+      <div class="row"><label for="daParent">上级</label><select id="daParent"></select></div>
+      <details id="daMeta"><summary>副名、界线与备注</summary>
+        <input type="text" id="daAlias" placeholder="外文或别名" maxlength="60" aria-label="政区副名">
+        <div class="row"><label for="daStroke">界线</label><select id="daStroke"><option value="auto">跟随图式</option><option value="atlas">双点划线</option><option value="dashdot">单点划线</option><option value="solid">实线</option><option value="dash">虚线</option></select></div>
+        <textarea id="daNote" placeholder="备注（可选）" aria-label="政区备注" rows="2" maxlength="450"></textarea>
+      </details>
+      <div class="row buttons"><button id="daSave" class="action">创建并绘制</button><button id="daCancel">取消</button></div>
+    </section>
+    <section id="daTools">
+      <h2>划分领土<button id="daUndo" title="撤销政区修改（Ctrl+Z）">撤销</button><button id="daRedo" title="重做政区修改（Ctrl+Y）">重做</button></h2>
+      <div id="daGrid"></div>
+      <label class="slider" id="daBrushRow" hidden>笔刷直径<output>48 px</output><input id="daBrush" type="range" min="2" max="240" value="48"></label>
+      <div class="row buttons" id="daPolyRow" hidden><button id="daClose">闭合填色</button><button id="daBack">退一点</button><button id="daDrop">取消</button></div>
+      <div class="row" id="daSnapRow" hidden><label for="daSnap">边界吸附</label><select id="daSnap"><option value="off">自由</option><option value="river">附近河流</option><option value="ridge">附近山脊</option></select></div>
+      <p id="daTip" role="status"></p>
+      <label class="daShield"><input id="daProtect" type="checkbox">仅填空白领土</label>
+    </section>
+    <details id="daManage"><summary>整理边界与领土</summary>
+      <div class="row"><label for="daLimit">碎地与空隙上限</label><select id="daLimit"><option value="4">4 像素</option><option value="24" selected>24 像素</option><option value="100">100 像素</option><option value="400">400 像素</option></select></div>
+      <button id="daInspect" class="action">检查飞地、碎地与空隙</button>
+      <p>仅建议处理内陆小块，保留各区主体与海岛。应用前可查看差异。</p>
+      <button id="daNatural" class="action">预览边界自然化</button>
+      <p>顺着地形微调当前政区的陆上边界，保留海岸与三方交界。</p>
+      <div class="row"><label for="daParts">自动分省</label><select id="daParts"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></div>
+      <button id="daDivide" class="action">预览分省方案</button>
+      <p>只划分当前国家尚未分省的陆地，参考高差和河流。原有省州保留。</p>
+    </details>
+    <section id="daInfo">
+      <h2>区域统计<button id="daLocate">定位</button></h2>
+      <div id="daStats"></div><p id="daNeighbors"></p>
+      <div class="row buttons"><button id="daChild">＋ 下属省州</button><button id="daDelete">删除政区</button></div>
+    </section>
+  </div>
+  <div id="daList" hidden>
+    <section><h2>政区名录<button id="daAdd">＋ 新建</button></h2>
+    <input type="text" id="daQuery" placeholder="查找名称或副名" aria-label="查找政区">
+    <div class="row buttons"><button id="daBatch" class="action" aria-pressed="false">批量命名</button><button id="daListMulti" class="action">多选</button></div>
+    <p id="daBatchTip" hidden>Tab 切换名称和副名，离开输入框自动保存。点击色块定位。</p>
+    <p id="daSummary"></p><div id="daRows"></div>
+    </section>
+  </div>
+  <div id="daStyle" hidden>
+    <section><h2>政治地图</h2>
+      <div id="daSkins"></div>
+      <label class="slider">填色浓度<output>100%</output><input type="range" id="daOpacity" min="0" max="100" value="100"></label>
+      <h3 id="daBorderTitle">国界线型</h3>
+      <div id="daBorder" role="group" aria-labelledby="daBorderTitle"></div>
+      <div class="row"><label for="daSubBorder">省界线型</label><select id="daSubBorder"><option value="dash">短虚线</option><option value="solid">细实线</option><option value="dashdot">单点划线</option><option value="atlas">双点划线</option></select></div>
+      <label class="slider">省界粗细<output>100%</output><input id="daSubWeight" type="range" min="0" max="200" step="5" value="100"></label>
+      <label class="slider">界线宽度<output>1.4</output><input type="range" id="daWidth" min="0" max="5" step=".1" value="1.4"></label>
+      <div class="row"><label>界线<input id="daInk" type="color" value="#49565c"></label><label>水域<input id="daSea" type="color" value="#bbd8e3"></label></div>
+      <div class="row"><label><input id="daLabels" type="checkbox" checked>名称</label><label><input id="daSubs" type="checkbox" checked>省界</label><label><input id="daBilingual" type="checkbox" checked>副名</label></div>
+      <p>国界只画在陆地上，省界用细虚线。关闭省界可合并显示各国。</p>
+    </section>
+  </div>
+  <section id="daImportCard"><h2>彩色政区图</h2>
+    <input hidden type="file" accept="image/png,image/webp,.png,.webp" id="daFile">
+    <div class="row"><label for="daPolicy">识别方式</label><select id="daPolicy"><option value="auto">智能识别</option><option value="clean">清除旧界线</option><option value="raw">保留原色</option></select></div>
+    <button class="action" id="daImport">导入分区图片</button>
+    <p>建议导入纯色 PNG 或 WebP。智能识别可清理旧描边，遮住的领土按相邻色块估算。小国和狭长地块请核对预览。</p>
+    <div id="daReview" hidden><div id="daPreview" aria-label="分区预览"></div><p id="daReport"></p><div id="daExclude"></div><label hidden class="daShield" id="daRetainRow"><input type="checkbox" id="daRetain" checked>保留同色国家名称和备注</label><button id="daEnlarge" class="action">放大预览</button><div class="row buttons"><button id="daAccept">替换政区</button><button id="daReject">取消</button></div></div>
+  </section>
+  <button id="daOutput" class="action">地图图式 →</button>
+</div>

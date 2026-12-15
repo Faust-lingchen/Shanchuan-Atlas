@@ -233,7 +233,6 @@ const mapGuides=(()=>{
     $("isoLeaders").disabled=!enabled||!$("isoLabels").checked;
     $("thermalPanel").classList.toggle("thermal-active",active);
     $("openThermal").textContent=active&&enabled?"正在查看":"查看等温线";
-    $("isothermSvg").disabled=$("isoMapPng").disabled=!model;
     if(!active||!enabled){
       setOverlay($("isothermOverlay"),"");
       $("isoStatus").textContent=active?"等温线已隐藏。打开开关可恢复线条。":"在气温、地形或素色底图上叠加陆地等温线。";
@@ -270,13 +269,26 @@ const mapGuides=(()=>{
   }
   // The exact same SVG paths are used by the preview, transparent SVG and
   // composite PNG. Dedicated terrain and hydrology exports stay independent.
-  function capture(){
+  function capture(mode=tab){
     // Pin the overlays at click time, before asynchronous SVG rasterisation.
     const body=[$("gridOverlay"),$("isothermOverlay")].map(el=>drawn.get(el)||"").join("");
     const u=Math.min(w/1100,h/400),clip=new Path2D();
     clip.rect(0,0,w,h);
     if($("barOn").checked)clip.rect(15*u,h-56*u,scaleSize(134*u).span+30*u,45*u);
-    return {id:readID,svg:body?wrap(body):"",clip};
+    const parts={};
+    for(const el of [$("gridOverlay"),$("isothermOverlay")]){
+      const code=drawn.get(el);if(code)parts[el.id]=wrap(code);
+    }
+    if(mode!==tab){
+      // Build an offscreen climate or watershed layer without changing the active editor.
+      delete parts.isothermOverlay;
+      if(mode==="temp"&&$("isoVisible").checked){
+        const {art}=thermal();
+        if(art.levels)parts.isothermOverlay=wrap(art.markup);
+      }
+      if($("gridOn").checked&&!parts.gridOverlay)parts.gridOverlay=wrap(gridArtwork());
+    }
+    return {id:readID,svg:body?wrap(body):"",parts,clip};
   }
   function exportSVG(grid){
     if(!model||worker||dirtyMap)return hint("请先生成地图或应用待处理的修改。");
@@ -325,7 +337,6 @@ const mapGuides=(()=>{
       setRange({...range,latN:lat+42,latS:lat-42},true,!$("lonSpan").value);
     });
     $("applyLatitude").onclick=()=>requestRebuild("weather");
-    $("gridSvg").onclick=()=>exportSVG(true);
     $("openThermal").onclick=()=>open(true);
     $("season").addEventListener("input",syncClimate);
     $("season").addEventListener("change",()=>{if(tab==="temp")refresh();});
@@ -337,13 +348,7 @@ const mapGuides=(()=>{
     for(const id of ["isoInterval","isoVisible","isoBase","isoLabels","isoSmooth","isoLeaders","isoProbe"]){
       $(id).onchange=()=>{if(model)show("temp");};
     }
-    $("isothermSvg").onclick=()=>exportSVG(false);
-    $("isoMapPng").onclick=()=>{
-      if(!model||worker||dirtyMap)return hint("请先生成地图或应用待处理的修改。");
-      if(tab!=="temp")show("temp");
-      save("view");
-    };
     stage.addEventListener("pointerleave",()=>{$("coords").textContent="";});
   }
-  return {init,place,valid,bounds,resetBounds,settings,load,coords,point,syncClimate,clear,refresh,open,backdrop,legend,capture,temperatureReadout};
+  return {exportSVG,thermalArt:()=>cache?.art,init,place,valid,bounds,resetBounds,settings,load,coords,point,syncClimate,clear,refresh,open,backdrop,legend,capture,temperatureReadout};
 })();

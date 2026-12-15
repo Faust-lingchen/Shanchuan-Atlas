@@ -1,8 +1,10 @@
+let lastFitScale=0;
 function applyZoom() {
   clearContourProbe();
   let k = Math.min((stage.clientWidth - 26) / w, (stage.clientHeight - 26) / h) * zoom;
-  left = clamp(left, -w * k * 0.48 - stage.clientWidth * 0.36, w * k * 0.48 + stage.clientWidth * 0.36);
-  topY = clamp(topY, -h * k * 0.48 - stage.clientHeight * 0.36, h * k * 0.48 + stage.clientHeight * 0.36);
+  lastFitScale=k/zoom;
+  left = clamp(left, -w * k * 0.5 - stage.clientWidth * 0.36, w * k * 0.5 + stage.clientWidth * 0.36);
+  topY = clamp(topY, -h * k * 0.5 - stage.clientHeight * 0.36, h * k * 0.5 + stage.clientHeight * 0.36);
   paper.style.transform =
     "translate(" +
     (stage.clientWidth / 2 + left - (w * k) / 2) +
@@ -11,7 +13,7 @@ function applyZoom() {
     "px) scale(" +
     k +
     ")";
-  scaleIndicator(k);
+  scaleIndicator(k);placeSheet.rescale();districts.rescale(k);routes.rescale(k);
   $("fit").textContent = Math.round(zoom * 100) + "%";
 }
 function fit() {
@@ -21,7 +23,7 @@ function fit() {
 }
 function scaleBy(f, x = 0, y = 0) {
   let prev = zoom;
-  zoom = clamp(zoom * f, 0.5, 15);
+  zoom = clamp(zoom * f, 0.5, tab==="political"||pane==="routes"?48:Math.max(15,prev));
   left = x + ((left - x) * zoom) / prev;
   topY = y + ((topY - y) * zoom) / prev;
   applyZoom();
@@ -81,6 +83,7 @@ stage.onpointermove = (e) => {
             " m"
           : "陆地")
     : "";
+  if(p&&model&&tab==="political"&&mask[p.i])$("coords").textContent=districts.probe(p.i)+" · "+$("coords").textContent;
   if(p)$("coords").textContent+="　("+p.x+", "+p.y+")";
 };
 stage.addEventListener("pointerleave",clearContourProbe);
@@ -90,7 +93,12 @@ stage.onpointerup = stage.onpointercancel = () => {
   stage.style.cursor = picking || (pane === "design" && !panMode) ? "crosshair" : "";
 };
 new ResizeObserver(() => {
-  if (w) applyZoom();
+  if(!w)return;
+  // Folding the graph or changing orientation must preserve the location
+  // under the centre of the map even if its fitted pixel scale changes.
+  const next=Math.min((stage.clientWidth-26)/w,(stage.clientHeight-26)/h);
+  if(pane==="routes"&&next>0&&lastFitScale>0){left*=next/lastFitScale;topY*=next/lastFitScale;}
+  applyZoom();
 }).observe(stage);
 $("fit").onclick = fit;
 $("minus").onclick = () => scaleBy(0.8);
@@ -128,31 +136,16 @@ function coastlineClip() {
   }
   return path.join("");
 }
-function save(type) {
-  $("menu").hidden = true;
-  if(type==="ecoSVG")return exportEcoSVG();
-  if ((!model || dirtyMap) && type !== "project") return;
-  if(type==="float")return floatPackage();
-  if(type==="atlasSVG")return exportVector("atlasSVG");
-  if(type==="iso")return topoSave(type);
-  if(type==="project")return exportProject();
-  if(type==="vector")return download(new Blob([riverSVG()],{type:"image/svg+xml"}),"rivers.svg");
-  return pngExport.run(type);
-}
-$("save").onclick = () => {
-  $("menu").hidden=!$("menu").hidden;
-  if(!$("menu").hidden){pngExport.preview();$("menu").scrollTop=0;}
-};
-document.onclick = (e) => {
-  if (!e.target.closest("#downloads")) $("menu").hidden = true;
-};
-document.querySelectorAll("[data-file]").forEach((b) => (b.onclick = () => save(b.dataset.file)));
+function save(type){return exportMenu.save(type);}
 document.querySelectorAll("[data-tab]").forEach(
   (b) =>
     (b.onclick = () => {
       picking = false;
       stage.style.cursor = "";
       hint("");
+      if(pane==="routes"&&model&&["political","topo","relief"].includes(b.dataset.tab))return routes.base(b.dataset.tab);
+      if(pane==="routes"&&["source","mask"].includes(b.dataset.tab))switchPane("setup");
+      if(b.dataset.tab==="political")return switchPane("districts");
       if (b.dataset.tab === "topo") {
         preferTopo = true;
         switchPane("atlas");
@@ -160,7 +153,7 @@ document.querySelectorAll("[data-tab]").forEach(
       }
       if(b.dataset.tab==="temp")return mapGuides.open(true);
       if(b.dataset.tab==="biome"&&model){switchPane("ecology");return;}
-      if (pane === "atlas"||pane==="ecology") switchPane("setup");
+      if (pane === "atlas"||pane==="ecology"||pane==="districts") switchPane("setup");
       show(b.dataset.tab);
     }),
 );
@@ -192,7 +185,7 @@ $("dropper").onclick = () => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (picking) $("dropper").click();
-    $("menu").hidden = true;
+    exportMenu.close();
   }
 });
 function dirty(event) {
@@ -212,7 +205,7 @@ $("reset").onclick = () => {
 };
 $("sample").onclick = () => {
   const load=()=>loadImage(sampleURL,"海岬群岛 · 示例.png",null,true);
-  if(model&&(modified||hasMarkEdits()||locks.some(Boolean)))return ask("载入示例将替换当前地图。已下载的工程和历史版本会保留。",load);
+  if(model&&(modified||districts.has()||routes.has()||places.has()||hasMarkEdits()||locks.some(Boolean)))return ask("载入示例将替换当前地图。已下载的工程和历史版本会保留。",load);
   load();
 };
 initStudio();

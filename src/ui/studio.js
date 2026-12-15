@@ -2,10 +2,10 @@
 // state, the underlying simulation fields, and all post-generation edits.
 const defaultBands=()=>[0,50,100,200,500,1000,1500,2000,3000,4000,5000].map((v,i)=>[v,topoThemes.classic.land[i]]);
 const layerNames={"elevation-labels":"标高","rivers":"河流","coastline":"海岸线","contour-lines":"等高线","hypsometry":"色带"};
-const makeLayers=()=>Object.keys(layerNames).map(id=>({id,on:true,opacity:100}));
+const makeLayers=()=>Object.keys(layerNames).map(id=>({id,on:true,opacity:100,locked:false,blend:'normal'}));
 let studio,locks=new Uint8Array(0),box=null,stroke=null,tool="raise",waterTool="node",activeId=null,branch=[],profile=[],session=0;
 let changes=[],future=[],modified=false,baseJob=null,basin=null,siteWorker=null,chosen=0;
-const special=()=>["sculpt","channels","survey","organize"].includes(pane);
+const special=()=>["sculpt","channels","survey","places","districts","routes","organize"].includes(pane);
 const draft=$("draft"),locksCanvas=$("protected");
 const numIn=(n,lo,hi,fallback)=>Number.isFinite(+n)&&n!==""?clamp(+n,lo,hi):fallback;
 function ask(text,action){
@@ -16,7 +16,7 @@ function ask(text,action){
   dlg.showModal();
 }
 function initStudio(){
-  mapGuides.init();initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
+  mapGuides.init();places.init();districts.init();routes.init();initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
   $("addBand").onclick=()=>{
     const a=studio.bands;
     if(a.length>=48)return hint("最多使用 48 个色阶。");
@@ -34,8 +34,6 @@ function initStudio(){
   };
   $("defaultLayers").onclick=()=>{studio.layers=makeLayers();layersPanel();syncLayers();};
   $("toVector").onclick=()=>{if(!model)return hint("请先生成地图。");$("topoMode").value="vector";updateTopoPanel();show("topo");};
-  $("studioSave").onclick=$("projectFile").onclick=()=>save("project");
-  $("rawDEM").onclick=floatPackage;
   document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
     if(b.dataset.act==="pan"){
       if(pane==="sculpt")selectSculpt("pan");
@@ -45,7 +43,8 @@ function initStudio(){
     }else historyStep(b.dataset.act==="redo");
   });
   document.addEventListener("keydown",e=>{
-    if(!special()||!model||e.target.matches("input,select,textarea")||$("keyPopup").open)return;
+    if(e.target.closest("#downloads")&&(!$("menu").hidden||e.code==="Space"))return;
+    if(pane==="routes"||!special()||!model||e.target.matches("input,select,textarea")||$("keyPopup").open)return;
     if(e.code==="Space"){spaceHeld=true;e.preventDefault();}
     if(e.key==="Escape"){branch=[];box=null;redrawDraft();lockStatus();}
     if(e.key==="Enter"&&pane==="channels")finishChannel();
@@ -62,7 +61,10 @@ function resetStudio(project){
     Array.isArray(b)&&Number.isInteger(b[0])&&b[0]<=9000&&(i?b[0]>a[i-1][0]:b[0]===0)&&/^#[0-9a-f]{6}$/i.test(b[1]));
   const list=data.layers;
   const ok=Array.isArray(list)&&list.length===5&&new Set(list.map(l=>l.id)).size===5&&list.every(l=>Object.hasOwn(layerNames,l.id));
-  studio={bands:valid?data.bands:defaultBands(),layers:ok?list.map(l=>({id:l.id,on:!!l.on,opacity:numIn(l.opacity,0,100,100)})):makeLayers()};
+  studio={bands:valid?data.bands:defaultBands(),layers:ok?list.map(l=>({id:l.id,on:!!l.on,opacity:numIn(l.opacity,0,100,100),locked:l.locked===true,blend:typeof l.blend==="string"&&Object.hasOwn(placeArt.blends,l.blend)?l.blend:"normal"})):makeLayers()};
+  districts.reset(data.districts);
+  places.reset(data.places);
+  routes.reset(data.routes);
   pngExport.load(data.png);
   mapGuides.load(data.geography,project?.cfg);circulation.load(data.circulation);climateUI.load(data.climateView);
   loadMarks(data.annotations);loadEcoPanel(data.ecology,project?.cfg?.seed);
@@ -72,7 +74,7 @@ function resetStudio(project){
   for(const c of [draft,locksCanvas]){c.width=w;c.height=h;}
   tool="raise";waterTool="node";surveyMode="measure";box=null;branch=[];stroke=null;activeId=null;
   layersPanel();paintBands(true);readSliders();
-  $("saveStatus").textContent="";$("saveState").textContent="可下载 JSON 工程跨设备保存。";
+  $("saveStatus").textContent="";$("saveState").textContent="在右上角「导出地图」保存工程 JSON。";
 }
 function resetModelTools(){
   pendingEdits.clear();oceanCache=null;invalidateBasins();modified=false;changes=[];future=[];box=null;activeId=null;stroke=null;branch=[];
@@ -86,6 +88,8 @@ function afterModel(){
   enterStudio();scaleIndicator();historyButtons();
 }
 function leaveStudio(next){
+  if(pane==="routes"&&next!==pane)routes.exit();
+  if(pane==="districts"&&next!==pane)districts.exit();
   if(pane==="atlas"&&next!=="atlas")selectMark("pan");
   if(stroke)finishWork({pointerId:stroke.id});
   spaceHeld=false;branch=[];cursorRing.hidden=true;
@@ -93,20 +97,27 @@ function leaveStudio(next){
 }
 function updateRunButtons(){
   climateUI.update();rebuildState();
-  $("studioSave").hidden=!special()||!model||dirtyMap||!!worker;
+  exportMenu.refresh();
+  places.saveBar();
   const eco=pane==="ecology"&&!!model&&!worker;
+  $("routes").inert=!!worker||!model;
+  $("districts").inert=!!worker||!model;
+  $("places").inert=!!worker||!model;
   $("ecology").inert=!!worker||!model;
   $("ecoRoll").hidden=!eco;
-  $("run").hidden=eco||!$("studioSave").hidden;
+  $("run").hidden=eco||(special()&&!!model&&!dirtyMap&&!worker);
   if(!worker&&dirtyMap)$("run").textContent="应用修改并生成";
   if(!worker&&!dirtyMap&&model)$("run").textContent=modified?"重新生成全图":"生成地形与河流";
 }
 function enterStudio(){
   updateRunButtons();
+  if(studio?.places)places.enter();
   for(const id of ["sculpt","channels","survey"])$(id).inert=!model;
   $("workGuide").hidden=!!model||!special()||pane==="organize";
   if(!studio||!model){draft.hidden=locksCanvas.hidden=true;if(pane==="organize")listHistory();return;}
   if(special()&&["mask","source"].includes(tab))show("relief");
+  if(pane==="districts")districts.enter();
+  if(pane==="routes")routes.enter();
   if(pane==="ecology")ecoPanelState();
   if(pane==="sculpt"){selectSculpt(tool);showLocks();}
   if(pane==="channels"){selectWater(waterTool);channelList();}
@@ -202,20 +213,8 @@ function paintBands(force=false){
 }
 function applyBands(){paintBands(true);refreshTopo();queueSave();}
 function layersPanel(){
-  const div=$("mapLayers");div.replaceChildren();
-  studio.layers.forEach((l,i)=>{
-    const row=document.createElement("div");row.className="layer";
-    row.innerHTML='<input aria-label="可见" type="checkbox"><span>'+layerNames[l.id]+'</span><input aria-label="透明度" type="range" min="0" max="100"><output></output><button title="上移">↑</button><button title="下移">↓</button>';
-    const [on,title,alpha,out,up,down]=row.children;
-    on.checked=l.on;alpha.value=l.opacity;out.textContent=l.opacity+"%";
-    on.onchange=()=>{l.on=on.checked;syncLayers();};
-    alpha.oninput=()=>{l.opacity=+alpha.value;out.textContent=l.opacity+"%";syncLayers();};
-    up.disabled=!i;down.disabled=i===studio.layers.length-1;
-    for(const [button,dir] of [[up,-1],[down,1]])button.onclick=()=>{
-      const a=studio.layers;[a[i],a[i+dir]]=[a[i+dir],a[i]];layersPanel();syncLayers();
-    };
-    div.append(row);
-  });
+  const root=$("mapLayers");
+  renderLayerList(root,studio.layers,layerNames,root.dataset.open,onlyLock=>onlyLock?queueSave():syncLayers());
 }
 function syncLayers(){
   clearContourProbe();
@@ -229,11 +228,11 @@ function syncLayers(){
       }
       for(const l of [...studio.layers].reverse()){
         const node=parent.querySelector("#"+l.id);
-        if(node){node.setAttribute("opacity",l.on?l.opacity/100:0);parent.insertBefore(node,parent.querySelector("#km-scale"));}
+        if(node){node.setAttribute("opacity",l.on?l.opacity/100:0);node.style.mixBlendMode=l.blend||"normal";parent.insertBefore(node,parent.querySelector("#km-scale"));}
       }
     }
   }
-  queueSave();
+  placeSheet.refresh();queueSave();
 }
 // Vector markup comes from our own fixed group templates only. Keep all
 // geometry intact, including clip paths, when compositing exported layers.
@@ -249,7 +248,7 @@ function arrangeLayers(svg){
   nodes.sort((a,b)=>a[0]-b[0]);
   const table={};
   nodes.forEach(([pos,key],i)=>table[key]=svg.slice(pos,nodes[i+1]?.[0]??tail));
-  const merged=[...studio.layers].reverse().map(l=>(table[l.id]||"").replace(' id="',' opacity="'+(l.on?l.opacity/100:0)+'" id="')).join("");
+  const merged=[...studio.layers].reverse().map(l=>(table[l.id]||"").replace(' id="',' style="mix-blend-mode:'+(l.blend||"normal")+'" opacity="'+(l.on?l.opacity/100:0)+'" id="')).join("");
   const baseColor='<path fill="#fffdf6" fill-rule="evenodd" d="'+(vectorCache?.coast||"")+'"/>';
   return svg.slice(0,start)+baseColor+merged+svg.slice(tail);
 }

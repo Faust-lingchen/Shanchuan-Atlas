@@ -38,7 +38,7 @@ const outOfDate = (reason="map") => {
   $("run").textContent = "应用修改并生成";
   $("save").disabled = false;
   $("stats").textContent = "已修改 · 重新生成后更新地图";
-  document.querySelectorAll("#menu button").forEach((b) => (b.disabled = b.dataset.file !== "project"));
+  exportMenu.refresh();
 };
 function applyMask(source) {
   mask = source;
@@ -55,6 +55,7 @@ function switchPane(next) {
   leaveStudio(next);
   pane = next;
   mapGuides.place(next);
+  if(next==="districts"||next==="routes"){picking=false;hint("");}
   if(next==="ecology"&&model){picking=false;hint("");show("biome");}
   if (next === "atlas") {
     preferTopo = true;
@@ -62,7 +63,7 @@ function switchPane(next) {
     hint("");
     refreshTopo();
   }
-  for (let k of ["setup", "design", "simulation", "atlas","ecology","sculpt","channels","survey","organize"]) $(k).hidden = k !== next;
+  for (let k of ["setup", "design", "simulation", "atlas","ecology","sculpt","channels","survey","places","districts","routes","organize"]) $(k).hidden = k !== next;
   document.querySelectorAll("[data-pane]").forEach((b) => b.classList.toggle("selected", b.dataset.pane === next));
   $("panelScroll").scrollTop = 0;
   cursorRing.hidden = true;
@@ -230,6 +231,7 @@ stage.addEventListener(
 stage.addEventListener("pointerleave", () => (cursorRing.hidden = true));
 for (let ev of ["pointerup", "pointercancel", "lostpointercapture"]) stage.addEventListener(ev, endStroke, true);
 document.addEventListener("keydown", (e) => {
+    if(e.target.closest("#downloads")&&(!$("menu").hidden||e.code==="Space"))return;
   if (pane !== "design" || e.target.matches("input[type=text],textarea,select")) return;
   if (e.code === "Space") {
     spaceHeld = true;
@@ -364,14 +366,9 @@ $("layerFile").onchange = async (e) => {
     URL.revokeObjectURL(url);
   }
 };
-$("saveLayer").onclick = () => {
-  if (!fields[selected]?.some(Boolean)) {
-    hint("本层还没有绘制内容。");
-    return;
-  }
-  const k = selected;
-  storeLayer(k).toBlob((b) => download(b, k + ".png"));
-};
+function exportLayer(k){
+  storeLayer(k).toBlob(blob=>{if(blob)download(blob,k+".png");});
+}
 for (let k of simulationKeys)
   $(k).oninput = () => {
     outputs();
