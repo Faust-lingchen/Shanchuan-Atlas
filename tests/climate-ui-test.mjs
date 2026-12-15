@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -23,11 +24,11 @@ async function open(file){
   await p.waitForFunction(id=>readID>id&&!!model&&!worker&&$("stats").textContent.includes("已恢复"),old);
 }
 async function save(button){
-  const [d]=await Promise.all([p.waitForEvent("download"),click(button)]);
+  const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,button)]);
   return readFileSync(await d.path());
 }
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await ready();
   if(process.argv[2])await open(process.argv[2]);
   const base=await state();
@@ -47,7 +48,7 @@ try{
     }
     assert.equal(maps.size,3);
   }
-  const plate=await save("#climatePng");
+  const plate=await save("[data-file=comparison]");
   assert.equal(plate.toString("ascii",1,4),"PNG");
   assert.equal(plate.readUInt32BE(16),1600);
   await click("#climateRefresh");await ready();

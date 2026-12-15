@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ p.on("console",e=>{if(e.type()==="error")console.log(e.text().slice(0,150));});
 const ev=(fn,arg)=>p.evaluate(fn,arg), click=s=>p.click(s), pane=k=>click('[data-pane="'+k+'"]');
 const input=(s,v,evt="change")=>p.locator(s).evaluate((el,[v,evt])=>{el.value=v;el.dispatchEvent(new Event(evt,{bubbles:true}));},[v,evt]);
 const saveAs=async(s,file)=>{
- const [d]=await Promise.all([p.waitForEvent("download"),click(s)]);
+ const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,s)]);
  await d.saveAs(file);assert(fs.statSync(file).size>100);
 };
 const wait=()=>p.waitForFunction(()=>model&&!worker&&!dirtyMap);
@@ -22,7 +23,7 @@ const snap=()=>ev(async()=>{
  return [out,JSON.stringify(model.rivers).length,JSON.stringify(studio),profile,$("mapKm").value];
 });
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
  await wait();
  assert(await ev(()=>model.meters instanceof Float32Array&&model.rivers.every(validPath)));
  await click('[data-tab="relief"]'); await pane("sculpt");
@@ -55,7 +56,7 @@ try {
    return {bad,changed,rivers:old.r===JSON.stringify(model.rivers),box};
  });
  console.log("region",diff);assert(diff.changed>0&&diff.bad===0&&diff.rivers);
- await saveAs("#rawDEM","test-dem.json");
+ await saveAs("[data-file=float]","test-dem.json");
  await pane("channels");await p.selectOption("#riverList",{index:1});
  const [id,pt,n]=await ev(()=>[activeId,currentChannel().path[currentChannel().path.length>>1],model.rivers.length]);
  await click('[data-river="branch"]');await touch(x-36,y-45);await touch(x-15,y-26);await touch(...pt);await click("#finishRiver");
@@ -73,12 +74,12 @@ try {
  await pane("survey");await input("#mapKm",4500);await click("#trace");
  await touch(120,338);await touch(690,355);await touch(1300,305);
  assert(await ev(()=>profile.length===3&&Math.abs(samples().at(-1)[0]-pathLength(profile)*4500/w)<.0001));
- await saveAs("#chartExport","test-profile.svg");await saveAs("#profileCSV","test-profile.csv");
+ await saveAs("[data-file=chartExport]","test-profile.svg");await saveAs("[data-file=profileCSV]","test-profile.csv");
  await click("#catchments");await p.waitForFunction(()=>basin&&tab==="basin");
  assert(await ev(()=>basin.ids.every((id,i)=>!!id===!!mask[i])));
  console.log(await ev(()=>[$("waterInfo").textContent,$("traceInfo").textContent]));
  await touch(x,y);assert(await ev(()=>!!chosen));await touch(1,1);
- await saveAs("#catchPNG","test-basins.png");await saveAs("#catchCSV","test-basins.csv");
+ await saveAs("[data-file=catchPNG]","test-basins.png");await saveAs("[data-file=catchCSV]","test-basins.csv");
  await p.screenshot({path:"test-survey.png"});await click("#backView");
  await pane("atlas");await p.selectOption("#topoBands","custom");
  await click("#addBand");await input("#bands .bandRow:first-child input[type=color]","#93c591");
@@ -98,7 +99,7 @@ try {
  }
  await p.waitForFunction(async()=>!writing&&(await storeGet("info")).some(v=>v.auto));
  await click("#checkpoint"); await p.waitForFunction(async()=>!writing&&(await storeGet("info")).some(v=>!v.auto));
- const saved=await snap();await saveAs("#projectFile","test-project.json");
+ const saved=await snap();await saveAs("[data-file=project]","test-project.json");
  await click("#defaultLayers");await pane("survey");await click("#emptyTrace");
  await p.setInputFiles("#file","test-project.json");
  await p.waitForFunction(()=>model&&!worker&&!dirtyMap&&profile.length===3&&model.rivers.at(-1)?.name==="支流测试"&&$("stats").textContent.includes("恢复"));

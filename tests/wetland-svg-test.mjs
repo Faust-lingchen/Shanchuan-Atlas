@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ const browser=await chromium.launch({headless:true,channel:'chrome'});
 try{
  const p=await browser.newPage({viewport:{width:1280,height:825},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(new URL('../dist/Shanchuan-Atlas-v4.3.4.html',import.meta.url).href);
+ await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html',import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
  await p.click('[data-tab="biome"]');
  // Synthetic grids include touching diagonals, holes, triple junctions and frame corners.
@@ -85,7 +86,7 @@ try{
  console.log('Wetland repair',before,after);
  await p.selectOption('#ecoBoundary','2');await run('#ecoApply');const all=await snap();
  const save=async (id,f)=>{
-   const [file]=await Promise.all([p.waitForEvent("download"),p.click(id)]);
+   const [file]=await Promise.all([p.waitForEvent("download"),clickExport(p,id)]);
    await file.saveAs(f);const s=readFileSync(f,'utf8');
    assert.ok(!/<image\b|data:image|<foreignObject|<script|NaN|Infinity|undefined/.test(s));
    return s;
@@ -113,14 +114,14 @@ try{
    console.log(flat?'zones':'natural',r);
    assert.ok(r.mae<5&&r.width&&r.height&&r.zones>3&&r.valid&&r.empty===0);
  }
- await p.check('#ecoKey');
- await compare(await save('#ecoSvg','test-eco-natural.svg'),false,true);
- await p.click('#ecoFlat');await p.uncheck('#ecoKey');await p.uncheck('#streams');
+ await openExports(p,true);await p.check('#ecoKey');
+ await compare(await save('[data-file=ecoSVG]','test-eco-natural.svg'),false,true);
+ await p.click('#ecoFlat');await openExports(p,true);await p.uncheck('#ecoKey');await p.keyboard.press('Escape');await p.uncheck('#streams');
  await p.evaluate(()=>{$('barOn').checked=false;});
  await p.click('#save');
  await compare(await save('[data-file=ecoSVG]','test-eco-zones.svg'),true,false);
  await p.click('#ecoSoft');await p.evaluate(()=>{$("ecoWidth").value=0;$("ecoShade").value=0;});
- const limited=await save('#ecoSvg','test-eco-no-blend.svg');
+ const limited=await save('[data-file=ecoSVG]','test-eco-no-blend.svg');
  assert.ok(!limited.includes('id="ecotones"')&&!limited.includes('id="relief-shading"'));
  assert.deepEqual(await snap(),all);assert.deepEqual(errors,[]);
  console.log('Vector boundaries, independent layers and wetland masks OK');

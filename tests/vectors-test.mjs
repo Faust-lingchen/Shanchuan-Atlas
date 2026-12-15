@@ -1,3 +1,4 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ try{
 const p=await browser.newPage({viewport:{width:1520,height:950}});
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
 p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,450))});
-await p.goto(new URL('../dist/Shanchuan-Atlas-v4.3.4.html',import.meta.url).href);
+await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html',import.meta.url).href);
 await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap);
 await p.click('[data-tab="topo"]');
 await p.waitForSelector('#vectorSheet svg',{timeout:7500});
@@ -24,8 +25,8 @@ async function save(name,fn) {
  await fn();
  const file=await event; await file.saveAs(name);
 }
-await save('Demo-Vector-4.2.svg',()=>p.click('#atlasDownload'));
-await save('Demo-Atlas-4x.png',()=>p.click('#hdDownload'));
+await save('Demo-Vector-4.2.svg',()=>clickExport(p,'[data-file=atlasSVG]'));
+await save('Demo-Atlas-4x.png',()=>clickExport(p,'[data-file=atlasHD]'));
 const svg=fs.readFileSync('Demo-Vector-4.2.svg','utf8');
 assert(!/<image|base64|NaN|undefined|Infinity/.test(svg));
 assert(svg.includes('id="legend-atlas"')&&svg.includes("Q"));
@@ -46,10 +47,10 @@ await p.selectOption('#topoMode','vector');
 if(!process.argv.includes("quick")){
 await p.uncheck('#streams');
 await p.uncheck('#topoLines');
-await p.uncheck('#topoKeyExport');
+await openExports(p,true);await p.uncheck('#topoKeyExport');await p.keyboard.press('Escape');
 await p.selectOption('#topoFit','0');
 assert(await p.evaluate(()=>!$("rivers")&&!$("contour-lines").children.length&&!$("elevation-labels")&&!$("coastline").getAttribute("d").includes("Q")));
-await save('plain.svg',()=>p.click('#atlasDownload'));
+await save('plain.svg',()=>clickExport(p,'[data-file=atlasSVG]'));
 assert(!fs.readFileSync('plain.svg','utf8').includes('legend-atlas'));
 await p.selectOption('#topoStyle','paper');
 assert((await stats()).bands===1);
@@ -60,8 +61,8 @@ await p.selectOption('#topoStep','100');
 await p.check('#topoOnly');await p.check('#streams');
 console.log('equal',await stats());
 assert(await p.evaluate(()=>[...$("contour-lines").children].every(el=>+el.dataset.elevationM%200===0)));
-await p.selectOption('#topoRatio','2');
-await save('2x.png',()=>p.click('#hdDownload'));
+await openExports(p,true);await p.selectOption('#topoRatio','2');
+await save('2x.png',()=>clickExport(p,'[data-file=atlasHD]'));
 const png2=fs.readFileSync('2x.png');assert(png2.readUInt32BE(16)===3028&&png2.readUInt32BE(20)===1488);
 await save('view.png',()=>p.evaluate(()=>save("view")));
 assert(fs.readFileSync('view.png').readUInt32BE(16)===1514);

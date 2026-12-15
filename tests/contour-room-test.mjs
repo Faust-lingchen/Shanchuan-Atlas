@@ -7,7 +7,7 @@ try{
   p.setDefaultTimeout(60000);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.3.4.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden&&previewMarks);
   const synthetic=await p.evaluate(()=>{
     $("autoSave").checked=false;
