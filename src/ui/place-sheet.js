@@ -61,11 +61,12 @@ const placeSheet=(()=>{
     }
     return {taken,visit};
   }
-  function layout(mode,geo){
+  function layout(mode,geo,print=false,include=null){
     if(!state().visible||!state().items.length)return [];
     const {taken,visit}=obstacles(mode,geo),positions=[];
     const items=state().items;
-    const sorted=items.map((o,i)=>({o,i})).filter(p=>visible(p.o)&&p.o.name.trim());
+    const sorted=items.map((o,i)=>({o,i})).filter(({o})=>visible(o)&&o.name.trim()&&
+      (mode!=="political"||!print&&pane==="places"||districts.showPlace(o))&&(!include||include(o)));
     sorted.sort((a,b)=>Number(b.o.manual)-Number(a.o.manual)||b.o.size-a.o.size);
     for(const {o} of sorted)if(A.point(o.kind)&&o.symbol!=="none"){
       const r=o.size*A.unit()*.4;taken.push({cx:o.x,cy:o.y,rx:r,ry:r});
@@ -132,9 +133,9 @@ const placeSheet=(()=>{
     download(new Blob([wrap(markup(boxes))],{type:"image/svg+xml;charset=utf-8"}),"names.svg");
   }
   function capture(guides,flowCode,mode=tab){
-    const labels=mode===tab?boxes:layout(mode);
+    const labels=mode==="political"?layout(mode,null,true):mode===tab?boxes:layout(mode);
     const result=[];
-    const lines=routes.svg();
+    const lines=routes.svg(mode==="political");
     if(lines)result.push({svg:lines,blend:"normal",clip:false,opacity:1});
     if(mode==="political")result.push({svg:districts.ink(),blend:"normal",clip:false,opacity:1});
     for(const l of [...stack()].reverse()){
@@ -145,5 +146,5 @@ const placeSheet=(()=>{
     }
     return result;
   }
-  return {allowed,load,clear,refresh,rescale,svg,atlas,applyStack,active,pick,capture,layer,group,visible,markup:()=>markup(boxes),boxes:()=>boxes};
+  return {allowed,load,clear,refresh,rescale,svg,atlas,applyStack,active,pick,capture,layer,group,visible,political:include=>markup(layout("political",null,true,include)),markup:()=>markup(boxes),boxes:()=>boxes};
 })();

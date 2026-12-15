@@ -23,7 +23,7 @@ const snap=()=>ev(async()=>{
  return [out,JSON.stringify(model.rivers).length,JSON.stringify(studio),profile,$("mapKm").value];
 });
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
  await wait();
  assert(await ev(()=>model.meters instanceof Float32Array&&model.rivers.every(validPath)));
  await click('[data-tab="relief"]'); await pane("sculpt");

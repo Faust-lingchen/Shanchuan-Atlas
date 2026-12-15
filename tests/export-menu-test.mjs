@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
 const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:6000}),press=k=>p.keyboard.press(k);
 const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html#transport',import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:60000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
@@ -39,10 +39,10 @@ const at=xy=>ev(([x,y])=>{const r=canvas.getBoundingClientRect();return [r.x+x*r
 
 const listed=()=>ev(()=>[...$("menu").querySelectorAll("[data-file]")].filter(b=>b.offsetWidth>0).map(b=>b.dataset.file));
 await open();
-assert.equal((await listed()).length,36);
+assert.equal((await listed()).length,37);
 assert.equal(await p.locator('button[data-file]:not(#menu *)').count(),0);
 assert.equal(await p.locator('aside button:not(#pnImportFile):not(#pick), #rsPanel button').filter({hasText:/下载|导出|PNG|SVG|CSV|JSON/}).count(),0);
-for(const [fmt,n] of [['PNG',14],['SVG',13],['CSV',6],['JSON',3]]){
+for(const [fmt,n] of [['PNG',14],['SVG',14],['CSV',6],['JSON',3]]){
   await p.selectOption('#exportFormat',fmt);
   assert.equal((await listed()).length,n);
 }
@@ -55,7 +55,7 @@ await p.fill('#exportQuery','透明等温');
 await press('ArrowDown');assert.equal(await ev(()=>document.activeElement.dataset.file),'isothermSvg');
 await press('Escape');assert(await p.isHidden("#menu"));
 assert.equal(await ev(()=>document.activeElement.id),'save');
-await open();assert.equal((await listed()).length,36);
+await open();assert.equal((await listed()).length,37);
 for(const [width,height] of [[320,568],[390,844],[568,320],[820,570],[1366,768]]){
   await p.setViewportSize({width,height});
   await p.waitForTimeout(190);
@@ -85,8 +85,8 @@ await p.mouse.click(...await at([302,418]));await p.mouse.click(...await at([482
 await click("#catchments");await p.waitForFunction(()=>basin&&tab==="basin",null,{timeout:40000});
 await click("#backView");await click("#flowOpen");await p.waitForFunction(()=>!!circulation.pngLayer(),null,{timeout:40000});
 await open();const keys=await ev(()=>[...$("menu").querySelectorAll("button")].map(b=>b.dataset.file));
-assert.deepEqual(await ev(()=>[...$("menu").querySelectorAll("button:disabled")].map(b=>b.dataset.file)),["rqSVG","rqCSV","saveLayer"]);
-for(const k of keys.filter(k=>!["rqSVG","rqCSV","saveLayer"].includes(k)))await exportOne(k);
+assert.deepEqual(await ev(()=>[...$("menu").querySelectorAll("button:disabled")].map(b=>b.dataset.file)),["daCountry","rqSVG","rqCSV","saveLayer"]);
+for(const k of keys.filter(k=>!["daCountry","rqSVG","rqCSV","saveLayer"].includes(k)))await exportOne(k);
 await click('[data-pane=design]');await click('[data-tool=ridge]');
 await p.mouse.move(...await at([422,399]));await p.mouse.down();await p.mouse.move(...await at([502,317]),{steps:12});await p.mouse.up();
 await open();

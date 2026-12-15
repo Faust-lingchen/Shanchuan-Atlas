@@ -18,7 +18,7 @@ const loc=async(x,y)=>ev(([x,y])=>{
   return [b.x+b.width*x/w,b.y+b.height*y/h];
 },[x,y]);
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));

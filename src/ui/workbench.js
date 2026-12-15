@@ -70,6 +70,7 @@
   function refreshRanges() {
     for (const el of panel.querySelectorAll('input[type="range"]')) progress(el);
     progress(weight);
+    progress($("tcSplit"));
   }
   document.addEventListener("input", e => {
     if (e.target.matches('input[type="range"]')) progress(e.target);

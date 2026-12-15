@@ -12,7 +12,7 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html#transport',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
@@ -45,6 +45,8 @@ try{
   const doc=await grab("[data-file=project]");assert.deepEqual(JSON.parse(doc).studio.routes.items,rings);
   await press('Control+z');await open();await sample();await click("#rbAccess summary");
   const choice=p.locator('#rbGates select').nth(3);
+  // The details toggle event builds the selectors after the click.
+  await choice.waitFor({state:"visible",timeout:8000});
   assert.equal(await choice.locator("option").count(),4);await choice.selectOption('1');
   const xy=await ev(()=>{let marker=$("rtHandles").querySelector("circle[fill='#1c5871']");return [+marker.getAttribute('cx'),+marker.getAttribute('cy')]});
   await click("#rbAccess summary");await p.selectOption('#rbBackup','2');await run();

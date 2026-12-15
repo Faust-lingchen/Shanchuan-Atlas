@@ -4,11 +4,27 @@
 
 用一张海陆轮廓图绘制虚构世界。山川图志能生成山脉、河网、降水和生态分区。你可以沿河谷修改河道，对照一月和七月的等温线，或画两条路线，看看哪条更容易翻过山脊。
 
-**[下载单文件应用（v4.9.0）](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0.html)**　·　[使用指南](GUIDE.md)　·　[操作演示](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0-Demo.mp4)　·　[更新日志](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases)
+**[下载中文版 v4.10.0](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.html)** · [English app](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.en.html) · [操作演示](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0-Demo.mp4) · [操作指南](GUIDE.md) · [更新日志](CHANGELOG.md)
+
+## 4.10.0 正式版
+
+把旧政区图放到新海岸线上时，常会出现一圈空白。打开「政区 → 彩色政区图」导入图片，程序会从已有政区向相连的空白陆地扩展。白底或海色可手动指定，补齐范围可限定在 4、12、32 或 64 格内。点「放大预览」检查黄色地块，确认后替换。
+
+![金色标出补齐的海岸与内陆缺口](assets/import-changes.png)
+
+- **[导入旧图](GUIDE.md#导入时自动补齐空白)**　可以关闭补齐保留有意留白。未接触任何已知政区的独立岛屿保持空白。
+- **[沿河划界](GUIDE.md#虚拟封口)**　用油漆桶替换已填色的地块，检查短缺口，临时试封后点另一岸切换预览。框选可限制编辑范围。
+- **分层政区图**　国家和省州可分别调整颜色、界线和名称。按图式排字、拖动弧形国名、检查重叠。支持领土锁定和多选转移。
+- **地形工作台**　山脉、高原、平原与侵蚀集中设置。悬停查看参数说明，用同一张底图并排比较预设。
+- **中英文离线程序**　[中文示例](dist/Shanchuan-Atlas-v4.10.0.html#districts) 和 [英文示例](dist/Shanchuan-Atlas-v4.10.0.en.html#districts) 共用工程格式。
+
+![同一张地图中的国家与省州](assets/district-layers.png)
+
+## 交通网络
 
 ![城际公路和备用通道预览](assets/route-growth.png)
 
-**v4.9.0 正式版**　可在矢量政区图上用画笔铺设曲线公路，也可以选择 2 至 8 个地点，比较不同的旧路接入口，增设备用通道。切换到「城市环线」，选中心和半径后即可预览闭合环路。
+可在矢量政区图上用画笔铺设曲线公路，也可以选择 2 至 8 个地点，比较不同的旧路接入口，增设备用通道。切换到「城市环线」，选中心和半径后即可预览闭合环路。
 
 初次体验时，等海岬群岛生成后打开「交通」，点击「体验海岬群岛交通示例」。再点「生成路网」，选择「示例城镇」或「城市环线 → 示例中心」。
 
@@ -16,11 +32,11 @@
 
 ## 快速上手
 
-用桌面版 Chrome 或 Edge 打开下载的 HTML 文件即可离线使用。界面为简体中文，打开后会自动生成「海岬群岛」示例地图。
+用桌面版 Chrome 或 Edge 打开下载的 HTML 文件即可离线使用。文件名以 .en.html 结尾的是英文版，另一个是中文版，打开后会自动生成「海岬群岛」示例地图。
 
 1. **导入轮廓。** 在「底图」拖入 PNG、JPG 或 WebP。切到「海陆」检查识别结果，白色代表陆地。也可直接打开工程 JSON。
-2. **生成地图。** 设置种子和经纬度范围，点击「生成地形与河流」。在「等高」调整陆地和海洋配色，在「模拟」查看风向、洋流和气候。
-3. **精修与测绘。** 用「精修」调整海拔，用「河道」移动节点或绘制支流，在「测绘」查看流域和沿线高程。
+2. **生成地图。** 设置种子和经纬度范围，点击「生成地形与河流」。在「图式」调整陆地和海洋配色，在「气候」查看风向、洋流和气候。
+3. **精修与测绘。** 用「精修」调整海拔，用「水系」移动节点或绘制支流，在「测绘」查看流域和沿线高程。
 4. **绘制政区与地名。** 在「政区」点「＋ 建国」直接绘制，按 R 拖动国界，或导入旧政区图检查预览。在「地名」添加城市、港口、山脉和水域名称。
 
 **下次接着画**，请点「导出地图 → 保存工程」下载 JSON。**分享成图**，请选择「当前视图」导出整幅 PNG，或导出 SVG 继续编辑矢量图层。
@@ -95,7 +111,7 @@
 
 ## 从源码构建
 
-使用 Node.js 24 或更高版本，在仓库根目录执行 `node build.mjs`。生成的 [HTML 文件](dist/Shanchuan-Atlas-v4.9.0.html) 可独立运行。另见[测试与打包](GUIDE.md#测试与打包)。
+使用 Node.js 24 或更高版本，在仓库根目录执行 `node build.mjs`。生成的 [HTML 文件](dist/Shanchuan-Atlas-v4.10.0.html) 可独立运行。另见[测试与打包](GUIDE.md#测试与打包)。
 
 ## 贡献者
 

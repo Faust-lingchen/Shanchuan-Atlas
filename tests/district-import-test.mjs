@@ -7,7 +7,7 @@ const p=await b.newPage({viewport:{width:1520,height:860},acceptDownloads:true})
 const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:5000}),wait=ms=>p.waitForTimeout(ms);
 const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html',import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:50000});
   await ev(()=>{$('autoSave').checked=false;clearTimeout(saveTimer);});
 
@@ -50,7 +50,10 @@ try{
   assert(synth.line<=4);assert(synth.repair>400&&synth.paths<200&&synth.mismatch<300);
   await click("[data-pane=districts]");await click("#daExample");
   const saved=await ev(()=>districts.settings());
-  await click("[data-dview=style]");await click("#daLabels");await click("#streams");
+  await click("[data-dview=style]");
+  // This test round-trips the stored colours rather than derived atlas tints.
+  await p.selectOption("#daPaint","own");
+  await click("#daLabels");await click("#streams");
   await ev(()=>{$("barOn").checked=false;});
   const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,"[data-file=view]")]);
   const data=await readFile(await d.path());

@@ -49,15 +49,15 @@ const checkLayout = async (width,height) => {
   assert.deepEqual(bad,[],width+"x"+height+" "+bad.join(", "));
 };
 try {
-  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
+  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
   await ready();
   assert.deepEqual(await page.evaluate(()=>[
     document.documentElement.dataset.theme,document.querySelector("header").offsetHeight,
     $("switcher").offsetWidth,$("propertyPanel").offsetWidth,document.querySelector("footer").offsetHeight,
     document.querySelectorAll("#switcher [data-pane] svg").length,document.querySelectorAll("header #tabs [data-tab]").length,
     ...["PNG","SVG","F32","JSON","CSV"].map(f=>document.querySelectorAll("#menu ."+f).length)
-  ]),["dark",48,56,304,28,11,9,14,13,1,2,6]);
-  assert.match(await page.title(), /山川图志 4\.9\.0 正式版 · Shanchuan Atlas/);
+  ]),["dark",48,56,304,28,13,9,14,14,1,2,6]);
+  assert.match(await page.title(), /山川图志 4\.10\.0 · Shanchuan Atlas/);
   await checkRanges();
   await click("#markShortcut");
   assert.ok(await page.evaluate(()=>Math.abs($("annotationTools").getBoundingClientRect().top-$("panelScroll").getBoundingClientRect().top-10)<1));
@@ -83,6 +83,8 @@ try {
   assert.equal(await page.innerText("#weightReadout"),"95%");
   await checkRanges();
   await click("#reset");await checkRanges();
+  assert.equal(await page.innerText("#weightReadout"),"95%");
+  await click('[data-pane="channels"]');await click("#waterDefault");await checkRanges();
   assert.equal(await page.innerText("#weightReadout"),"94%");
   console.log("Layout, drawer, shortcut, theme persistence, export groups, dialogs and range sync OK");
   await page.reload();await ready();
@@ -93,7 +95,7 @@ try {
   for (const size of [[568,320],[390,844],[1366,768]]) {
     await page.setViewportSize({width:size[0],height:size[1]});
     await settled();
-    for (const key of ["setup","design","simulation","atlas","sculpt","channels","survey","routes","places","organize"]) {
+    for (const key of ["setup","terrain","design","simulation","ecology","atlas","sculpt","channels","survey","routes","places","organize"]) {
       await click('[data-pane="'+key+'"]');
       await settled();
       const problems=await page.evaluate(()=>{
@@ -106,6 +108,6 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log("All nine inspectors OK at phone, landscape and desktop widths");
+  console.log("Inspector layouts OK at phone, landscape and desktop widths");
 }finally{await browser.close()}
 

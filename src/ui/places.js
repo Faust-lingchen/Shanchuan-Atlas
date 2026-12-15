@@ -99,7 +99,7 @@ const places=(()=>{
     $("pnAuto").disabled=fixed||selected<0||!o.manual;
     $("pnMove").disabled=$("pnDelete").disabled=$("pnResetStyle").disabled=fixed;
     $("pnTotal").textContent=items().length;
-    $("pnDemo").hidden=label!=="海岬群岛 · 示例.png"||w!==1514||h!==744||!!items().length;
+    $("pnDemo").hidden=!isSampleMap(label)||w!==1514||h!==744||!!items().length;
     $("pnPeakRow").hidden=o.kind!=="peak";$("pnSnapRow").hidden=!snapLabels[o.kind];
     $("pnSnapLabel").textContent=snapLabels[o.kind]||"";
     for(const b of $("pnKinds").children){
@@ -234,7 +234,7 @@ const places=(()=>{
       const o=A.make({kind:"river",name,x,y});A.follow(o,[r],true);
       group.push(o);names.add(name);
     }
-    if(!group.length)return hint("没有新的河名。可在「河道」中先命名。");
+    if(!group.length)return hint("没有新的河名。可在「水系」中先命名。");
     remember();items().push(...group);changed();hint("已导入 "+group.length+" 条河名，可独立编辑。");
   }
   function handles(){
@@ -433,7 +433,7 @@ const places=(()=>{
     },true);
   }
   function demo(){
-    if(items().length||label!=="海岬群岛 · 示例.png"||w!==1514||h!==744)return;
+    if(items().length||!isSampleMap(label)||w!==1514||h!==744)return;
     remember();
     // Reference points on the bundled 1514 × 744 fictional archipelago only.
     const list=[

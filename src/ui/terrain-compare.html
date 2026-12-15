@@ -1,0 +1,39 @@
+<dialog id="terrainCompare" aria-labelledby="tcTitle" aria-describedby="tcNote">
+  <div class="tcHead">
+    <div>
+      <h2 id="tcTitle">地形预设对比</h2>
+      <div class="tcMeta"><span>种子</span> <b id="tcSeed"></b><span id="tcSize"></span><span id="tcLock" hidden>已保留锁区</span></div>
+    </div>
+    <button id="tcClose" type="button" aria-label="关闭预设对比" autofocus><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="tcBody">
+    <div class="tcMain">
+      <div class="tcPair"><b><select id="tcLeft" aria-label="左侧参照地形"></select></b><span>拖动分界线对照</span><b id="tcRight"></b></div>
+      <div id="tcView">
+        <div id="tcSheet">
+          <canvas id="tcA"></canvas><canvas id="tcB"></canvas>
+          <div id="tcDivider"><i><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4-4 4 4 4m8-8 4 4-4 4"/></svg></i></div>
+          <input type="range" id="tcSplit" min="0" max="100" value="50" aria-label="左右地形对比分界线">
+        </div>
+        <div id="tcWaiting" role="status"></div>
+      </div>
+      <div class="tcLegend"><span>海拔</span><span>0 m</span><i></i><span>5,300 m +</span></div>
+      <div id="tcStats">
+        <div><span>陆地平均海拔</span><strong></strong></div>
+        <div><span>最高点</span><strong></strong></div>
+        <div><span>陆地中 ≥ 1,500 m</span><strong></strong></div>
+      </div>
+      <p id="tcNote">所有候选使用相同底图、种子与手绘约束。只比较地形，不显示河道和标注。</p>
+    </div>
+    <div class="tcAside">
+      <div class="tcTools"><b>候选地形</b><span id="tcCount" aria-live="polite"></span></div>
+      <div class="tcTrack"><i id="tcProgress"></i></div>
+      <div id="tcList" role="group" aria-label="地形候选方案"></div>
+    </div>
+  </div>
+  <div class="tcFoot">
+    <span>仅带回地形参数。生成全图前，当前地图保持不变。</span>
+    <button type="button" id="tcCancel">取消</button>
+    <button type="button" id="tcApply" disabled>使用右侧预设</button>
+  </div>
+</dialog>

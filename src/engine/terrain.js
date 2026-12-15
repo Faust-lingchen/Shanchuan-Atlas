@@ -324,7 +324,7 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
     gridCount: xy.length,
     warnings,
   };
-  if(job!=="region") Object.assign(result,buildEcology({...result,climate:cfg,ecology}));
+  if(job!=="region" && job!=="preview") Object.assign(result,buildEcology({...result,climate:cfg,ecology}));
   return result;
 }
 function fillPits(c, epsilon = 0) {
@@ -391,6 +391,11 @@ self.onmessage = ({ data }) => {
       self.postMessage({result},[result.biome.buffer,result.habitat.buffer]);return;
     }
     const r = makeMap(data);
+    if (data.job==="preview") {
+      const plate = terrainPlate(r,data.fixed);
+      self.postMessage({plate},[plate.rgba.buffer]);
+      return;
+    }
     self.postMessage(
       { result: r },
       [r.meters,r.elevation, r.temperature, r.shade, r.depth, r.biome, r.rainfall,r.habitat].filter(Boolean).map((a) => a.buffer),

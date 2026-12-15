@@ -1,0 +1,46 @@
+#districts .pnNav {grid-template-columns:1fr 1fr 1fr 1.55fr}
+#daLetterOverlay {position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+#daLetterOverlay svg {display:block;width:100%;height:100%}
+#daLetter h2 span {margin-left:auto;color:var(--link);font-size:11px;font-weight:500;letter-spacing:.02em}
+#daLetter h2 button,#daLetter button,#dlOpen {font-size:12px}
+#daLetter .dlTarget {display:flex;align-items:center;gap:7px}
+#dlSwatch {flex:0 0 11px;height:11px;box-shadow:0 0 0 1px #fff4;border-radius:3px}
+#dlTarget {min-width:0;flex:1;height:31px}
+#dlLocate {color:var(--link);padding:5px 4px}
+#daLetter .dlPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#daLetter .dlPair button,#dlCopies button {display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:30px;border:1px solid var(--edge);color:var(--soft);background:var(--field);padding:6px 1px}
+#daLetter button:is(:hover,[aria-pressed=true]):enabled,#dlOpen {background:var(--tint);border-color:var(--accent);color:var(--link)}
+#daLetter button:disabled {opacity:.43;cursor:default}
+#dlTools {margin-top:11px}
+#dlTools svg {width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dlCopies {display:flex;flex-wrap:wrap;gap:4px}
+#dlCopies:not(:empty) {margin-top:9px}
+#dlCopies button {min-width:27px;min-height:25px;font-size:11px;padding:3px 5px}
+#dlCopies button:first-child {min-width:44px}
+#dlPreview {border-radius:6px;overflow:hidden;margin:4px 0 10px;background:#dde9df}
+#dlPreview svg {width:100%;height:72px;display:block}
+#dlNote[data-warning=true] {color:var(--gold-text)}
+#dlReveal,#dlSample,#dlOpen {margin-top:9px}
+#dlAdjust .slider {margin:10px 0}
+#dlLock {color:var(--link);font-size:12px;padding:3px 7px}
+#dlLock[aria-pressed=true] {border-color:var(--accent);color:var(--link);background:var(--tint)}
+#dlHistory {margin-bottom:var(--gap)}
+#dlRepeat #dlDelete:enabled {color:var(--danger)}
+@media(max-width:420px){#districts .pnNav button{padding-inline:2px}}
+
+#districts #daLetter #dlLayouts {padding-top:10px;padding-bottom:10px;margin-bottom:var(--gap)}
+#dlModes button {position:relative}
+#dlModes button.has-layout::after {content:"";position:absolute;right:3px;top:3px;width:4px;height:4px;background:var(--accent);border-radius:50%}
+#dlLayouts h2 {margin-bottom:8px}
+#dlModes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#daLetter #dlModes button,#daLetter #dlPaste {background:var(--field);color:var(--soft);border:1px solid var(--edge);font-size:11.5px;min-height:30px;padding:5px 2px;min-width:0}
+#daLetter #dlModes button[aria-pressed=true],#daLetter #dlPaste:enabled:hover,#daLetter #dlModes button:enabled:hover {color:var(--link);background:var(--tint);border-color:var(--accent)}
+#daLetter #dlModes button[aria-pressed=true] {font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+#dlModes button:focus-visible,#dlPaste:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+#dlTransfer:not([hidden]) {display:flex;align-items:center;gap:6px;margin-top:9px}
+#dlTransfer label {color:var(--soft);font-size:11.5px}
+#dlFrom {min-width:0;flex:1;height:30px;font-size:12px}
+#daLetter #dlTransfer #dlPaste {padding-inline:7px;color:var(--link)}
+html[lang=en] #daLetter #dlModes button {font-size:11px}
+html[lang=en] #daLetter #dlScopeText {font-size:10.5px}
+@media(max-width:360px){#dlModes {gap:2px}html[lang=en] #daLetter #dlModes button {font-size:10px}}
