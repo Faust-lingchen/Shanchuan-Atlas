@@ -108,7 +108,14 @@ function ecoVector(snapshot){
     for(const [j,id] of keys.entries()){
       const x=210+(j%7)*140,y=j<7?28:70;
       const swatch=id<0?'<path d="M0 14Q9 -1 17 9T33 4" stroke="#146698" stroke-width="2.5" fill="none"/>':'<rect y="1" width="31" height="17" rx="2" fill="'+(id===0&&!flat?hex(sea[65]):palette[id])+'"/>';
-      out.push('<g transform="translate('+x+' '+y+')">'+swatch+'<text x="40" y="16" font-size="17">'+(id<0?'河流':names[id])+'</text></g>');
+      // Leave 100 units for a label, including space before the next swatch.
+      const text=id<0?'河流':names[id];
+      const breaks=Array.from(text.matchAll(/ /g),m=>m.index);
+      const mid=breaks.sort((a,b)=>Math.abs(a-text.length/2)-Math.abs(b-text.length/2))[0];
+      const words=text.length>12&&mid!==undefined
+        ? '<text x="40" y="7" font-size="13"><tspan>'+text.slice(0,mid)+'</tspan> <tspan x="40" dy="15">'+text.slice(mid+1)+'</tspan></text>'
+        : '<text x="40" y="16" font-size="'+(text.length>9?14:17)+'">'+text+'</text>';
+      out.push('<g transform="translate('+x+' '+y+')">'+swatch+words+'</g>');
     }
     out.push('</g>');
   }
