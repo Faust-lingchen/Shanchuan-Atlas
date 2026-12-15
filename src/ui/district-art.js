@@ -2,18 +2,7 @@
 const districtArt=(()=>{
   const fmt=placeArt.fmt,esc=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const svg=body=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>';
-  function palette(items,style){
-    const base=districtData.styles[style.skin],out=[rgb(base[3])];
-    for(const o of items){
-      const f=style.opacity/100;
-      out[o.id]=rgb(o.color).map((v,k)=>{
-        if(style.skin==="paper")return 255;
-        if(style.skin==="vintage")v=.68*v+.32*[239,218,177][k];
-        return Math.round(f*v+(1-f)*out[0][k]);
-      });
-    }
-    return out;
-  }
+  const palette=districtLayers.colors;
   function surface(items,grid,style,ctx,raw=false,rect){
     const {x0,y0,x1,y1}=rect||{x0:0,y0:0,x1:w,y1:h};
     const g=ctx.createImageData(x1-x0,y1-y0),a=g.data,{root}=districtData.graph(items);
@@ -78,48 +67,41 @@ const districtArt=(()=>{
   }
   const contours=(a,budget)=>traceZones(a,w,h,budget,ringPath);
   function shapes(items,grid,style){
-    if(!items.length)return {anchors:new Map(),zones:new Map(),borders:null,warning:false};
-    const {root}=districtData.graph(items),split=style.subs&&items.some(t=>t.parent);
-    const a=new Uint16Array(grid.length);
-    for(let i=0;i<a.length;i++)if(mask[i])a[i]=split?grid[i]:root[grid[i]];
-    const positions=anchors(a);
-    const budget={edges:1600000};
+    const empty={anchors:new Map(),zones:new Map(),nations:new Map(),centres:new Map(),borders:null,warning:false};
+    if(!items.length)return empty;
+    const {root}=districtData.graph(items),split=items.some(t=>t.parent);
+    const a=new Uint16Array(grid.length),country=split?new Uint16Array(grid.length):a;
+    for(let i=0;i<a.length;i++)if(mask[i]){
+      const id=grid[i],parent=root[id];
+      a[i]=style.focus&&parent!==style.focus?parent:id;
+      country[i]=parent;
+    }
+    // The national name must survive even when every cell belongs to a child.
+    const positions=anchors(a),centres=split?anchors(country):positions;
     try{
-      const zones=contours(a,budget);
+      const zones=contours(a,{edges:1600000});
+      const nations=split?contours(country,{edges:1600000}):zones;
       const borders=districtBorders.trace(a,mask,w,h,items,root);
-      return {anchors:positions,zones,borders,warning:false};
+      return {anchors:positions,zones,nations,centres,borders,warning:false};
     }catch(err){
       if(err.message!=="density")throw err;
-      return {anchors:positions,zones:new Map(),borders:null,warning:true};
+      return {...empty,anchors:positions,centres,warning:true};
     }
   }
-  function draw(items,style,shape){
-    const faces=[],u=placeArt.unit(),colors=palette(items,style),boxes=[];
-    const pos=shape.anchors;
-    let labels="";
-    const ordered=items.slice().sort((a,b)=>(pos.get(b.id)?.r||0)-(pos.get(a.id)?.r||0));
-    for(const o of ordered){
-      const id=o.id,path=shape.zones.get(id),q=pos.get(id);
-      if(path)faces.push('<path data-district="'+id+'" fill="rgb('+colors[id].join(',')+')" fill-rule="evenodd" d="'+path+'"><title>'+esc(o.name)+'</title></path>');
-      if(!style.labels||!q||q.r<u*5)continue;
-      const alias=style.bilingual?o.alias:"";
-      const fs=fmt(clamp(q.r*.39,(o.parent?11:13)*u,(o.parent?17:24)*u));
-      const half=Math.max(Array.from(o.name).length*.55,alias.length*.29)*fs;
-      const box={cx:q.x,cy:q.y,rx:half+u*3,ry:fs*(alias?1.08:.65)};
-      if(half>q.r*3.8||q.x<half||q.x+half>w||q.y<box.ry||q.y+box.ry>h||
-        boxes.some(b=>Math.abs(b.cx-q.x)<b.rx+box.rx&&Math.abs(b.cy-q.y)<b.ry+box.ry))continue;
-      boxes.push(box);
-      labels+='<text x="'+q.x+'" y="'+fmt(q.y+fs*(alias?.02:.34))+'" font-size="'+fs+'" letter-spacing="'+fmt(fs*.08)+'">'+esc(o.name)+
-        (alias?'<tspan x="'+q.x+'" dy="'+fmt(fs*.82)+'" font-size="'+fmt(fs*.66)+'" letter-spacing="0">'+esc(alias)+'</tspan>':"")+'</text>';
+  function draw(items,style,shape,isolated=false){
+    const u=placeArt.unit(),colors=palette(items,style),l=style.layers,own=style.focus,faces=[[],[]];
+    for(const o of items){
+      const sub=!!o.parent;
+      if(isolated&&(o.parent||o.id)!==own||sub&&(!style.subs||own&&own!==o.parent))continue;
+      const path=(sub?shape.zones:shape.nations).get(o.id);
+      if(path&&(!sub||l.provinceFill&&style.skin!=="paper"&&l.provinceOpacity))
+        faces[+sub].push('<path data-district="'+o.id+'" fill="rgb('+colors[o.id].join(',')+')" fill-rule="evenodd" d="'+path+'"><title>'+esc(o.name)+'</title></path>');
     }
-    // Round caps and the contrast casing can extend past the last land
-    // vertex. Clip only the strokes, keeping labels free of this mask.
+    const type=districtType.layout(items,style,shape);
     const lines=districtBorders.draw(shape.borders,style,u);
-    const clipped=lines?'<defs><clipPath id="da-land-clip"><path id="da-land-shape" d="'+(shape.land??=coastlineClip())+
-      '"/></clipPath></defs><g clip-path="url(#da-land-clip)">'+lines+'</g>':"";
-    const ink=clipped+
-      '<g id="district-labels" text-anchor="middle" fill="#28343a" stroke="#fffaf0" stroke-opacity=".85" stroke-width="'+fmt(3*u)+'" paint-order="stroke" font-family="Times New Roman,SimSun,serif" font-weight="bold">'+labels+'</g>';
-    return {boxes,ink,clipped:!!lines,faces:'<g id="district-fills" transform="scale(.5)">'+faces.join("")+'</g>'};
+    const clipped=lines?'<defs><clipPath id="da-land-clip"><path id="da-land-shape" d="'+(shape.land??=coastlineClip())+'"/></clipPath></defs>'+
+      '<g clip-path="url(#da-land-clip)">'+lines+'</g>':"";
+    return {...type,boundaries:clipped,ink:clipped+type.labels,clipped:!!lines,faces:'<g id="district-fills" transform="scale(.5)"><g id="country-fills">'+faces[0].join("")+'</g><g id="province-fills">'+faces[1].join("")+'</g></g>'};
   }
   return {draw,surface,shapes,svg,esc,palette,contours};
 })();

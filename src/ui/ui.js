@@ -1,4 +1,6 @@
 "use strict";
+function isSampleMap(name){return name==="Cape Islands · Sample.png"||name==="\u6d77\u5cac\u7fa4\u5c9b · \u793a\u4f8b.png";}
+
 const $ = (id) => document.getElementById(id),
   stage = $("stage"),
   paper = $("paper"),
@@ -265,7 +267,7 @@ function setMode() {
   }
   classify();
 }
-const launchReview=location.hash==="#transport";
+const launchReview=location.hash==="#transport",launchLayers=location.hash==="#districts";
 function loadImage(url, name, project = null, autostart = false) {
   const id = ++readID,
     im = new Image();
@@ -436,12 +438,15 @@ function run(job="full",region=null) {
           : "局部岸线较复杂，建议调整网格精度后检查。",
         6500,
       );
-    if(launchReview&&readID===1&&label==="海岬群岛 · 示例.png"&&!routes.has()&&!districts.has()&&pane==="atlas"){
+    if((launchReview||launchLayers)&&readID===1&&isSampleMap(label)&&!routes.has()&&!districts.has()&&pane==="atlas"){
       const autosave=$("autoSave").checked;
       $("autoSave").checked=false;
       try{
-        switchPane("districts");$("daExample").click();
-        routeReview.open();switchPane("routes");$("rtExample").click();hint("");
+        switchPane("districts");
+        if(launchLayers)$("daLayerExample").click();
+        else {
+          $("daExample").click();routeReview.open();switchPane("routes");$("rtExample").click();hint("");
+        }
         $("panelScroll").scrollTop=0;
       }finally{$("autoSave").checked=autosave;}
     }

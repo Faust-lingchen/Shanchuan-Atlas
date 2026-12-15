@@ -2,8 +2,10 @@
   <div class="pnNav" role="group" aria-label="政区工作台">
     <button data-dview="edit" aria-pressed="true">绘制</button>
     <button data-dview="list" aria-pressed="false">名录</button>
+    <button data-dview="letter" aria-pressed="false">标注</button>
     <button data-dview="style" aria-pressed="false">地图图式</button>
   </div>
+  <div id="daFocusBar" hidden><span id="daFocusName"></span><button id="daUnfocus">退出聚焦</button></div>
   <div id="daScopeBox" hidden>
     <div role="group" aria-label="编辑范围" id="daScopes"><button data-scope="auto">混合</button><button data-scope="country">国界</button><button data-scope="province">省界</button></div>
     <p id="daScopeTip"></p>
@@ -12,12 +14,36 @@
     <section id="daStart">
       <h2>开始划分政区</h2>
       <p>点击「＋ 建国」即可起笔，之后可在名录中批量命名。海岸和湖岸自动留白。</p>
+      <button class="action" id="daLayerExample">体验多省政区图</button>
       <button class="action" id="daExample">体验海岬群岛示例</button>
     </section>
-    <section>
-      <h2>当前政区<button id="daNew">＋ 新建</button></h2>
+    <section id="daOwner">
+      <h2>当前政区<button id="daToProps" aria-controls="daProps">属性</button><button id="daNew">＋ 新建</button></h2>
       <div class="daSelect"><i id="daChip"></i><select id="daTarget" aria-label="选择当前政区"></select></div>
       <div id="daSecurity" hidden><button id="daLock" aria-pressed="false" title="锁定范围和归属，仍可修改名称和颜色"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path id="daShackle" d="M8 10V7a4 4 0 0 1 8 0"/><path d="M12 14v3"/></svg><span>锁定领土</span></button><button id="daPickSet">多选与转移</button></div>
+    </section>
+    <section id="daTools">
+      <h2>划分领土<button id="daQuickRiver" title="选好接收方后，直接切换到沿河填充。"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 5Q5 1 10 5T19 5M1 11Q5 7 10 11T19 11"/></svg>沿河填色</button><button id="daUndo" title="撤销政区修改（Ctrl+Z）">撤销</button><button id="daRedo" title="重做政区修改（Ctrl+Y）">重做</button></h2>
+      <div id="daBoxRow">
+        <button id="daBoxStart" aria-pressed="false">框选编辑</button>
+        <span id="daBoxReadout" role="status">全图</span>
+        <button id="daBoxClear" hidden>清除选框</button>
+      </div>
+      <div id="daGrid"></div>
+      <label class="slider" id="daBrushRow" hidden>笔刷直径<output>48 px</output><input id="daBrush" type="range" min="2" max="240" value="48"></label>
+      <div class="row buttons" id="daPolyRow" hidden><button id="daClose">闭合填色</button><button id="daBack">退一点</button><button id="daDrop">取消</button></div>
+      <div class="row" id="daSnapRow" hidden><label for="daSnap">边界吸附</label><select id="daSnap"><option value="off">自由</option><option value="river">附近河流</option><option value="ridge">附近山脊</option></select></div>
+      <div id="daFillOptions" hidden>
+        <label class="daShield"><input id="daRiverFill" type="checkbox">沿河填充</label>
+        <label class="daShield"><input id="daHoverFill" type="checkbox" checked>悬停预览</label>
+      </div>
+      <p id="daTip" role="status"></p>
+      <button id="daGapCheck" class="action" aria-pressed="false" hidden>检查边界缺口</button>
+      <label class="daShield"><input id="daProtect" type="checkbox">仅填空白领土</label>
+      <label class="daShield" hidden><input id="daFillReview" type="checkbox">填色前预览范围</label>
+    </section>
+    <section id="daProps">
+      <h2>政区属性<button id="daToTools" aria-controls="daTools">返回绘制</button></h2>
       <label class="daName"><input id="daName" type="text" aria-label="政区名称" maxlength="40" placeholder="国家或省州名称"><input type="color" id="daColor" aria-label="政区颜色" value="#eac17f"></label>
       <div class="row"><label for="daParent">上级</label><select id="daParent"></select></div>
       <details id="daMeta"><summary>副名、界线与备注</summary>
@@ -26,15 +52,6 @@
         <textarea id="daNote" placeholder="备注（可选）" aria-label="政区备注" rows="2" maxlength="450"></textarea>
       </details>
       <div class="row buttons"><button id="daSave" class="action">创建并绘制</button><button id="daCancel">取消</button></div>
-    </section>
-    <section id="daTools">
-      <h2>划分领土<button id="daUndo" title="撤销政区修改（Ctrl+Z）">撤销</button><button id="daRedo" title="重做政区修改（Ctrl+Y）">重做</button></h2>
-      <div id="daGrid"></div>
-      <label class="slider" id="daBrushRow" hidden>笔刷直径<output>48 px</output><input id="daBrush" type="range" min="2" max="240" value="48"></label>
-      <div class="row buttons" id="daPolyRow" hidden><button id="daClose">闭合填色</button><button id="daBack">退一点</button><button id="daDrop">取消</button></div>
-      <div class="row" id="daSnapRow" hidden><label for="daSnap">边界吸附</label><select id="daSnap"><option value="off">自由</option><option value="river">附近河流</option><option value="ridge">附近山脊</option></select></div>
-      <p id="daTip" role="status"></p>
-      <label class="daShield"><input id="daProtect" type="checkbox">仅填空白领土</label>
     </section>
     <details id="daManage"><summary>整理边界与领土</summary>
       <div class="row"><label for="daLimit">碎地与空隙上限</label><select id="daLimit"><option value="4">4 像素</option><option value="24" selected>24 像素</option><option value="100">100 像素</option><option value="400">400 像素</option></select></div>
@@ -47,7 +64,7 @@
       <p>只划分当前国家尚未分省的陆地，参考高差和河流。原有省州保留。</p>
     </details>
     <section id="daInfo">
-      <h2>区域统计<button id="daLocate">定位</button></h2>
+      <h2>区域统计<button id="daSpot">聚焦国家</button><button id="daLocate">定位</button></h2>
       <div id="daStats"></div><p id="daNeighbors"></p>
       <div class="row buttons"><button id="daChild">＋ 下属省州</button><button id="daDelete">删除政区</button></div>
     </section>
@@ -60,18 +77,107 @@
     <p id="daSummary"></p><div id="daRows"></div>
     </section>
   </div>
+  <div id="daLetter" hidden>
+    <section id="dlLayouts">
+      <h2>标注布局<span id="dlScopeText"></span></h2>
+      <div id="dlModes" role="group" aria-label="切换标注图式">
+        <button data-layout="world">世界</button><button data-layout="atlas">综合</button>
+        <button data-layout="local">国内</button><button data-layout="outline">白底</button>
+        <button data-layout="focus" title="聚焦所选政区的国家，单独排版">单国</button>
+      </div>
+    </section>
+    <details id="dcPanel">
+      <summary><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="M12.5 12.5l5 5M5.5 8l1.6 1.6 3.2-3.2"/></svg>检查标注<span id="dcCount"></span></summary>
+      <div id="dcBody">
+        <div id="dcFilters" role="group" aria-label="标注问题类型">
+          <button data-check="all">全部<b></b></button><button data-check="overlap">重叠<b></b></button>
+          <button data-check="outside">越界<b></b></button><button data-check="missing">未排入<b></b></button>
+        </div>
+        <p id="dcInfo" role="status" aria-live="polite"></p>
+        <div id="dcResults"></div>
+        <div id="dcNav"><button id="dcPrev">上一处</button><output id="dcPage"></output><button id="dcNext">下一处</button></div>
+        <div id="dcChoices" hidden>
+          <button id="dcSuggest">预览避让</button>
+          <button id="dcApply" hidden>采用位置</button><button id="dcCancel" hidden>取消预览</button>
+        </div>
+        <div id="dcFoot"><button id="dcRestore" disabled>返回原视野</button><button id="dcScan">重新检查</button></div>
+      </div>
+    </details>
+    <section id="dlTop">
+      <h2>名称排版<span id="dlStatus"></span></h2>
+      <label class="dlTarget"><i id="dlSwatch"></i><select aria-label="选择标注政区" id="dlTarget"></select><button id="dlLocate" title="定位当前文字">定位</button></label>
+      <div id="dlTransfer" hidden>
+        <label for="dlFrom">从</label><select id="dlFrom" aria-label="选择来源图式"></select>
+        <button id="dlPaste" title="用来源图式中这个政区的全部标注替换当前排版，可撤销">复制到本图</button>
+      </div>
+      <div id="dlCopies" role="group" aria-label="标注位置"></div>
+      <div class="dlPair" id="dlTools">
+        <button id="dlGrab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg>移动文字</button>
+        <button id="dlSketch" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17Q12 -5 21 17"/><circle cx="3" cy="17" r="1.6"/><circle cx="21" cy="17" r="1.6"/></svg>画弧线</button>
+      </div>
+      <p id="dlNote" role="status"></p>
+      <button id="dlReveal" class="action" hidden>显示这一级名称</button>
+      <button id="dlSample" class="action" hidden>体验多省政区图</button>
+    </section>
+    <section id="dlAdjust">
+      <h2>当前标注<button id="dlLock" aria-pressed="false">锁定位置</button></h2>
+      <div id="dlPreview" aria-hidden="true"></div>
+      <label class="slider">字号<output></output><input type="range" id="dlSize" data-typo="size" min="6" max="80" step="0.1" aria-label="当前标注字号"></label>
+      <label class="slider">字距<output></output><input type="range" id="dlGap" data-typo="gap" min="0" max="200" step="0.5" aria-label="当前标注字距"></label>
+      <label class="slider">角度<output></output><input type="range" id="dlAngle" data-typo="angle" min="-90" max="90" step="0.5" aria-label="当前标注角度"></label>
+      <label class="slider">弧度<output></output><input type="range" id="dlBend" data-typo="bend" min="-45" max="45" step="0.5" aria-label="当前标注弧度"></label>
+      <div class="dlPair"><button id="dlFlat">拉直文字</button><button id="dlReset">恢复自动</button></div>
+    </section>
+    <section id="dlRepeat">
+      <h2>一地多标<span id="dlCount"></span></h2>
+      <div class="dlPair"><button id="dlAdd" aria-pressed="false">＋ 重复标注</button><button id="dlDelete">删除此处</button></div>
+      <p>岛屿与飞地可以另加同名标注。各处独立排版，改名同步生效。</p>
+    </section>
+    <div class="dlPair" id="dlHistory"><button id="dlUndo">撤销</button><button id="dlRedo">重做</button></div>
+  </div>
   <div id="daStyle" hidden>
-    <section><h2>政治地图</h2>
+    <section id="daModes">
+      <h2>政区图式 <span id="daTier"></span></h2>
+      <div id="daPresets" role="group" aria-label="政区图式"></div>
+      <p id="daModeNote"></p>
+      <div class="daFocusPick"><label for="daNation">聚焦国家</label><select id="daNation"></select></div>
+      <label class="daAutoRow"><input type="checkbox" id="daAutoLevel">随缩放显示<span>160% · 300% · 600%</span></label>
+      <p id="daScaleNote" hidden></p>
+    </section>
+    <section id="daStack"><h2>政区图层</h2>
+      <div class="daLayerGrid">
+        <span></span><span>填色</span><span>边界</span><span>名称</span>
+        <strong>国家</strong>
+        <input type="checkbox" data-layer="countryFill" aria-label="国家填色">
+        <input type="checkbox" data-layer="countryLine" aria-label="国界">
+        <input type="checkbox" data-layer="countryText" aria-label="国家名称">
+        <strong>省州</strong>
+        <input type="checkbox" data-layer="provinceFill" aria-label="省州填色">
+        <input type="checkbox" data-layer="provinceLine" aria-label="省界">
+        <input type="checkbox" data-layer="provinceText" aria-label="省州名称">
+      </div>
+      <div class="row daMasters"><label><input id="daSubs" type="checkbox" checked>省级图层</label><label><input id="daLabels" type="checkbox" checked>注记</label><label><input id="daBilingual" type="checkbox" checked>副名</label></div>
+      <div class="row"><label for="daPaint">省州配色</label><select id="daPaint"><option value="tint">继承国色 · 深浅区分</option><option value="own">独立省色</option></select></div>
+      <label class="slider">国家浓度<output>100%</output><input type="range" id="daOpacity" min="0" max="100" value="100"></label>
+      <label class="slider">省州浓度<output>100%</output><input type="range" id="daProvAlpha" min="0" max="100" value="100"></label>
+      <button class="action" id="dlOpen">在地图上调整名称 →</button><details id="daType"><summary>两级名称默认样式</summary><div id="daFonts"></div></details>
+    </section>
+    <section id="daContextLayers"><h2>城市与交通</h2>
+      <div class="daToggles">
+        <label><input type="checkbox" data-layer="capitals">首都</label><label><input type="checkbox" data-layer="cities">城市</label>
+        <label><input type="checkbox" data-layer="roads">公路</label><label><input type="checkbox" data-layer="rails">铁路</label><label><input type="checkbox" data-layer="ships">航线</label>
+      </div>
+      <p>只筛选政区图中已开启的地名与线路。编辑地名或交通时，临时显示对应图层。</p>
+    </section>
+    <section><h2>底色与界线</h2>
       <div id="daSkins"></div>
-      <label class="slider">填色浓度<output>100%</output><input type="range" id="daOpacity" min="0" max="100" value="100"></label>
       <h3 id="daBorderTitle">国界线型</h3>
       <div id="daBorder" role="group" aria-labelledby="daBorderTitle"></div>
       <div class="row"><label for="daSubBorder">省界线型</label><select id="daSubBorder"><option value="dash">短虚线</option><option value="solid">细实线</option><option value="dashdot">单点划线</option><option value="atlas">双点划线</option></select></div>
       <label class="slider">省界粗细<output>100%</output><input id="daSubWeight" type="range" min="0" max="200" step="5" value="100"></label>
       <label class="slider">界线宽度<output>1.4</output><input type="range" id="daWidth" min="0" max="5" step=".1" value="1.4"></label>
-      <div class="row"><label>界线<input id="daInk" type="color" value="#49565c"></label><label>水域<input id="daSea" type="color" value="#bbd8e3"></label></div>
-      <div class="row"><label><input id="daLabels" type="checkbox" checked>名称</label><label><input id="daSubs" type="checkbox" checked>省界</label><label><input id="daBilingual" type="checkbox" checked>副名</label></div>
-      <p>国界只画在陆地上，省界用细虚线。关闭省界可合并显示各国。</p>
+      <div class="row daSwatches"><label>国界<input id="daInk" type="color" value="#49565c"></label><label>省界<input id="daSubInk" type="color" value="#675c55"></label><label>水域<input id="daSea" type="color" value="#bbd8e3"></label></div>
+      <p>界线宽度控制两级线宽，省界粗细为相对比例。单独隐藏国界或省界可在上方图层中取消勾选。</p>
     </section>
   </div>
   <section id="daImportCard"><h2>彩色政区图</h2>
@@ -79,7 +185,20 @@
     <div class="row"><label for="daPolicy">识别方式</label><select id="daPolicy"><option value="auto">智能识别</option><option value="clean">清除旧界线</option><option value="raw">保留原色</option></select></div>
     <button class="action" id="daImport">导入分区图片</button>
     <p>建议导入纯色 PNG 或 WebP。智能识别可清理旧描边，遮住的领土按相邻色块估算。小国和狭长地块请核对预览。</p>
-    <div id="daReview" hidden><div id="daPreview" aria-label="分区预览"></div><p id="daReport"></p><div id="daExclude"></div><label hidden class="daShield" id="daRetainRow"><input type="checkbox" id="daRetain" checked>保留同色国家名称和备注</label><button id="daEnlarge" class="action">放大预览</button><div class="row buttons"><button id="daAccept">替换政区</button><button id="daReject">取消</button></div></div>
+    <div id="daReview" hidden>
+      <div id="daAutoPanel">
+        <label class="daShield"><input type="checkbox" id="daExtend" checked>自动补齐空白陆地</label>
+        <div class="row"><label for="daReach">补齐距离</label><select id="daReach">
+          <option value="0">整片相连陆地</option><option value="4">最多 4 格</option><option value="12">最多 12 格</option><option value="32">最多 32 格</option><option value="64">最多 64 格</option>
+        </select></div>
+        <div class="row"><label for="daBlank">空白底色</label><i id="daBlankChip" hidden></i><select id="daBlank"><option value="">仅透明区域</option></select></div>
+        <p id="daBackgroundTip">白底或海色被当成国家时，请从上方选择该底色。仅在相连陆地上补齐。</p>
+        <button type="button" id="daSeaGuess" hidden></button>
+      </div>
+      <div id="daPreview" aria-label="分区预览"></div>
+      <p id="daPatchInfo" role="status"></p>
+      <label class="daShield" hidden><input type="checkbox" id="daShowPatch" checked>用黄色标出补齐区域</label>
+      <p id="daReport"></p><div id="daExclude"></div><label hidden class="daShield" id="daRetainRow"><input type="checkbox" id="daRetain" checked>保留同色国家名称和备注</label><button id="daEnlarge" class="action">放大预览</button><div class="row buttons"><button id="daAccept">替换政区</button><button id="daReject">取消</button></div></div>
   </section>
   <button id="daOutput" class="action">地图图式 →</button>
 </div>

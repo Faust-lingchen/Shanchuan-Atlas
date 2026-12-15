@@ -11,9 +11,11 @@ const districtData=(()=>{
   const validColor=(s,d)=>typeof s==="string"&&/^#[a-f0-9]{6}$/i.test(s)?s.toLowerCase():d;
   const text=(s,n)=>typeof s==="string"?s.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n):"";
   function entry(t,id){
+    const captions=districtType.read(t.captions),captionLayouts=districtLayouts.read(t.captionLayouts);
     return {id,locked:t.locked===true,name:text(t.name,40)||"政区 "+id,alias:text(t.alias,60),note:text(t.note,450),
       color:validColor(t.color,colors[(id-1)%colors.length]),parent:Number.isInteger(t.parent)?t.parent:0,
-      stroke:typeof t.stroke==="string"&&Object.hasOwn(districtBorders.patterns,t.stroke)?t.stroke:"auto"};
+      stroke:typeof t.stroke==="string"&&Object.hasOwn(districtBorders.patterns,t.stroke)?t.stroke:"auto",
+      ...(captions.length?{captions}:{}),...(captionLayouts?{captionLayouts}:{})};
   }
   function style(s){
     const skin=typeof s?.skin==="string"&&Object.hasOwn(styles,s.skin)?s.skin:"school";
@@ -22,7 +24,7 @@ const districtData=(()=>{
     const subBorder=typeof s?.subBorder==="string"&&Object.hasOwn(districtBorders.patterns,s.subBorder)?s.subBorder:"dash";
     return {skin,border,subBorder,subWeight:numIn(s?.subWeight,0,200,100),sea:validColor(sea,styles[skin][1]),ink:validColor(s?.ink,styles[skin][2]),
       opacity:numIn(s?.opacity,0,100,100),width:numIn(s?.width,0,5,1.4),
-      labels:s?.labels!==false,subs:s?.subs!==false,bilingual:s?.bilingual!==false};
+      layers:districtLayers.read(s),labels:s?.labels!==false,subs:s?.subs!==false,bilingual:s?.bilingual!==false};
   }
   // Owner, run length (unsigned 16-bit values). Switch to raw for noisy maps.
   function pack(grid){
@@ -117,14 +119,21 @@ const districtData=(()=>{
   }
   // Only dominant solid colors become regions. Nearest-neighbor sampling avoids
   // introducing new colors at rescaled borders. No changes until user accepts.
-  async function importImage(file,W,H,land,policy="auto",exclude=[]){
+  async function importImage(file,W,H,land,policy="auto",exclude=[],background=""){
     if(!file||file.size>50*1024*1024||!/\.(png|webp)$/i.test(file.name))throw Error("请选择不超过 50 MB 的 PNG 或 WebP。");
     const pic=await createImageBitmap(file),canvas=document.createElement("canvas");
     const scaled=pic.width!==W||pic.height!==H;
     canvas.width=W;canvas.height=H;
     const g=canvas.getContext("2d",{willReadFrequently:true});g.imageSmoothingEnabled=false;
     try{g.drawImage(pic,0,0,W,H);}finally{pic.close();}
-    return {...districtImport.detect(g.getImageData(0,0,W,H).data,W,H,land,policy,exclude),scaled};
+    const bytes=g.getImageData(0,0,W,H).data;
+    canvas.width=canvas.height=0;
+    const sea=districtImport.seaColor(bytes,land);
+    if(background){
+      const c=parseInt(background.slice(1),16);
+      for(let i=0;i<bytes.length;i+=4)if(((bytes[i]<<16)|(bytes[i+1]<<8)|bytes[i+2])===c)bytes[i+3]=0;
+    }
+    return {...districtImport.detect(bytes,W,H,land,policy,exclude),scaled,sea};
   }
   function demo(){
     const names=["西岬联盟","云脊王国","海岬联邦","白桦共和国","青屿公国","南溟群岛"];

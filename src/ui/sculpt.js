@@ -179,7 +179,10 @@ function syncRaster(x0,y0,x1,y1,before){
     }
 }
 function completeJob(job,next,region){
-  dirtyMap=false;pendingEdits.clear();updateTopoPanel();$("save").disabled=false;
+  if(job==="route"){
+    for(const key of ["density","bends","delta","rain","runoff","wet","dry","monsoon","current","lat","season"])pendingEdits.delete(key);
+  }else pendingEdits.clear();
+  dirtyMap=pendingEdits.size>0;updateTopoPanel();$("save").disabled=false;
   exportMenu.refresh();
   updateRunButtons();
   if(job==="route"){

@@ -52,6 +52,7 @@ function applyMask(source) {
   ctx(overlay).putImageData(m, 0, 0);
 }
 function switchPane(next) {
+  const prev=pane;
   leaveStudio(next);
   pane = next;
   mapGuides.place(next);
@@ -63,7 +64,7 @@ function switchPane(next) {
     hint("");
     refreshTopo();
   }
-  for (let k of ["setup", "design", "simulation", "atlas","ecology","sculpt","channels","survey","places","districts","routes","organize"]) $(k).hidden = k !== next;
+  for (let k of ["setup", "terrain", "design", "simulation", "atlas","ecology","sculpt","channels","survey","places","districts","routes","organize"]) $(k).hidden = k !== next;
   document.querySelectorAll("[data-pane]").forEach((b) => b.classList.toggle("selected", b.dataset.pane === next));
   $("panelScroll").scrollTop = 0;
   cursorRing.hidden = true;
@@ -75,6 +76,10 @@ function switchPane(next) {
   }
   repaint();
   enterStudio();
+  if(model&&tab==="political"&&prev!==pane){
+    if(prev==="routes")routes.refresh();
+    if(prev==="places"||pane==="places")placeSheet.refresh();
+  }
 }
 function selectTool(k) {
   selected = k;
@@ -377,13 +382,11 @@ for (let k of simulationKeys)
     else outOfDate(k);
   };
 $("waterDefault").onclick = () => {
-  for (let k of ["taper", "bends", "delta", "weight"]) $(k).value = $(k).defaultValue;
-  outputs();
+  const lakesChanged = $("lakes").value !== $("lakes").defaultValue;
+  for (let k of ["density", "lakes", "taper", "bends", "delta", "weight"]) $(k).value = $(k).defaultValue;
+  update(); outputs();
   drawLines();
-  outOfDate();
+  if(model && lakesChanged)pendingEdits.add("lakes");
+  outOfDate("density");
 };
-$("geoReset").onclick=()=>{
-   for(const k of simulationKeys) if(!["taper","bends","delta","season","current","monsoon","bearing"].includes(k)) $(k).value=$(k).defaultValue;
-   outputs(); outOfDate();
- };
 selectTool("ridge");

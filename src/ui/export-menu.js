@@ -68,6 +68,7 @@ const exportMenu=(()=>{
   ]);
   group("政区与交通",[
     ["daSVG","政区图","SVG",()=>districts.exportSVG(),"政区填色、界线、政区名和可见交通线路。",()=>noDistrict()||dense()],
+    ["daCountry","聚焦国家","SVG",districts.exportCountry,"单国透明底图，按国土裁切河流、交通与政区，保留境内地名。",()=>!districts.focused()?"请先聚焦一个国家":dense()],
     ["daMask","纯色分区","PNG",districts.exportMask,"按原尺寸、按国家合并省州，不含边界线和标注。",noDistrict],
     ["daCsv","政区统计表","CSV",districts.csv,"国家及省州的面积、海拔、相邻政区等统计。",noDistrict],
     ["rtSheet","政区交通图","SVG",()=>districts.exportSVG(true),"合成政区、可见河流、地名和交通线路，省略晕渲。",()=>dense()||(!districts.has()&&noLines()?"请先绘制政区或线路":"")],
@@ -83,7 +84,7 @@ const exportMenu=(()=>{
     ["isothermSvg","透明等温线","SVG",()=>mapGuides.exportSVG(false),"单独导出陆地等温线与温度注记。"],
     ["flowPng","环流合成图","PNG",circulation.exportPNG,"当前视图叠加洋流和风向，动画转为静态箭头。",()=>noFlow()||(!placeSheet.allowed("flowOverlay")?"请在图层中显示环流":"")],
     ["flowSvg","透明环流","SVG",()=>svg(circulation.pngLayer(),"circulation"),"洋流与风向的矢量箭头，不含底图。",noFlow],
-    ["comparison","气候联动对比","PNG",png("comparison"),"对照联动前后与变化，内容跟随模拟面板选择。",()=>model.link?"":"请先在模拟中开启联动"]
+    ["comparison","气候联动对比","PNG",png("comparison"),"对照联动前后与变化，内容跟随气候面板选择。",()=>model.link?"":"请先在气候中开启联动"]
   ]);
   group("地名与测绘",[
     ["pnSvg","透明地名图层","SVG",placeSheet.svg,"只导出当前缩放层级可见的地名。",()=>placeSheet.boxes().length?"":"请先显示地名"],
@@ -106,7 +107,8 @@ const exportMenu=(()=>{
   function reason(item){
     if(!w)return "请先载入底图";
     if(worker||drawing||stroke)return "请等待当前操作完成";
-    if(routes.pending()&&["project","view","daSVG","rtSVG","rtSheet","rsCSV","flowPng"].includes(item.key))
+    if(districts.lettering()&&["project","view","daSVG","daCountry","rtSheet"].includes(item.key))return "请先结束文字调整";
+    if(routes.pending()&&["project","view","daSVG","daCountry","rtSVG","rtSheet","rsCSV","flowPng"].includes(item.key))
       return "请先应用或取消线路修改";
     if(item.key!=="project"&&item.key!=="saveLayer"){
       if(!model)return "请先生成地图";

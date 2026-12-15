@@ -15,8 +15,8 @@ const routes=(()=>{
   const snapCoord=(t,p)=>Math.hypot(t[0]-p.x,t[1]-p.y);
   const count=()=>data.items.reduce((s,t)=>s+t.points.length,0)+(data.draft?.points.length||0);
   const has=()=>data.items.length>0||!!data.draft;
-  const markup=()=>data.visible?A.markup(data.items):"";
-  const svg=()=>{const body=markup();return body?wrap(body):"";};
+  const markup=(political=false)=>data.visible?A.markup(political?districts.filterRoutes(data.items):data.items):"";
+  const svg=(political=false)=>{const body=markup(political);return body?wrap(body):"";};
   // One stroke = one transaction. No transient samples or live previews
   // enter project history. Retain the last stroke only until a manual edit.
   let armed=false,pen=null,recent=null,density="normal";
@@ -700,7 +700,9 @@ const routes=(()=>{
   }
   function paint(k=scale()){
     lastScale=k;
-    const body=ready()&&data.visible?A.markup(proposal?.items||moving?.work||data.items,unit(k),trip?tripOverlay(k,false,true):builder?builderOverlay(k,true):""):"";
+    const network=proposal?.items||moving?.work||data.items;
+    const visible=tab==="political"&&!live()?districts.filterRoutes(network):network;
+    const body=ready()&&data.visible?A.markup(visible,unit(k),trip?tripOverlay(k,false,true):builder?builderOverlay(k,true):""):"";
     view().hidden=!body;view().innerHTML=body?wrap(body):"";
   }
   function redraw(k=scale()){
@@ -798,7 +800,7 @@ const routes=(()=>{
     $("rtAssistBar").hidden=o?.kind==="sea"||!o;
     $("rtPlanOpen").disabled=!editable()||dirtyMap||mode!=="edit";
     $("rtProps").hidden=!o;$("rtOps").hidden=draft;
-    $("rtExample").hidden=has()||label!=="海岬群岛 · 示例.png"||w!==1514||h!==744;
+    $("rtExample").hidden=has()||!isSampleMap(label)||w!==1514||h!==744;
     if(o){
       stylePanel(proposal?.updated||o);
       $("rtTitle").textContent=draft?"正在绘制":"当前线路";
@@ -1055,7 +1057,7 @@ const routes=(()=>{
     e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)action[k]();
   }
   function example(){
-    if(has()||label!=="海岬群岛 · 示例.png"||w!==1514||h!==744)return;
+    if(has()||!isSampleMap(label)||w!==1514||h!==744)return;
     const list=[
       ["road","西岬沿海公路",[[220,550],[265,523],[303,498],[330,435],[322,400],[349,367],[362,316],[403,301],[416,252],[480,234],[532,250],[590,222],[663,254],[697,211],[741,194]]],
       ["rail","岬港铁路",[[741,194],[787,171],[838,177],[875,145],[912,158],[968,147],[993,177],[991,236],[975,277],[969,306],[986,348]]],

@@ -1,10 +1,15 @@
 // Local operations on district IDs. Coast, rivers and height are read-only.
 const districtOps=(()=>{
-  function edge(grid,p,root,subs,allowed){
+  function flood(work,start,destination){
+    if(!mask[start]||work[start]===destination)return 0;
+    const part=districtBucket.finish(districtBucket.region(work,mask,w,start));
+    return districtBucket.apply(work,part,destination);
+  }
+  function edge(grid,p,root,subs,allowed,land=mask){
     const reach=Math.ceil(9*p.k)+1;
     let best=null,d=(9*p.k+1)**2;
     const test=(a,b,x,y)=>{
-      if(!mask[a]||!mask[b]||grid[a]===grid[b])return;
+      if(!land[a]||!land[b]||grid[a]===grid[b])return;
       if(!subs&&root[grid[a]]===root[grid[b]])return;
       if(allowed&&!allowed(grid[a],grid[b]))return;
       const r=(p.x-x)**2+(p.y-y)**2;
@@ -60,7 +65,7 @@ const districtOps=(()=>{
   }
   // Pull the original two-region interface through a compact, decaying
   // displacement field. Never sample a third owner or a pixel in water.
-  function pull(grid,work,e,p,r,kind){
+  function pull(grid,work,e,p,r,kind,land=mask){
     const dx=p.x-e.x,dy=p.y-e.y,len=Math.hypot(dx,dy),size=Math.max(r,5);
     const tx=dx/(len||1),ty=dy/(len||1),L=Math.min(len,size*2);
     const x1=e.x+tx*L,y1=e.y+ty*L;
@@ -68,7 +73,7 @@ const districtOps=(()=>{
     const lo=Math.max(0,Math.floor(Math.min(e.x,x1)-size)),hi=Math.min(w-1,Math.ceil(Math.max(e.x,x1)+size));
     for(let y=Math.max(0,Math.floor(Math.min(e.y,y1)-size));y<=Math.min(h-1,Math.max(e.y,y1)+size);y++)
       for(let x=lo;x<=hi;x++){
-        const i=y*w+x;if(!mask[i]||!pair(grid[i]))continue;
+        const i=y*w+x;if(!land[i]||!pair(grid[i]))continue;
         const along=clamp((x+.5-e.x)*tx+(y+.5-e.y)*ty,0,L);
         const q=1-((x+.5-e.x-tx*along)**2+(y+.5-e.y-ty*along)**2)/(size*size);
         if(q<=0)continue;
@@ -76,7 +81,7 @@ const districtOps=(()=>{
           let a=0,b=0;
           for(let v=Math.max(0,y-2);v<=Math.min(h-1,y+2);v++)
             for(let u=Math.max(0,x-2);u<=Math.min(w-1,x+2);u++){
-              const j=v*w+u;if(!mask[j])continue;
+              const j=v*w+u;if(!land[j])continue;
               if(grid[j]===e.a)a++;if(grid[j]===e.b)b++;
             }
           if(Math.abs(a-b)>=3)work[i]=a>b?e.a:e.b;
@@ -84,25 +89,25 @@ const districtOps=(()=>{
         }
         const shift=L*q*q*(3-2*q);
         const u=Math.floor(x+.5-tx*shift),v=Math.floor(y+.5-ty*shift),j=v*w+u;
-        if(u<0||u>=w||v<0||v>=h||!mask[j]||!pair(grid[j])||grid[i]===grid[j])continue;
+        if(u<0||u>=w||v<0||v>=h||!land[j]||!pair(grid[j])||grid[i]===grid[j])continue;
         // Do not pull across straits, lakes or intervening neighbours.
         let ok=true;
         for(let k=1;k<shift;k++){
           const t=Math.floor(y+.5-ty*k)*w+Math.floor(x+.5-tx*k);
-          if(!mask[t]||!pair(grid[t])){ok=false;break;}
+          if(!land[t]||!pair(grid[t])){ok=false;break;}
         }
         if(ok)work[i]=grid[j];
       }
   }
   // Small continuous terrain-biased warp, applied only where exactly two
   // owners meet. Require a wide, dry neighbourhood and leave junctions fixed.
-  function natural(grid,id,root){
+  function natural(grid,id,root,land=mask){
     const out=grid.slice(),r=clamp(Math.round(w/850),2,5),province=root[id]!==id;
     const own=v=>province?v===id:root[v]===id;
     const stride=Math.max(8,w/125);
     for(let y=r+1;y<h-r-1;y++)for(let x=r+1;x<w-r-1;x++){
       const i=y*w+x,a=grid[i];
-      if(!mask[i]||!a)continue;
+      if(!land[i]||!a)continue;
       const t=x/stride,u=y/stride;
       const dx=Math.round(r*(.62*Math.sin(u+1.6*t)+.32*Math.sin(u*3.2-t)));
       const dy=Math.round(r*(.58*Math.sin(1.8*t-u)+.32*Math.cos(3.4*t+u)));
@@ -172,13 +177,24 @@ const districtOps=(()=>{
       const [x,y]=r.path[k-1],dx=r.path[k][0]-x,dy=r.path[k][1]-y,num=Math.ceil(Math.hypot(dx,dy)*1.5)||1;
       for(let j=0;j<=num;j++)rivers[(y+dy*j/num|0)*w+(x+dx*j/num|0)]=1;
     }
+    // A farthest coastal pixel may be a detached skerry. Prefer seeds with
+    // enough continuous land around them, then assign small islands as usual.
+    const margin=Math.min(16,Math.floor(Math.sqrt(cells.length/ids.length)*.13));
+    const inland=margin?cells.filter(i=>{
+      if(i%w<margin||i%w+margin>=w)return false;
+      for(let j=1;j<=margin;j++){
+        if(grid[i-j]!==id||grid[i+j]!==id||grid[i-j*w]!==id||grid[i+j*w]!==id)return false;
+      }
+      return true;
+    }):[];
+    const candidates=inland.length>=Math.max(ids.length*4,cells.length*.12)?inland:cells;
     cx/=cells.length;cy/=cells.length;
-    let seed=cells[0],min=Infinity;
-    for(const i of cells){const d=(i%w-cx)**2+((i/w|0)-cy)**2;if(d<min){min=d;seed=i;}}
+    let seed=candidates[0],min=Infinity;
+    for(const i of candidates){const d=(i%w-cx)**2+((i/w|0)-cy)**2;if(d<min){min=d;seed=i;}}
     for(const v of ids){
       seeds.push(seed);out[seed]=v;
       const x=seed%w,y=seed/w|0;let best=-1;
-      for(const i of cells){
+      for(const i of candidates){
         dist[i]=Math.min(dist[i],(i%w-x)**2+((i/w|0)-y)**2);
         if(dist[i]>best){seed=i;best=dist[i];}
       }
@@ -207,5 +223,5 @@ const districtOps=(()=>{
     }
     return out;
   }
-  return {edge,pull,snap,follow,natural,inspect,provinces};
+  return {edge,pull,snap,follow,natural,inspect,provinces,flood};
 })();

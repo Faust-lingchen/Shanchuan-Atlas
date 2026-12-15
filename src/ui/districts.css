@@ -200,3 +200,91 @@
  #daToolbar #daFloats button span {display:none}
  #daToolbar button {padding-inline:3px}
 }
+
+#daFillOptions {display:flex;flex-wrap:wrap;column-gap:16px}
+#daFillGlow,#daSealGlow {position:absolute;pointer-events:none;image-rendering:pixelated}
+#daFillStatus {
+  position:absolute;z-index:21;pointer-events:none;width:max-content;max-width:min(320px,80%);padding:7px 11px;
+  border:1px solid #ffe69b89;border-radius:7px;box-shadow:0 3px 10px #14313026;
+  background:#183632f2;color:#fff8df;font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+#daFillStatus[data-blocked] {background:#572f23f2;border-color:#ffce9b99}
+@media print {#daFillGlow,#daFillStatus {display:none!important}}
+
+#daGapCheck {margin-top:10px}
+#daGapCheck[aria-pressed="false"]:not(:hover) {color:var(--link);background:transparent;border:1px solid var(--edge)}
+#daGapCheck[aria-pressed="true"] {background:var(--accent);color:var(--on)}
+#daGapLayer {position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
+#daGapLayer svg {display:block;width:100%;height:100%}
+#daGapDock {
+  position:absolute;bottom:66px;left:50%;transform:translateX(-50%);z-index:23;
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:10px 12px;max-width:calc(100% - 26px);width:max-content;
+  border-radius:12px;line-height:1.5;color:var(--ink);font-size:13px;
+}
+#daGapDock strong {font-weight:650}
+#daGapDock strong::before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#f59445}
+#daGapInfo {font-size:12px;color:var(--soft);max-width:340px}
+.daGapActions {display:flex;gap:4px;align-items:center;flex-shrink:0;flex-wrap:wrap;max-width:100%}
+#daGapDock button {border-radius:7px;padding:0 10px;height:30px;white-space:nowrap}
+#daGapDock :is(#daGapPrev,#daGapNext) {font:20px/1 Arial,sans-serif;width:30px;padding:0}
+#daGapDock #daGapFocus {background:#ffd590;color:#413019}
+@container(max-width:760px){#daGapDock {flex-direction:column;gap:6px;bottom:48px;align-items:flex-start}}
+@media print {#daGapDock,#daGapLayer {display:none!important}}
+
+#daBoxRow {display:flex;align-items:center;gap:6px;margin-bottom:9px}
+#daBoxRow button {min-height:27px;padding:4px 8px;white-space:nowrap}
+#daBoxReadout {margin-left:auto;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+#daBoxStart[aria-pressed=true],#daGapDock #daSealConfirm:not(:disabled) {color:var(--on);background:var(--accent)}
+#daBoxLayer {position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+#daBoxLayer>div {position:absolute;box-shadow:0 0 0 50000px #0c1c2e69}
+#daBoxLayer>div::after {content:"";position:absolute;left:0;top:0;width:calc(100% * var(--box-scale,1));height:calc(100% * var(--box-scale,1));transform-origin:0 0;transform:scale(calc(1 / var(--box-scale,1)));outline:2px dashed #62ffe1;box-shadow:0 0 0 2px #103c3c}
+#daGapDock {flex-wrap:wrap;max-width:min(840px,calc(100% - 26px));row-gap:8px}
+#daGapDock #daSealOpen {background:var(--accent);color:var(--on)}
+#daGapDock:has(#daSealBar:not([hidden])) {width:min(715px,calc(100% - 26px))}
+#daSealBar {display:flex;flex-basis:100%;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:8px}
+#daSealStatus {overflow-wrap:anywhere;flex:1 1 200px;font-size:12px;color:var(--ink)}
+#daSealToggle[aria-pressed=true] {color:var(--link)}
+@container(max-width:900px){
+  #daGapDock {max-width:calc(100% - 24px)}
+  #daGapInfo {max-width:100%}
+}
+@media print {#daBoxLayer,#daSealGlow {display:none!important}}
+
+/* Keep the recipient and drawing options together on laptop displays. */
+#districts #daOwner,#districts #daTools {padding:10px 11px}
+#districts #daOwner h2,#districts #daTools h2 {margin-bottom:6px;min-height:23px}
+#districts #daOwner #daNew,#districts #daTools #daUndo:not(:first-child) {margin-left:6px}
+#districts #daTools #daQuickRiver[hidden]+#daUndo {margin-left:auto}
+#districts #daQuickRiver {display:inline-flex;align-items:center;gap:4px;border:1px solid var(--tint-edge);border-radius:6px;background:var(--tint);font-size:11px;padding:4px 6px}
+#daQuickRiver svg {width:15px;height:12px}
+#districts #daQuickRiver:hover {background:var(--accent);color:var(--on)}
+#districts #daSecurity {margin-bottom:0}
+#districts #daBoxRow {margin-bottom:7px;padding-bottom:7px;border-bottom:1px solid var(--edge)}
+#daBoxStart {border:1px solid var(--line);background:var(--field);color:var(--soft)}
+#districts #daBoxClear {color:var(--link)}
+#districts #daBoxRow:has(#daBoxClear:not([hidden])) #daBoxReadout {font-weight:600;color:var(--link)}
+#districts #daFillOptions {margin-top:9px;gap:5px 12px}
+#districts #daFillOptions label {margin:0}
+#districts #daTools #daTip {margin-top:7px}
+#districts #daTools #daGapCheck {margin-top:7px;min-height:30px}
+#districts #daTools>.daShield {margin-top:6px}
+#districts #daProps {scroll-margin-top:52px}
+#districts #daProps:focus-within {border-color:var(--tint-edge)}
+@media(max-height:800px){
+  #districts #daGrid button {padding:4px 1px;gap:2px}
+  #districts #daFillOptions {column-gap:8px}
+  #districts #daFillOptions label {font-size:11px;gap:5px}
+  #districts #daScopeBox {padding:6px 9px}
+  #districts #daScopeTip {margin-top:3px}
+}
+
+#daAutoPanel {border-radius:8px;background:var(--field);border:1px solid var(--line);padding:9px 10px;margin-top:10px}
+#districts #daAutoPanel .daShield {margin:0;color:var(--ink);font-weight:600}
+#daAutoPanel select {min-width:0;max-width:68%;font-size:12px}
+#districts #daPatchInfo {color:var(--link);font-weight:600;font-variant-numeric:tabular-nums}
+#districts #daBackgroundTip {margin:4px 0;line-height:1.45}
+#daBlankChip {margin-left:auto}
+#districts #daBlankChip:not([hidden])+#daBlank {margin-left:0}
+#districts #daSeaGuess {border:1px solid var(--tint-edge);color:var(--link);background:var(--tint);width:100%;font-size:12px;min-height:30px;padding:5px;white-space:normal}
+#districts #daReview {scroll-margin-top:50px}

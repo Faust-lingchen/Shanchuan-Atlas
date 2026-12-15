@@ -170,6 +170,7 @@ $("file").onchange = (e) => {
 window.ondragover = (e) => e.preventDefault();
 window.ondrop = (e) => {
   e.preventDefault();
+  if ($("terrainCompare").open) return;
   readFile(e.dataTransfer.files[0]);
 };
 $("mode").onchange = ()=>confirmMaskChange(setMode);
@@ -198,7 +199,7 @@ $("dice").onclick = () => {
   dirty();
 };
 $("reset").onclick = () => {
-  for (let k of ["seed", "rain", "density", "amplitude", "lat", "weight"]) $(k).value = $(k).defaultValue;
+  for (let k of ["seed", "lat"]) $(k).value = $(k).defaultValue;
   $("points").value = 50000;
   mapGuides.resetBounds();
   dirty();

@@ -101,14 +101,15 @@ const districtBorders=(()=>{
     let ink="";
     for(const [key,d] of [...shape.bands].sort((a,b)=>b[0]-a[0])){
       const sub=key>=6;
-      if(sub&&style.subWeight===0)continue;
+      if(sub?style.subWeight===0||style.subs===false||style.layers?.provinceLine===false:style.layers?.countryLine===false)continue;
       const pattern=types[(key-1)%5]==="auto"?(sub?style.subBorder||"dash":style.border):types[(key-1)%5];
       const {weight,casing,dash}=metrics(style,sub,pattern,u),id="da-line-"+key;
-      ink+='<g data-boundary="'+(sub?"province":"country")+'" data-pattern="'+pattern+'" stroke-width="'+weight+'"'+
+      ink+='<g data-boundary="'+(sub?"province":"country")+'" data-pattern="'+pattern+'" stroke="'+(sub?style.layers?.provinceInk||style.ink:style.ink)+'" stroke-width="'+weight+'"'+
            (dash?' stroke-dasharray="'+dash+'"':"")+'>'+
            '<use href="#'+id+'" stroke="#fffdf4" opacity="'+(sub?.36:.52)+'" stroke-width="'+casing+'"/>'+
            '<path id="'+id+'" stroke-opacity="'+(sub?.82:1)+'" d="'+d+'"/></g>';
     }
+    if(!ink)return '';
     return '<g id="district-borders" stroke="'+style.ink+'" fill="none" stroke-linecap="round" stroke-linejoin="round">'+ink+'</g>';
   }
   // The stage zooms an HTML parent, so non-scaling-stroke alone cannot

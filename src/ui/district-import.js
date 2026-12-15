@@ -132,5 +132,60 @@ const districtImport=(()=>{
     return {grid,items,count:count-vacant,merged:sorted.length-items.length,repair,vacant,clean,noisy,suspicious,
       rejected:omitted.filter(o=>!seeds[o.id]).slice(0,8).map(o=>hex(o.c))};
   }
-  return {detect};
+  // A uniform sea colour is a suggestion only. A real country may be white
+  // or blue too. Never remove a visible colour without an explicit choice.
+  function seaColor(bytes,land){
+    const step=Math.max(1,Math.floor(land.length/80000));
+    let total=0,lead=0,candidate=-1,agree=0;
+    const color=i=>bytes[i*4+3]<128?-1:(bytes[4*i]<<16)|(bytes[4*i+1]<<8)|bytes[4*i+2];
+    for(let i=0;i<land.length;i+=step)if(!land[i]){
+      const c=color(i);total++;
+      if(!lead)candidate=c;
+      lead+=c===candidate?1:-1;
+    }
+    if(candidate<0||total<12)return "";
+    for(let i=0;i<land.length;i+=step)if(!land[i]&&color(i)===candidate)agree++;
+    return agree>=.8*total?hex(candidate):"";
+  }
+
+  // Multi-source flood in synchronous rings. An unassigned island is
+  // unreachable. There are no diagonal shortcuts through sea or lakes.
+  // Imported IDs are 1..512. The high bit marks a pending vote for this
+  // ring. Pending votes are invisible to other cells until the ring closes.
+  function extend(grid,land,W,limit=Infinity){
+    const n=grid.length,waiting=32768;
+    let empty=0;
+    for(let i=0;i<n;i++)if(land[i]&&!grid[i])empty++;
+    if(!empty||!(limit>0))return {grid,filled:0,left:empty};
+    const out=grid.slice(),q=new Uint32Array(empty),near=new Uint16Array(4);
+    let end=0;
+    function offer(i){
+      if(i<0||i>=n||!land[i]||out[i])return;
+      const x=i%W;
+      near[0]=x?out[i-1]:0;near[1]=x<W-1?out[i+1]:0;
+      near[2]=out[i-W]||0;near[3]=out[i+W]||0;
+      let winner=0,score=0;
+      for(let k=0;k<4;k++){
+        const id=near[k];
+        if(!id||id>=waiting)continue;
+        const votes=(near[0]===id)+(near[1]===id)+(near[2]===id)+(near[3]===id);
+        if(votes>score||votes===score&&id<winner){winner=id;score=votes;}
+      }
+      if(winner){out[i]=winner|waiting;q[end++]=i;}
+    }
+    for(let i=0;i<n;i++)if(land[i]&&!grid[i])offer(i);
+    for(let at=0,distance=1;at<end;distance++){
+      const stop=end;
+      for(let j=at;j<stop;j++)out[q[j]]&=waiting-1;
+      if(distance>=limit||end===empty)break;
+      for(;at<stop;at++){
+        const i=q[at];
+        if(i%W)offer(i-1);
+        if(i%W!==W-1)offer(i+1);
+        offer(i-W);offer(i+W);
+      }
+    }
+    return {grid:end?out:grid,filled:end,left:empty-end};
+  }
+  return {detect,extend,seaColor};
 })();

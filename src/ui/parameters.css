@@ -1,0 +1,57 @@
+#switcher { gap: 1px; padding-block: 4px }
+#switcher button[data-pane] { height: clamp(36px, calc((100dvh - 184px) / 13), 51px); gap: 2px }
+#switcher button.railGroup {
+  flex: none; flex-direction: row; height: 19px; gap: 4px;
+  border-radius: 0; font-size: 10px; letter-spacing: .3px;
+  color: var(--soft); border-top: 1px solid var(--edge); padding: 0;
+}
+#switcher .railGroup:first-child { border: 0 }
+#switcher .railGroup::after {
+  content: ""; width: 4px; height: 4px; border: solid currentColor;
+  border-width: 0 1px 1px 0; transform: rotate(45deg); margin-top: -2px;
+}
+#switcher button.railGroup[aria-expanded=false]::after { transform: rotate(-45deg); margin-top: 0 }
+#switcher button.railGroup:is(.hasCurrent,:hover) { color: var(--link) }
+#switcher button[hidden] { display:none !important }
+#openTerrain { width:100%; min-height:32px; margin-top:6px; color:var(--link); background:var(--tint) }
+#terrain summary { font-size:14px; font-weight:600; color:var(--ink) }
+#terrain summary::marker { color:var(--link) }
+#landFixed { color:var(--gold-text) }
+#landPreset { min-width:0; flex:1 }
+#terrain .slider:last-child { margin-bottom:3px }
+#panelScroll .slider.withHint { grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:6px }
+.paramHint { display:inline-grid; place-items:center; width:18px; height:18px; flex:none; border-radius:50%; cursor:help; color:var(--muted) }
+.paramHint::before { content:"?"; font:600 11px/14px var(--sans); width:14px; text-align:center; border:1px solid var(--edge); border-radius:50% }
+.paramHint:is(:hover,:focus-visible,[aria-expanded=true]),label:hover .paramHint { color:var(--link); background:var(--tint) }
+.paramHint:focus-visible { outline:2px solid var(--accent) }
+#paramTip {
+  position:fixed; z-index:5000; pointer-events:none; width:min(282px,calc(100vw - 20px));
+  padding:11px 13px; border:1px solid var(--edge); border-radius:10px;
+  color:var(--ink); background:var(--bar); box-shadow:var(--sheet);
+  font:13px/1.6 var(--sans); text-align:left; overflow-wrap:anywhere;
+}
+#paramTip > div { display:flex; align-items:center; justify-content:space-between; gap:8px }
+#paramTip strong { font-weight:600 }
+#paramTip span { flex:none; padding:1px 6px; border-radius:4px; color:var(--gold-text); background:color-mix(in srgb,currentColor 9%,transparent); font-size:11px }
+#paramTip[data-stage=live] span { color:var(--link) }
+#paramTip[data-stage=generate] span { color:var(--blue) }
+#paramTip p { margin:6px 0 0; color:var(--soft); font:inherit; font-size:12.5px }
+@media (max-width:810px) {
+  #switcher { justify-content:flex-start; overflow-x:auto; overflow-y:hidden; gap:2px; padding:3px }
+  #switcher button[data-pane] { flex:1 0 40px; height:40px; gap:1px }
+  #switcher button.railGroup { height:36px; min-width:28px; width:auto; padding-inline:4px; border:0; border-left:1px solid var(--edge); flex-direction:column; gap:6px }
+  #switcher button.railGroup:first-child { border-left:0 }
+  .paramHint { width:23px; height:22px }
+}
+
+.paramName { display:flex; align-items:center; gap:5px }
+#terrain section { padding-block:12px }
+#terrain .slider { margin-block:9px }
+#terrain h2 { margin-bottom:9px }
+#terrain #landAdvice { margin:6px 0 0 }
+#terrain .row { margin-block:8px }
+
+@media (pointer:coarse) {
+  .paramHint { position:relative }
+  .paramHint::after { content:""; position:absolute; inset:-4px }
+}

@@ -17,7 +17,7 @@ function rebuildState(){
   $("rebuildTarget").disabled=busy||!model;
   $("rebuildNow").disabled=busy||!mask;
   $("applySeason").disabled=$("applyLatitude").disabled=busy||!model;
-  $("newRain").disabled=$("newWeather").disabled=$("showTemp").disabled=busy||!model;
+  $("rainOnly").disabled=$("newRain").disabled=$("newWeather").disabled=$("showTemp").disabled=busy||!model;
   $("rebuildNow").textContent=!model?"从底图生成地图":k==="all"?"更新全部派生图层":
     k==="route"||k==="full"?"继续并确认":"重算所选图层";
   $("rebuildHelp").textContent=!model?"请先在底图面板检查海陆识别。生成后可逐项更新。":rebuildDescriptions[k]+
@@ -85,8 +85,8 @@ function refreshDerived(view=tab){
 }
 function finishRebuild({flow,basins,...next},{target,flowParams}){
   const keys=Object.keys(next),old=Object.fromEntries(keys.map(k=>[k,model[k]]));
-  const applied=target==="all"||target==="weather"?["rain","wet","dry","lat","season","monsoon","current"]:
-    target==="rain"?["rain","wet","dry"]:[];
+  const applied=target==="all"||target==="weather"?["rain","runoff","wet","dry","lat","season","monsoon","current"]:
+    target==="rain"?["rain","runoff","wet","dry"]:[];
   const cleared=applied.filter(k=>pendingEdits.delete(k));
   Object.assign(model,next);
   if(next.ecoSpec)putEcoSpec(next.ecoSpec);

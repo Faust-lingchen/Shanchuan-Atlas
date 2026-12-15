@@ -97,6 +97,8 @@ function leaveStudio(next){
 }
 function updateRunButtons(){
   climateUI.update();rebuildState();
+  $("redrain").disabled=!model||!!worker;
+  $("landCompare").disabled=!!worker||!!dem||!originalMask;
   exportMenu.refresh();
   places.saveBar();
   const eco=pane==="ecology"&&!!model&&!worker;
@@ -112,7 +114,7 @@ function updateRunButtons(){
 function enterStudio(){
   updateRunButtons();
   if(studio?.places)places.enter();
-  for(const id of ["sculpt","channels","survey"])$(id).inert=!model;
+  for(const id of ["sculpt","channelEditor","survey"])$(id).inert=!model;
   $("workGuide").hidden=!!model||!special()||pane==="organize";
   if(!studio||!model){draft.hidden=locksCanvas.hidden=true;if(pane==="organize")listHistory();return;}
   if(special()&&["mask","source"].includes(tab))show("relief");
@@ -152,7 +154,7 @@ function preserveFixed(next){
     }
   }
   changes=[];future=[];modified=false;activeId=null;branch=[];invalidateBasins();
-  if(old||label!=="海岬群岛 · 示例.png")setTimeout(queueSave,0);
+  if(old||!isSampleMap(label))setTimeout(queueSave,0);
 }
 function historyButtons(){
   for(const b of document.querySelectorAll('[data-act="undo"]'))b.disabled=!changes.length;
