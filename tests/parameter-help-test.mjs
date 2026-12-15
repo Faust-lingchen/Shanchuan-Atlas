@@ -1,0 +1,108 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+
+const browser = await chromium.launch({channel:"chrome",headless:true});
+try {
+  for (const en of [false,true]) {
+    const page = await browser.newPage({viewport:{width:1366,height:768},hasTouch:true});
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.context().setOffline(true);
+    await page.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0"+(en?".en":"")+".html",import.meta.url).href);
+    await page.waitForFunction(()=>!!model&&!worker&&!dirtyMap,null,{timeout:90000});
+    const ev=(fn,v)=>page.evaluate(fn,v), click=s=>page.click(s);
+    const pane=k=>click('[data-pane="'+k+'"]');
+    const tip=page.locator("#paramTip");
+    const pin='label:has(#continuity) .paramHint';
+    await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("");});
+    assert.deepEqual(await ev(()=>[...document.querySelectorAll(":is(#setup,#terrain,#design,#sculpt,#channels,#simulation,#ecology,#atlas,#survey,#districts,#routes) .slider input[type=range]:not(#lat)")].filter(el=>!parameterHelp[el.id]).map(e=>e.id)),[]);
+    assert.deepEqual(await ev(()=>Object.entries(parameterHelp).filter(([id,[stage,desc]])=>!$(id)?.getAttribute("aria-describedby")?.split(" ").includes("explain-"+id)||!desc||!stage)),[]);
+    await pane("districts");
+    await click("#daLayerExample");
+    await click("[data-dview=style]");
+    await click("#daType summary");
+    await page.hover("#daCountrySize");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/country labels/:/国名/);
+    await page.hover("#daProvAlpha");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/provinces/:/各省/);
+    await pane("routes");
+    await click("#rtBrush");
+    await page.hover("#rtDensity");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/curves/:/节点/);
+    await pane("terrain");
+    assert.equal(await ev(()=>$("landPreset").value),"0");
+    await page.hover("label:has(#plates) .paramName");
+    await tip.waitFor();
+    assert.equal(await tip.getAttribute("data-stage"),"generate");
+    assert.match(await tip.innerText(),en?/Mountain uplift/:/造山带抬升/);
+    await page.mouse.move(870,450);
+    await tip.waitFor({state:"hidden"});
+    await page.hover("#margin");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/coast/:/海岸/);
+    await click(pin);
+    await page.mouse.move(950,420);
+    assert.ok(await tip.isVisible());
+    assert.equal(await page.getAttribute(pin,"aria-expanded"),"true");
+    await page.keyboard.press("Escape");
+    assert.ok(await tip.isHidden());
+    await page.keyboard.press("Tab");
+    assert.equal(await ev(()=>document.activeElement.id),"continuity");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/longer chains/:/更长的山脉/);
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.inputValue("#landPreset"),"7");
+    assert.equal(await page.inputValue("#continuity"),"83");
+    const original=await ev(()=>[$("seed").value,$("density").value,$("rain").value,model.created]);
+    for (const i of ["1","2","3","4","5","6"]) {
+      await page.selectOption("#landPreset",i);
+      assert.equal(await page.inputValue("#landPreset"),i);
+      assert.equal(await ev(()=>$("plates").previousElementSibling.textContent),await page.inputValue("#plates")+"%");
+    }
+    assert.equal(await page.inputValue("#margin"),"96");
+    assert.deepEqual(await ev(()=>[$("seed").value,$("density").value,$("rain").value,model.created]),original);
+    assert.ok(await ev(()=>dirtyMap&&!worker));
+    await click("#geoReset");
+    assert.equal(await page.inputValue("#landPreset"),"0");
+    await click("#geology summary");
+    await page.hover("#age");
+    await tip.waitFor();
+    assert.match(await tip.innerText(),en?/rounder/:/圆缓/);
+    await click('[data-group="base"]');
+    assert.ok(await page.isHidden("[data-pane=terrain]"));
+    await ev(()=>switchPane("setup"));
+    assert.ok(await page.isVisible("[data-pane=terrain]"));
+    await click("#openTerrain");
+    assert.ok(await page.isVisible("#terrain"));
+    await page.selectOption("#landPreset","3");
+    await pane("setup");await click("#reset");
+    assert.equal(await page.inputValue("#landPreset"),"3");
+    await pane("channels");
+    for(const [id,stage] of [["density","water"],["lakes","generate"],["taper","live"]]){
+      await page.hover("#"+id);
+      await tip.waitFor();
+      assert.equal(await tip.getAttribute("data-stage"),stage);
+    }
+    await pane("simulation");
+    assert.ok(await page.isVisible("#rain"));
+    assert.ok(await page.isVisible("#runoff"));
+    await pane("terrain");
+    await page.setViewportSize({width:360,height:740});
+    await page.tap(pin);
+    await tip.waitFor();
+    await page.waitForTimeout(270);
+    const box=await tip.boundingBox();
+    assert.ok(box && box.x>=0 && box.y>=0 && box.x+box.width<=360 && box.y+box.height<=740);
+    await page.tap(pin);assert.ok(await tip.isHidden());
+    await ev(()=>{$("amplitude").disabled=true;});
+    assert.equal(await page.isDisabled("#landPreset"),true);
+    assert.ok(await page.isVisible("#landFixed"));
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log(en?"English OK":"Chinese OK");
+  }
+} finally { await browser.close(); }

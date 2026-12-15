@@ -1,0 +1,75 @@
+import {chromium} from "playwright";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {clickExport} from "./helpers/exports.mjs";
+const app=en=>new URL("../dist/Shanchuan-Atlas-v4.10.0"+(en?".en":"")+".html",import.meta.url);
+const b=await chromium.launch({channel:"chrome",headless:true});
+try {
+ const p=await b.newPage({viewport:{width:1420,height:890},acceptDownloads:true});
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));
+ p.setDefaultTimeout(15000);await p.context().setOffline(true);
+ const click=s=>p.click(s),ev=(f,a)=>p.evaluate(f,a);
+ const boot=async en=>{
+   await p.goto(app(en).href+"#districts");
+   await p.waitForSelector("#daPresets button",{timeout:90000});
+   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
+ };
+ const get=async id=>{
+   const [dl]=await Promise.all([p.waitForEvent("download"),clickExport(p,'[data-file="'+id+'"]')]);
+   return readFile(await dl.path());
+ };
+ const load=async data=>{
+   await ev(()=>{window.oldModel=model});
+   await p.setInputFiles("#file",{name:"bilingual.json",mimeType:"application/json",buffer:data});
+   await p.waitForFunction(()=>model&&model!==window.oldModel&&!worker&&!dirtyMap,null,{timeout:90000});
+ };
+ const content=await readFile(app(true),"utf8");
+ assert(!/[\u3400-\u9fff]/u.test(content));
+ await boot(true);
+ assert.equal(await ev(()=>document.documentElement.lang),"en");
+ assert.equal((await p.textContent("#save")).trim(),"Export map");
+ assert.equal(await p.locator("#country-labels text").count(),6);
+ await click("#help");assert((await p.textContent("#guide")).includes("Set a name along a curve"));await click("#close");
+ await click("[data-dview=letter]");
+ assert.match(await p.textContent("#dcPanel summary"),/Check labels/);
+ await click("#dcPanel summary");
+ await p.waitForFunction(()=>/found/.test($("dcCount").textContent));
+ assert.match(await p.textContent("[data-check=missing]"),/Unplaced/);
+ await click("#dcPanel summary");
+ await p.selectOption("#dlTarget","3");await p.locator('[data-typo=bend]').fill("11");
+ assert.equal(await p.textContent("#da-type-3-0 textPath"),"Cape Federation");
+ await click("[data-pane=routes]");await click("#rtExample");
+ const initial=await ev(()=>routes.settings().items);
+ assert.equal(initial.length,4);assert.equal(initial[0].name,"West Cape Coast Road");
+ await click("#save");await p.fill("#exportQuery","transport");
+ assert(await p.isVisible("[data-file=rtSheet]"));await p.fill("#exportQuery","");await p.keyboard.press("Escape");
+ const xml=(await get("rtSheet")).toString();
+ assert(xml.includes("Cape Federation")&&xml.includes("textPath"));
+ assert(await ev(xml=>!new DOMParser().parseFromString(xml,"image/svg+xml").querySelector("parsererror"),xml));
+ await ev(()=>{$("ecoKey").checked=true;});
+ const biomes=(await get("ecoSVG")).toString();
+ assert(biomes.includes("Biome map")&&biomes.includes("ecology-key"));
+ assert(await ev(xml=>{
+   const svg=new DOMParser().parseFromString(xml,"image/svg+xml");
+   if(svg.querySelector("parsererror"))return false;
+   const svgKey=svg.querySelector("#ecology-key");
+   return !!svgKey&&[...svgKey.querySelectorAll("g text")].every(el=>el.textContent.length<=12||el.childElementCount===2);
+ },biomes));
+ const json=await get("project");
+ await boot(false);await load(json);
+ assert.equal(await ev(()=>districts.settings().items.find(o=>o.id===3).captionLayouts.atlas[0].bend),11);
+ assert.deepEqual(await ev(()=>routes.settings().items),initial);
+ const doc=JSON.parse(json);
+ doc.studio.districts.items[2].name="山川图志";
+ doc.studio.districts.items[2].note="政区 · Country & 海洋";
+ doc.studio.routes.items[0].name="地形";
+ doc.label="海岬群岛 · 示例.png";
+ await boot(true);await load(Buffer.from(JSON.stringify(doc)));
+ assert(await ev(()=>isSampleMap(label)));
+ const saved=JSON.parse(await get("project"));
+ assert.deepEqual(saved.studio.districts.items,doc.studio.districts.items);
+ assert.equal(saved.studio.districts.code,doc.studio.districts.code);
+ assert.deepEqual(saved.studio.routes.items,doc.studio.routes.items);
+ assert.equal(await ev(()=>placeFiles.parse("名称,类型,横坐标,纵坐标\n测试,城市,22,33",false)[0].kind),"city");
+ assert.deepEqual(errors,[]);
+}finally{await b.close()}

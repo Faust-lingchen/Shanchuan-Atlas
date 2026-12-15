@@ -12,7 +12,7 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.9.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 

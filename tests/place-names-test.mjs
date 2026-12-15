@@ -21,7 +21,7 @@ const drag=async(a,b)=>{
   await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(...b,{steps:4});await p.mouse.up();
 };
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));
@@ -79,7 +79,7 @@ try{
   await click("[data-tab=temp]");await click("[data-pane=places]");
   assert.equal(await p.locator(".placeOverlay [data-place]").count(),2);
   const doc=await ev(()=>packProject());const state=doc.studio.places;
-  assert.equal(doc.version,"4.9.0");
+  assert.equal(doc.version,"4.10.0");
   await ev(d=>openDocument(d,"test.json"),doc);
   await p.waitForFunction(()=>model&&!worker&&$("stats").textContent.includes("恢复"));
   assert.deepEqual(await ev(()=>studio.places),state);assert.deepEqual(await terrain(),before);

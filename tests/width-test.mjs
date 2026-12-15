@@ -6,7 +6,7 @@ try {
  const page=await b.newPage({viewport:{width:1470,height:920}});
  const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
- await page.goto(new URL("../dist/Shanchuan-Atlas-v4.9.0.html",import.meta.url).href);
+ await page.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
  await page.waitForSelector("#line-250");
  const widths=()=>page.evaluate(()=>["line-250","line-500","coastline"].map(k=>+$(k).getAttribute("stroke-width")));
  const defaults=await widths();
