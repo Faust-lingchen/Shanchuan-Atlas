@@ -4,9 +4,15 @@
 
 Turn a coastline sketch into a map of a fictional world. Shanchuan Atlas generates terrain, rivers, precipitation and biomes. Trace a river back to its headwaters, compare January and July temperatures, or plot two routes across a mountain range to find the lower pass.
 
-**[Download the app (v4.3.4)](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.3.4/Shanchuan-Atlas-v4.3.4.html)** · [User guide](GUIDE.en.md) · [Map gallery](#map-gallery) · [Release notes](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases)
+**[Download the offline app (v4.9.0)](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0.html)** · [User guide](GUIDE.en.md) · [Walkthrough](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0-Demo.mp4) · [Release notes](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases)
 
-![Shaded terrain, rivers and ocean depth bands across the Cape Archipelago](assets/preview.png)
+![Preview of new and alternate road links](assets/route-growth.png)
+
+**v4.9.0** · Draw curved roads over vector districts or select 2–8 sites to compare access points and add shortcuts. Plan a closed ring road around a location of your choice. Preview and edit each proposed link before saving.
+
+After the Cape Archipelago loads, open **交通 → 体验海岬群岛交通示例 → 生成路网**. Choose **示例城镇** for intercity roads or **城市环线 → 示例中心** for a ring road.
+
+[![Cape Archipelago roads, railways and shipping lanes](assets/transport.png)](assets/transport.svg)
 
 ## Quick start
 
@@ -15,6 +21,7 @@ Open the downloaded HTML file in desktop Chrome or Edge. The app runs offline an
 1. **Load a coastline.** Drop a PNG, JPG or WebP into **底图** (Base map). Check **海陆** (Land and sea) and check that the land appears white. You can also open a project JSON file here.
 2. **Generate the map.** Set the seed and geographic bounds, then click **生成地形与河流** (Generate terrain and rivers). Choose land and ocean colors in **等高** (Contours). Explore wind, currents and climate in **模拟** (Simulation).
 3. **Edit and measure.** Reshape terrain in **精修** (Sculpt), move river nodes or draw tributaries in **河道** (Rivers), and inspect basins and elevation profiles in **测绘** (Survey).
+4. **Draw borders and label the map.** In **政区** (Districts), click **＋ 建国** to draw a country, press R to drag a shared border, or preview a political map import. Use **地名** (Place names) to add cities, ports, mountains and bodies of water.
 
 **To keep editing later**, choose **导出地图 → 保存工程** (Export map → Save project) and keep the JSON file. **To share the map**, choose **当前视图** (Current view) for a full-map PNG or export SVG layers for use in a vector editor.
 
@@ -88,7 +95,7 @@ The camp names and side-by-side layout were added for this comparison.
 
 ## Build from source
 
-Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.3.4.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
+Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.9.0.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
 
 ## Contributors
 
