@@ -37,17 +37,13 @@ function initSurvey(){
   $("trace").onclick=()=>{surveyMode="measure";if(tab==="basin")show("relief");redrawDraft();surveyButtons();};
   $("shorten").onclick=()=>{profile.pop();renderProfile();redrawDraft();queueSave();};
   $("emptyTrace").onclick=()=>{profile=[];renderProfile();redrawDraft();queueSave();};
-  $("profileCSV").onclick=()=>csvFile("profile.csv","距离_km,x_px,y_px,海拔_m",samples().map(([d,z,x,y])=>[d.toFixed(5),x,y,z.toFixed(3)]));
-  $("chartExport").onclick=()=>download(new Blob([profileChart(samples())],{type:"image/svg+xml"}),"profile.svg");
   $("catchments").onclick=computeBasins;
   $("backView").onclick=$("trace").onclick;
   $("areaCut").oninput=$("showDivides").onchange=()=>{basinBase=null;surveyButtons();if(tab==="basin")paintBasins();};
-  $("catchPNG").onclick=exportBasin;
-  $("catchCSV").onclick=()=>csvFile("basins.csv","出口编号,像素数,面积_km2",basin.entries.map(([id,n])=>[id,n,(n*kmStep()**2).toFixed(4)]));
 }
 function surveyButtons(){
+  exportMenu.refresh();
   $("areaCut").previousElementSibling.textContent=areaLimit()+" px²";
-  $("catchPNG").disabled=$("catchCSV").disabled=!basin;
   $("trace").classList.toggle("selected",surveyMode==="measure"&&tab!=="basin");
 }
 function surveyPoint(p){
@@ -87,7 +83,6 @@ function profileChart(data){
 }
 function renderProfile(){
   const data=samples(),empty=!data.length;
-  $("chartExport").disabled=$("profileCSV").disabled=empty;
   $("profileGraph").innerHTML=empty?"":profileChart(data);
   const stats=data.reduce((a,b)=>[Math.min(a[0],b[1]),Math.max(a[1],b[1])],[Infinity,0]);
   $("traceInfo").textContent=empty?profile.length?"再点击下一点生成剖面。":"逐点点击地图，测量折线距离。水域按 0 米绘制。":
@@ -129,10 +124,8 @@ function updateBasinInfo(){
   $("waterInfo").textContent=chosen?(r?channelName(r):"沿岸汇水区 "+(-chosen))+"　·　"+(basin.counts.get(chosen)*kmStep()**2).toFixed(2)+" km²。再点水域取消。":
     "显示 "+list.length+" 个汇水区。点选陆地查看出口和面积。小于阈值的区域以浅灰色显示。";
 }
-function paintBasins(){
-  if(!basin)return;
-  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-  const c=ctx(canvas),ids=basin.ids;
+function renderBasin(c){
+  const ids=basin.ids;
   if(!basinBase){
     const im=c.createImageData(w,h),a=im.data,colors=new Map(),limit=areaLimit(),edges=$("showDivides").checked;
     for(const [id,n] of basin.entries){
@@ -153,11 +146,17 @@ function paintBasins(){
     for(let i=0;i<ids.length;i++)if(ids[i]&&ids[i]!==chosen)for(let j=0;j<3;j++)im.data[i*4+j]=168+.31*im.data[i*4+j];
     c.putImageData(im,0,0);
   }else c.putImageData(basinBase,0,0);
+}
+function paintBasins(){
+  if(!basin)return;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  renderBasin(ctx(canvas));
   $("legend").textContent="流域分区"+($("showDivides").checked?"　·　深线为分水岭":"");
   drawLines();redrawDraft();surveyButtons();updateBasinInfo();
 }
-function exportBasin(){
-  if(!basin)return;
-  show("basin");
-  return pngExport.run("view");
+function exportProfileCSV(){
+  csvFile("profile.csv","距离_km,x_px,y_px,海拔_m",samples().map(([d,z,x,y])=>[d.toFixed(5),x,y,z.toFixed(3)]));
+}
+function exportBasinCSV(){
+  csvFile("basins.csv","出口编号,像素数,面积_km2",basin.entries.map(([id,n])=>[id,n,(n*kmStep()**2).toFixed(4)]));
 }

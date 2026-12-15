@@ -1,0 +1,103 @@
+/* Place editor and both layer stacks share controls and theme tokens. */
+#pnHandles,.placeOverlay { position:absolute; inset:0; pointer-events:none; overflow:hidden }
+#pnHandles svg,.placeOverlay svg { display:block; width:100%; height:100% }
+#paper { isolation:isolate }
+#pnHandles { z-index:10 }
+#protected,#draft,#guides { z-index:9 }
+#switcher button { min-width:0 }
+@media(min-width:811px) and (max-height:640px){
+  #switcher { gap:2px;padding:6px 0 }
+  #switcher button { height:clamp(37px,calc((100vh - 130px)/9),51px);gap:2px }
+}
+.pnNav { position:sticky; top:0; z-index:3; box-shadow:0 -10px var(--side),0 3px var(--side); background:var(--field); padding:3px; display:grid; grid-template-columns:1fr .85fr; gap:3px; border-radius:9px; margin-bottom:var(--gap); border:1px solid var(--line) }
+.pnNav button { min-height:30px; color:var(--soft); font-size:12px; padding:2px }
+.pnNav button[aria-pressed=true] { background:var(--card); box-shadow:0 1px 3px #0002; color:var(--link); font-weight:600 }
+#pnTotal { font-variant-numeric:tabular-nums; font-size:11px; margin-left:2px; color:var(--muted) }
+#places button,#places input,#places select { scroll-margin-top:45px }
+#places p { margin:8px 0 0; line-height:1.58 }
+#places h2 { margin-bottom:10px }
+#pnEditor section,#pnStack section,#pnIndex section,.pnOutput { padding:12px }
+#pnBase,.pnOutput { margin-top:var(--gap) }
+.pnOutput .buttons { margin:0 }
+#pnKinds { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin-bottom:12px }
+#pnKinds button {
+  font-size:11px; line-height:1.15; display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:7px 0; border:1px solid var(--line); background:var(--field);color:var(--soft)
+}
+#pnKinds svg { color:var(--link) }
+#pnKinds [data-kind=river] svg,#pnKinds [data-kind=sea] svg,#pnKinds [data-kind=lake] svg,#pnKinds [data-kind=strait] svg { color:var(--blue) }
+#pnKinds [data-kind=capital] svg,#pnKinds [data-kind=peak] svg { color:var(--gold-text) }
+#pnKinds button:enabled:hover,.pnNav button:hover { border-color:var(--accent);color:var(--link) }
+#pnKinds button[aria-pressed=true] { background:var(--tint); color:var(--link);border-color:var(--accent) }
+#places .pnField { font-size:12px; gap:12px; margin-top:7px }
+#places .pnField input,#places #pnQuery { max-width:none;flex:1;min-width:0;width:100%;font-size:13px }
+#places .pnField input:focus,#pnQuery:focus { border-color:var(--accent) }
+#pnPlace { margin-top:11px; min-height:34px }
+#pnDemo { color:var(--gold-text) }
+#pnDemo:not([hidden])+#pnNew { margin-left:0 }
+#pnHint { min-height:36px; font-size:11.5px; font-variant-numeric:tabular-nums }
+#pnDelete,#pnRemove { color:var(--danger) }
+#places .pnUtility { margin:8px 0 0 }
+#places .pnUtility button { min-height:28px; padding:4px }
+#places input[type=color] { width:26px; height:24px; border:1px solid var(--edge); background:var(--field); padding:0; border-radius:5px }
+#places input[type=color]::-webkit-color-swatch-wrapper { padding:2px }
+#places input[type=color]::-webkit-color-swatch { border:0;border-radius:3px }
+#places .pnColors { font-size:12px; margin-bottom:8px }
+#places .pnColors label { gap:5px }
+#pnPens .pen { grid-template-columns:34px 1fr 42px; min-height:27px }
+#pnStyle .row,#pnStyle>label { font-size:12px }
+#pnFont { width:72%;max-width:72% }
+#pnRows { max-height:42vh; overflow:auto; overflow-wrap:anywhere; font-size:12px; color:var(--muted); margin-top:10px }
+.pnItem { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:center; padding:6px 0; border-top:1px solid var(--line) }
+.pnItem button { font-size:13px; padding:3px; text-align:left; white-space:normal; overflow-wrap:anywhere }
+.pnItem small { display:block; color:var(--muted); font-size:10px; margin-top:3px; font-variant-numeric:tabular-nums }
+.pnItem button:last-child { font-size:11px; color:var(--muted) }
+.pnItem button[aria-pressed=true],#pnApplyTint,.pnItem button:hover { color:var(--link) }
+.layer.pnLayer { grid-template-columns:16px 32px minmax(0,1fr) 24px 22px 22px; margin:0; gap:4px; padding:6px 0; border-top:1px solid var(--line) }
+.layer.pnLayer button { display:flex; justify-content:center; align-items:center; padding:0; border:0; color:var(--muted); background:none; min-height:25px; min-width:0 }
+.layer.pnLayer .pnLayerName { justify-content:start; padding-left:4px; color:var(--ink); font-size:12px }
+.layer.pnLayer .pnLayerName[aria-expanded=true] { color:var(--link) }
+.layer.pnLayer .pnLocked { color:var(--gold-text) }
+.layer.pnLayer .pnGrip { touch-action:none; cursor:grab }
+.pnGrip svg { stroke-width:3 }
+.pnLayer.pnOff .pnLayerName { color:var(--muted) }
+.pnLayer.pnMoving { opacity:.55 }
+.pnLayer.pnDrop { background:var(--tint); box-shadow:inset 0 1px var(--accent) }
+.pnFade { display:grid; grid-template-columns:minmax(0,1fr) 40px; gap:8px; align-items:center; grid-column:2/-1 }
+.pnMix { grid-column:2/-1; display:flex;flex-wrap:wrap; align-items:center; gap:6px }
+.pnMix .pnFade { width:100% }
+.pnMix select { height:27px;width:100%;max-width:none }
+#mapLayers { margin-bottom:8px }
+#layerHome + section,#layerHome:not(:empty){ margin-top:var(--gap) }
+@media (max-width:810px) {
+  #switcher button { padding-inline:0; min-width:28px }
+  #pnEditor section,#pnStack section,#pnIndex section,.pnOutput { padding:9px }
+}
+@media (max-width:810px) and (orientation:portrait) {
+  #pnEditor>section:first-child {display:grid; grid-template-columns:1fr 1fr;gap:6px}
+  #pnEditor>section:first-child>:not(.pnField) {grid-column:1/-1;margin:0}
+  #places .pnField {gap:4px;margin:0}
+  #pnKinds button {padding:5px 0;gap:2px}
+}
+
+.layer.pnLayer .pnActivate { grid-column:3/-1; justify-self:start; color:var(--link); font-size:11px; padding:1px 7px; background:var(--tint); border-radius:5px; min-height:21px }
+.pnItem button:nth-child(2) { max-width:100%;overflow-wrap:anywhere }
+
+/* Finishing a single label is distinct from downloading the entire map. */
+.go.pnSaveBar { display:grid;grid-template-columns:1fr;gap:7px;padding:10px 12px }
+#pnSaveNote { grid-column:1/-1; font-size:12px; line-height:1.45; color:var(--soft); text-align:center; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.go.pnSaveBar button { min-width:0; gap:6px; font-size:13px; padding-inline:3px; letter-spacing:0 }
+#pnSave::before { mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 5L20 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") }
+#pnAdd { margin-left:0; border:1px solid var(--tint-edge); background:var(--tint); padding:3px 7px }
+#pnSaved { display:grid; gap:3px; background:var(--tint); border:1px solid var(--tint-edge); border-radius:7px; margin-bottom:10px; padding:9px 10px; overflow-wrap:anywhere; line-height:1.5; font-size:12px; color:var(--soft) }
+#pnSaved strong { color:var(--link); font-size:13px }
+#pnSaved strong::before {content:"✓"; margin-right:5px}
+.pnItem.pnSavedRow { background:var(--tint);border-radius:6px; border-color:var(--tint-edge); padding-inline:5px }
+.pnSavedRow button:nth-child(2) {color:var(--link)}
+@media(max-width:810px),(max-height:600px){
+  .go.pnSaveBar { gap:4px 7px; padding:6px 8px }
+  #pnSaveNote {font-size:11px}
+  .go.pnSaveBar button { font-size:12px; min-height:32px }
+  #pnIndex h2 {gap:3px; font-size:13px}
+  #pnIndex h2 button {font-size:11px;padding-inline:3px}
+}

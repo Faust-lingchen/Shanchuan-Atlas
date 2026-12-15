@@ -1,0 +1,52 @@
+<div id="daToolbar" class="glass" role="toolbar" aria-label="政区绘制工具" hidden>
+  <button id="daCurrent" title="切换或定位政区"><i></i><span>未选择</span></button>
+  <button id="daQuick" title="自动配色并进入绘制（N）">＋ 建国</button>
+  <button id="daLevel" title="切换编辑范围 · 混合 / 国界 / 省界" aria-label="切换编辑范围">混合</button>
+  <button id="daMulti" aria-pressed="false" title="多选政区（M）">多选</button>
+  <div id="daFloats"></div>
+  <button id="daStepBack" title="撤销（Ctrl+Z）" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button>
+  <button id="daStepNext" title="重做（Ctrl+Y）" aria-label="重做"><svg viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m4-5H10a6 6 0 0 0 0 12"/></svg></button>
+  <button id="daMore" title="政区操作" aria-label="更多政区操作">•••</button>
+</div>
+<div id="daCart" class="glass" role="group" aria-label="批量操作" hidden>
+  <span id="daCount" aria-live="polite"></span>
+  <button id="daLockSet">锁定</button><button id="daFreeSet">解锁</button>
+  <button id="daTransfer">转移至…</button><button id="daClearSet" title="退出多选（Esc）" aria-label="退出多选">×</button>
+</div>
+<dialog id="daMove" aria-labelledby="daMoveTitle">
+  <h2 id="daMoveTitle"></h2>
+  <p id="daSources"></p>
+  <input id="daFindDestination" type="search" aria-label="搜索目标国家" placeholder="按国名、副名或编号搜索" hidden>
+  <label>目标国家<select id="daDestination"></select></label>
+  <p id="daEffect"></p>
+  <div class="row buttons"><button id="daMoveQuit">取消</button><button id="daMoveNext">预览转移</button></div>
+</dialog>
+<div id="daContext" role="group" aria-label="政区操作" class="glass" hidden>
+  <strong id="daContextTitle"></strong>
+  <button data-dcmd="rename">修改名称与颜色</button>
+  <button data-dcmd="lock">锁定领土</button>
+  <button data-dcmd="selectMany">加入多选</button>
+  <button data-dcmd="brush">编辑领土 <kbd>B</kbd></button>
+  <button data-dcmd="child">新建下属省州</button>
+  <button data-dcmd="capital">在此标注首都</button>
+  <button data-dcmd="split">圈选拆分新国家</button>
+  <button data-dcmd="merge">合并至其他国家…</button>
+  <button data-dcmd="stats">查看统计</button>
+  <button data-dcmd="batch">批量命名</button>
+  <button data-dcmd="delete">删除政区…</button>
+</div>
+<dialog id="daEditor" aria-labelledby="daEditorTitle">
+  <form id="daEditForm"><h2 id="daEditorTitle"></h2>
+    <label id="daEditText">名称<input type="text" id="daEditName" maxlength="40" required></label>
+    <label id="daEditTint">填色<input type="color" id="daEditColor"></label>
+    <label id="daEditTo">并入<select id="daMergeTarget"></select></label>
+    <p id="daEditNote"></p><div class="row buttons"><button type="button" id="daEditQuit">取消</button><button id="daEditOK" type="submit">保存</button></div>
+  </form>
+</dialog>
+<dialog id="daCompare" aria-labelledby="daCompareTitle">
+  <h2 id="daCompareTitle"></h2><p id="daCompareText"></p>
+  <div id="daCompareMap" aria-label="放大核对政区"></div>
+  <div id="daLens"><button id="daOut" aria-label="缩小">−</button><button id="daFit" title="还原全图">100%</button><button id="daIn" aria-label="放大">＋</button></div>
+  <div class="row"><label><input type="checkbox" id="daDiff" checked>标出改动</label><small>金色为修改范围，圆圈标出分离地块</small></div>
+  <div class="row buttons"><button id="daCompareQuit">取消</button><button id="daCompareOK">应用修改</button></div>
+</dialog>

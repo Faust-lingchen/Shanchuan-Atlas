@@ -5,8 +5,7 @@ function exportEcoSVG(){
   const addr=URL.createObjectURL(new Blob([$("ecoSvgEngine").textContent],{type:"text/javascript"}));
   const token=readID,flat=ecologyFlat,key=$("ecoKey").checked;
   const finish=()=>{
-    ecoExportJob?.terminate();ecoExportJob=null;
-    $("ecoSvg").disabled=false;$("ecoSvg").textContent="导出 SVG ↓";
+    ecoExportJob?.terminate();ecoExportJob=null;exportMenu.refresh();
   };
   function fail(reason){
     finish();
@@ -14,7 +13,6 @@ function exportEcoSVG(){
   }
   try{
     const job=ecoExportJob=new Worker(addr);
-    $("ecoSvg").disabled=true;$("ecoSvg").textContent="导出中…";
     hint("正在绘制生态矢量图…");
     job.onerror=()=>fail();
     job.onmessage=({data})=>{
@@ -34,4 +32,3 @@ function exportEcoSVG(){
   }catch(e){fail(e.message);}
   finally{URL.revokeObjectURL(addr);}
 }
-$("ecoSvg").onclick=exportEcoSVG;

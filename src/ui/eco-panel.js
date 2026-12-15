@@ -120,8 +120,6 @@ function initEcology(){
   $("ecoRoll").onclick=()=>ecoStart(true);
   $("ecoApply").onclick=()=>ecoStart(false);
   $("ecoReset").onclick=()=>{putEcoSpec({...ecoDefaults,seed:$("ecoSeed").value});ecoPanelState();queueSave();};
-  $("ecoProject").onclick=()=>save("project");
-  $("ecoDownload").onclick=()=>pngExport.run("eco");
   for(const id of ["ecoSeed","ecoBoundary",...Object.values(ecoInputs)])$(id).oninput=ecoPanelState;
   for(const id of ["ecoWidth","ecoShade"])$(id).oninput=()=>{ecoOutputs();previewEcology();};
   for(const key of ["ecoSoft","ecoFlat"])$(key).onclick=()=>{

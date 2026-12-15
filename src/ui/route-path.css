@@ -1,0 +1,55 @@
+#rtDesk .rqTools{display:flex;gap:6px;margin-bottom:9px}
+#rtDesk .rqTools button{flex:1;justify-content:center;padding:7px 4px;border-radius:7px;border:1px solid var(--edge);display:flex;gap:5px;align-items:center;font-weight:600;color:var(--link);font-size:12px}
+#rqOpen{background:var(--tint)}
+#rqOpen svg,#rqSwap svg{height:17px;width:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#routes.rtQuerying section:not(#rqDesk){display:none}
+#rqDesk,#rqDesk button{font-size:12px;font-variant-numeric:tabular-nums}
+#rqDesk #rqExit,#rnReturn{color:var(--link);padding:5px 8px;border-radius:6px;border:1px solid var(--edge);margin-left:auto}
+#rnDesk #rnReturn{width:100%;margin:0 0 9px;font-weight:600;background:var(--tint);padding:8px}
+#rqDesk button:hover:not(:disabled),#rqOpen:hover:not(:disabled){background:var(--tint)}
+.rqPair{display:flex;gap:5px}
+.rqPair button,#rqExample,#rqInspect{border:1px solid var(--edge);font-weight:600;padding:8px 6px;flex:1}
+#rqMode{padding:3px;border-radius:8px;background:var(--field);gap:2px}
+#rqMode button{border:1px solid transparent;padding:6px}
+#rqMode [aria-pressed=true]{color:var(--link);background:var(--tint);border-color:var(--accent)}
+#rqStops{display:grid;gap:6px;position:relative;margin:10px 0}
+.rqStop{display:grid;min-width:0;padding:5px 6px 5px 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);margin-right:34px}
+.rqStop:has(button[aria-pressed=true]){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rqStop button{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-weight:600;padding:2px 0}
+.rqStop b{display:grid;place-items:center;border-radius:50%;width:21px;height:21px;flex:none;background:#087369;color:#fff;font-size:11px}
+#rqB b{background:#b54a24}
+.rqStop span,#rqSteps b,#rqCities button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rqStops select{width:100%;max-width:100%;min-width:0;padding:4px 15px 4px 4px;font-size:11px;line-height:1.4;border-color:transparent;color:var(--soft)}
+#rqSwap{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:6px 4px;display:flex;align-items:center;border:1px solid var(--edge);color:var(--link)}
+#rqPlaces{font-size:11.5px;color:var(--link);margin:5px 0 9px;padding:2px 0}
+#rqPlaces summary{cursor:pointer}
+#rqDesk #rqSearch{margin:6px 0;width:100%;font-size:12px;padding:7px}
+#rqCities{max-height:140px;overflow:auto;line-height:1.6;color:var(--soft)}
+#rqCities button{display:block;width:100%;padding:6px 5px;text-align:left}
+#rqHint{color:var(--soft);line-height:1.55;font-size:11.5px;margin:7px 0 10px}
+.rqSummary{border-radius:8px;padding:10px 11px;background:var(--tint);color:var(--link)}
+.rqSummary span{font-size:11.5px}
+#rqTotal{display:block;margin:2px 0 4px;font-size:22px;line-height:1.35;letter-spacing:-.35px}
+#rqExtra{font-size:11px;line-height:1.6;color:var(--ink);white-space:pre-line}
+#rqStepTitle{display:flex;justify-content:space-between;align-items:center;margin:13px 0 5px;font-weight:600}
+#rqCount{font-weight:400;color:var(--soft);font-size:11px}
+#rqSteps{max-height:25vh;overflow:auto;margin:0 0 10px}
+#rqSteps button{display:grid;width:100%;grid-template-columns:20px 1fr auto;align-items:center;gap:5px 7px;border:1px solid transparent;padding:7px 4px;text-align:left}
+#rqSteps button[aria-pressed=true]{background:var(--field);border-color:var(--edge)}
+#rqSteps i{font-style:normal;grid-row:1/3;display:grid;place-items:center;border-radius:50%;font-size:11px;background:var(--tint);color:var(--link);height:20px}
+#rqSteps b{font-weight:600;min-width:0}
+#rqSteps span{font-size:11.5px;font-weight:600}
+#rqSteps small{font-size:11px;grid-column:2/-1;color:var(--soft)}
+#rqExample,#rqInspect{width:100%;margin-top:8px;color:var(--link);background:var(--tint)}
+#rqBad{padding:10px;margin:9px 0;background:var(--field);font-size:12px;border-radius:7px}
+#rqBad strong{color:var(--danger)}
+#rqReason{font-size:11.5px;line-height:1.6;margin:6px 0}
+#routes #rqHelp{margin:9px 0 0}
+@media(max-height:670px),(max-width:810px){
+  #rqStops{gap:3px;margin:6px 0}
+  .rqStop{padding:2px 4px}
+  #rqStops select{padding-block:1px}
+  .rqSummary{padding:7px}
+  #rqTotal{font-size:18px}
+}
+

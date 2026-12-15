@@ -32,13 +32,17 @@ const pngExport=(()=>{
     return {type,W,H,bottom,width,height,mapHeight,legend,limited:target<requested,
       hd:choice==="custom"||Number(choice)!==1};
   }
-  const titles={view:"当前视图",atlasHD:"矢量渲染",plate:"含图例",isoPng:"等高线",water:"河流",mask:"海陆图",height:"高度图"};
+  const titles={view:"当前视图",atlasHD:"矢量渲染",plate:"含图例",isoPng:"等高线",water:"河流",mask:"海陆图",height:"高度图",daMask:"纯色分区",saveLayer:"手绘约束",eco:"生态分布图",comparison:"气候对比图",temp:"等温线图",basin:"流域分区"};
   function preview(type="view"){
+    if(type==="isoMapPng")type="temp";
+    if(type==="catchPNG")type="basin";
     if(!Object.hasOwn(titles,type))type="view";
-    $("pngCustom").hidden=mode.value!=="custom";
+    $("pngCustom").hidden=mode.value!=="custom"||$("exportScale").hidden;
     $("pngAtlasScale").textContent=mode.value==="1"?$("topoRatio").value+"×":"";
+    $("topoRatio").disabled=mode.value!=="1";
     if(!w||!h)return;
-    const p=plan(type);
+    const fixed=type==="daMask"||type==="saveLayer";
+    const p=fixed?plan("view","1"):plan(type);
     $("pngOptions").classList.toggle("warn",!p||p.limited);
     if(!p){
       $("pngSize").textContent="长边请输入 64 至 16,384 的整数";
@@ -47,7 +51,7 @@ const pngExport=(()=>{
     }
     $("pngSize").textContent=titles[type]+"　"+p.width+" × "+p.height+" px";
     const cm=n=>(n*2.54/300).toFixed(1);
-    $("pngPrint").textContent=p.limited?"已限制到该图幅支持的最大尺寸":
+    $("pngPrint").textContent=fixed?"原始网格，固定尺寸":p.limited?"已限制到该图幅支持的最大尺寸":
       p.hd?"300 ppi　"+cm(p.width)+" × "+cm(p.height)+" cm":"可选 2×、4×、8× 或指定长边";
   }
   mode.onchange=()=>preview();longEdge.oninput=()=>preview();
@@ -62,7 +66,7 @@ const pngExport=(()=>{
     if(task||!model||worker)return hint("请等待当前任务结束。");
     const p=plan(type,override);
     if(!p){
-      $("menu").hidden=false;preview(type);longEdge.focus();
+      exportMenu.open();preview(type);longEdge.focus();
       return;
     }
     const token=readID,job=task=new AbortController(),signal=job.signal;
@@ -118,29 +122,37 @@ const pngExport=(()=>{
         plate.draw(g,offset,rows);
       }};
     }
-    const view=type==="view",plate=type==="plate",iso=type==="isoPng",river=type==="water";
+    const thematic=type==="temp"||type==="basin";
+    const view=type==="view"||thematic&&type===tab,plate=type==="plate",iso=type==="isoPng",river=type==="water";
     const data=type==="height"||type==="mask";
     const vector=type==="atlasHD"||(view&&tab==="topo"&&!svgBox.hidden);
-    const flow=view&&circulation.visible();
+    const native=view&&tab==="political"&&width===w&&mapHeight===h;
+    const political=view&&tab==="political"&&!native?districts.baseSVG():"";
+    const flow=view&&circulation.visible()&&placeSheet.allowed("flowOverlay");
     const flowCode=flow?circulation.pngLayer():"";
     if(flow&&!flowCode)throw Error("flow");
-    const guides=view?mapGuides.capture():null;
     const key=view?tab:type;
+    const guides=view||thematic?mapGuides.capture(key):null;
     const name=flow?"flow-map":({atlasHD:"atlas",plate:"topography",isoPng:"contours",eco:"ecology"})[key]||key;
     const topo=plate||iso||(!vector&&key==="topo");
     const d=topo?topoData():null;
     if(iso&&!d.paths.some(l=>!d.cfg.topoOnly||l.iso%d.major===0))throw Error("empty");
-    const includeRivers=!vector&&(river||(view?!lines.hidden:(plate||type==="eco")&&$("streams").checked));
-    const rivers=includeRivers?(hd?pngRivers(riverColor()):g=>g.drawImage(lines,0,0)):null;
-    const bar=!vector&&(view||plate||type==="eco");
+    const includeRivers=!vector&&(river||(view?!lines.hidden:(plate||thematic||type==="eco")&&$("streams").checked));
+    const rivers=includeRivers?(hd||thematic||political||key==="political"?pngRivers(thematic?"#146698":riverColor()):g=>g.drawImage(lines,0,0)):null;
+    const bar=!vector&&(view||thematic||plate||type==="eco");
     let baseDraw=null,under="",contours="";
-    if(vector)under=atlasSVG(fittedData(),p.legend);
+    if(vector)under=atlasSVG(fittedData(),p.legend,!view);
     else if(iso||topo&&d.cfg.topoLines)contours=contourSVG(d);
-    if(!vector&&!iso&&!river){
+    if(native){
+      const map=document.createElement("canvas");map.width=w;map.height=h;
+      districts.paintNative(ctx(map));baseDraw=g=>g.drawImage(map,0,0);
+    }
+    else if(!vector&&!iso&&!river&&!political){
       let source=canvas;
       if(topo||!view){
         source=document.createElement("canvas");source.width=w;source.height=h;
         if(topo)renderTopo(ctx(source),d,false);
+        else if(type==="basin")renderBasin(ctx(source));
         else paint(source,type==="eco"?"biome":type);
       }
       if(hd&&width>w&&!data&&key!=="source"&&key!=="mask")
@@ -153,10 +165,12 @@ const pngExport=(()=>{
     }
     // Every path is rasterized at the requested resolution. Never snapshot
     // the CSS-zoomed stage. Both map and overlays use one shared transform.
-    const [sheet,ink,arrows,grid]=await Promise.all([under,contours,flowCode,guides?.svg]
+    const overlays=view||thematic?placeSheet.capture(guides,flowCode,key):[];
+    const [sheet,ink,areas,...art]=await Promise.all([under,contours,political,...overlays.map(l=>l.svg)]
       .map(svg=>svg?pngVector(svg,width,height):null));
     function draw(g,offset,rows){
       if(sheet)g.drawImage(sheet,0,0,width,height);
+      if(areas)g.drawImage(areas,0,0,width,mapHeight);
       if(baseDraw)baseDraw(g,offset,rows);
       if(!sheet){
         g.save();
@@ -166,12 +180,12 @@ const pngExport=(()=>{
         if(bar)printScale(g,w,h);
         g.restore();
       }
-      if(arrows||grid){
-        g.save();g.scale(width/w,mapHeight/h);g.clip(guides.clip,"evenodd");
-        if(arrows)g.drawImage(arrows,0,0,w,h);
-        if(grid)g.drawImage(grid,0,0,w,h);
-        g.restore();
-      }
+      overlays.forEach((l,i)=>{
+        g.save();g.scale(width/w,mapHeight/h);
+        if(l.clip)g.clip(guides.clip,"evenodd");
+        g.globalAlpha=l.opacity;g.globalCompositeOperation=l.blend==="normal"?"source-over":l.blend;
+        g.drawImage(art[i],0,0,w,h);g.restore();
+      });
       if(plate&&offset+rows>mapHeight){
         g.save();g.translate(0,mapHeight);g.scale(width/1200,(height-mapHeight)/122);
         drawPlateLegend(g,d);g.restore();

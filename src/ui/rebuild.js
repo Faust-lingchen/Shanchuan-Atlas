@@ -75,7 +75,7 @@ function refreshDerived(view=tab){
   // derivatives, without marking an already refreshed climate link as stale.
   clearAtlas();basinBase=null;
   dirtyMap=pendingEdits.size>0;
-  for(const b of document.querySelectorAll("#menu button"))b.disabled=dirtyMap&&b.dataset.file!=="project";
+  exportMenu.refresh();
   $("save").disabled=false;describeProject();
   updateTopoPanel();historyButtons();updateRunButtons();
   show(view==="basin"&&!basin?"relief":view);

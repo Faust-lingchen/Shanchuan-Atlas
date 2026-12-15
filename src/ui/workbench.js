@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const main = document.querySelector("main");
   const drawer = $("propertyPanel"), toggle = $("drawerToggle"), theme = $("themeToggle");
-  const rail = $("switcher"), tabs = $("tabs"), menu = $("menu");
+  const rail = $("switcher"), tabs = $("tabs");
   const title = (el, text) => {
     el.title = text;
     el.setAttribute("aria-label", text);
@@ -45,7 +45,7 @@
   });
   expand(true);
   tabs.addEventListener("click", e => {
-    if (e.target.closest('[data-tab="topo"],[data-tab="biome"],[data-tab="temp"]')) expand(true);
+    if (e.target.closest('[data-tab="political"],[data-tab="topo"],[data-tab="biome"],[data-tab="temp"]')) expand(true);
   });
   function positionTab() {
     const active = tabs.querySelector(".active");
@@ -89,27 +89,6 @@
   new MutationObserver(statusBadge).observe(status,{childList:true});
   statusBadge();
 
-  new MutationObserver(() => $("save").setAttribute("aria-expanded",String(!menu.hidden)))
-    .observe(menu,{attributes:true,attributeFilter:["hidden"]});
-  $("downloads").addEventListener("keydown", e => {
-    if (e.key === "Escape" && !menu.hidden) {
-      e.stopPropagation();
-      menu.hidden = true;
-      $("save").focus();
-    }
-    if (e.target.matches("input,select")) return;
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    menu.hidden = false;
-    pngExport.preview();
-    const choices = [...menu.querySelectorAll("button:enabled")];
-    const i = choices.indexOf(document.activeElement);
-    const down = e.key === "ArrowDown";
-    choices[i < 0 ? (down ? 0 : choices.length-1) : (i + (down ? 1 : -1) + choices.length) % choices.length]?.focus();
-  });
-  document.addEventListener("focusin", e => {
-    if (!menu.hidden && !e.target.closest("#downloads")) menu.hidden = true;
-  });
   const pick = $("pick");
   pick.addEventListener("dragenter", () => pick.classList.add("dragging"));
   pick.addEventListener("dragleave", e => {

@@ -100,7 +100,7 @@ function resetResult() {
   clearVectorSheet();
   resetModelTools();
   model = null;
-  mapGuides.clear();
+  mapGuides.clear();placeSheet.clear();districts.clear();routes.clear();
   circulation.invalidate();climateUI.update();
   $("scaleBar").hidden=true;
   topoCache = null;
@@ -108,7 +108,7 @@ function resetResult() {
   $("stats").textContent = "陆地 " + landPercent + "%　·　调整后点击生成";
   $("coords").textContent = "";
   $("save").disabled = true;
-  $("menu").hidden = true;
+  exportMenu.close();
 }
 function autoMode() {
   let n = 0,
@@ -265,6 +265,7 @@ function setMode() {
   }
   classify();
 }
+const launchReview=location.hash==="#transport";
 function loadImage(url, name, project = null, autostart = false) {
   const id = ++readID,
     im = new Image();
@@ -405,7 +406,7 @@ function run(job="full",region=null) {
     dirtyMap = false;pendingEdits.clear();
     applyMask(model.mask);
     $("ratio").textContent = "生成后陆地 " + landPercent + "%　·　新增湖盆 " + model.created + " 处";
-    document.querySelectorAll("#menu button").forEach((b) => (b.disabled = false));
+    exportMenu.refresh();
     if (pane === "design") {
       $("visible").checked = false;
       repaint();
@@ -435,6 +436,15 @@ function run(job="full",region=null) {
           : "局部岸线较复杂，建议调整网格精度后检查。",
         6500,
       );
+    if(launchReview&&readID===1&&label==="海岬群岛 · 示例.png"&&!routes.has()&&!districts.has()&&pane==="atlas"){
+      const autosave=$("autoSave").checked;
+      $("autoSave").checked=false;
+      try{
+        switchPane("districts");$("daExample").click();
+        routeReview.open();switchPane("routes");$("rtExample").click();hint("");
+        $("panelScroll").scrollTop=0;
+      }finally{$("autoSave").checked=autosave;}
+    }
   };
   worker.onerror = (e) => {
     if(worker!==activeJob)return;
@@ -506,6 +516,10 @@ function paint(c, type) {
   b.putImageData(data, 0, 0);
 }
 function show(t) {
+  showBase(t);
+  routes.refresh();placeSheet.refresh();
+}
+function showBase(t) {
   if(t==="climate"&&!model?.link)t="rain";
   if (!model && !["mask", "source"].includes(t)) {
     hint("确认海陆后，先点击“生成地形与河流”。");
@@ -513,6 +527,7 @@ function show(t) {
   }
   hideVectorSheet();
   tab = t;
+  if(t!=="political")districts.clear();
   mapGuides.refresh();
   circulation.sync();
   stage.classList.toggle("eco-view",t==="biome");
@@ -521,6 +536,7 @@ function show(t) {
   if (t === "topo") preferTopo = true;
   else if (["relief", "elev", "rain", "biome", "temp"].includes(t)) preferTopo = false;
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+  if(t==="political"){districts.refresh();drawLines();return;}
   if(t==="climate"){
     climateUI.paintComparison(canvas);drawLines();$("legend").innerHTML=climateUI.legend();return;
   }

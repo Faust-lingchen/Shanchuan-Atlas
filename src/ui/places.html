@@ -1,0 +1,72 @@
+<div id="places" class="studio" hidden>
+  <div class="pnNav" role="group" aria-label="地名与图层">
+    <button data-place-view="edit">地名标注</button><button data-place-view="index">名录 <span id="pnTotal">0</span></button><button data-place-view="stack">图层</button>
+  </div>
+  <div id="pnEditor">
+    <section>
+      <h2><span id="pnTitle">新建地名</span><button id="pnDemo" hidden>加载示例</button><button id="pnNew">＋ 新建</button></h2>
+      <div id="pnKinds"></div>
+      <label class="pnField">名称<input id="pnName" type="text" maxlength="48" placeholder="输入地名"></label>
+      <label class="pnField">副名<input id="pnAlias" type="text" maxlength="60" placeholder="外文或别名（可选）"></label>
+      <div id="pnEditButtons" class="row buttons" hidden><button id="pnMove">重新定位</button><button id="pnCopy">复制</button><button id="pnDelete">删除</button></div>
+      <button class="action" id="pnPlace">在图上放置</button>
+      <p id="pnHint" role="status"></p>
+      <div class="row buttons pnUtility"><button id="pnUndo">撤销</button><button id="pnRedo">重做</button><button id="pnAuto">自动避让</button></div>
+    </section>
+    <section id="pnStyle">
+      <h2>文字样式<button id="pnResetStyle">恢复预设</button></h2>
+      <div class="row"><label for="pnFont">字体</label><select id="pnFont"><option value="serif">宋体 · Times New Roman</option><option value="sans">黑体 · Arial</option><option value="kai">楷体 · Georgia</option></select></div>
+      <label class="pnField">本机字体<input id="pnFamily" type="text" maxlength="48" placeholder="可选，未安装时用上方字体" title="填写已安装字体的家族名，工程和 SVG 只记录名称"></label>
+      <div class="row" id="pnSymbolRow"><label for="pnSymbol">点符号</label><select id="pnSymbol"></select></div>
+      <label class="pnContrast"><input type="checkbox" id="pnContrast">根据字色自动选深浅描边</label>
+      <div class="row pnColors"><label>字色<input type="color" id="pnColor"></label><label>描边<input type="color" id="pnHalo"></label><label><input type="checkbox" id="pnBold">加粗</label></div>
+      <details id="pnLibrary"><summary>我的样式预设</summary>
+        <select id="pnPreset" aria-label="样式预设"></select>
+        <div class="row buttons"><button id="pnPresetApply">应用到当前地名</button><button id="pnPresetRemove">删除预设</button></div>
+        <input id="pnPresetName" type="text" placeholder="预设名称，如省会城市" maxlength="24" aria-label="预设名称">
+        <div class="row buttons"><button id="pnPresetSave">保存当前样式为预设</button></div>
+      </details>
+      <div id="pnPens"></div>
+      <div class="row"><label for="pnMin">显示层级</label><select id="pnMin"><option value="0">始终显示</option><option value="1">100% 及以上</option><option value="1.5">150% 及以上</option><option value="2">200% 及以上</option><option value="4">400% 及以上</option></select></div>
+      <label id="pnPeakRow"><input type="checkbox" id="pnPeak">附加模拟海拔</label>
+      <label id="pnSnapRow"><input type="checkbox" id="pnSnap"><span id="pnSnapLabel">放置时沿附近河道排字</span></label>
+    </section>
+  </div>
+  <div id="pnIndex" hidden>
+    <section>
+      <h2>地名名录<button id="pnImport">导入已命名河道</button><button id="pnAdd">＋ 新建</button></h2>
+      <div id="pnSaved" hidden tabindex="-1" role="status" aria-live="polite">
+        <strong id="pnSavedText"></strong>
+        <span id="pnSavedDetail"></span>
+      </div>
+      <input type="text" id="pnQuery" placeholder="搜索名称或副名" aria-label="搜索地名">
+      <div class="row"><label for="pnFilter">分类</label><select id="pnFilter"><option value="">全部类别</option></select></div>
+      <div class="row buttons"><button id="pnAll">全选结果</button><button id="pnNone">取消选择</button></div>
+      <div id="pnBulk" hidden>
+        <div class="row buttons"><button id="pnShow">显示</button><button id="pnHide">隐藏</button><button id="pnRemove">删除</button></div>
+        <div class="row"><label>统一字色<input type="color" id="pnTint" value="#233944"></label><button id="pnApplyTint">应用到选中项</button></div>
+      </div>
+      <div id="pnRows"></div>
+      <p id="pnSummary"></p>
+      <div class="row buttons"><button id="pnListUndo">撤销</button><button id="pnListRedo">重做</button></div>
+    </section>
+  </div>
+  <div id="pnStack" hidden>
+    <section>
+      <h2>叠加图层<button id="pnLayersReset">重置图层</button></h2>
+      <div id="pnLayers"></div>
+      <p>从上到下叠放。拖动左侧手柄排序，点名称设置透明度与混合模式。锁定可防止编辑。专题图层还需开启对应视图和开关。</p>
+    </section>
+    <div id="pnBase"></div>
+  </div>
+  <section class="pnOutput">
+    <h2>地名图层<label><input id="pnVisible" type="checkbox" checked>显示</label></h2>
+    <p>显示当前缩放层级的地名。</p>
+  </section>
+  <section id="pnExchange">
+    <h2>地名表</h2>
+    <input type="file" id="pnFile" hidden accept=".csv,.json,text/csv,application/json">
+    <button class="action" id="pnImportFile">追加地名 CSV / JSON</button>
+    <p>CSV 至少填写 name、x、y 三列。坐标从左上角起，向右、向下以底图像素计。导入后可撤销。</p>
+  </section>
+</div>

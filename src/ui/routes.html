@@ -1,0 +1,234 @@
+<div id="routes" class="studio" hidden>
+  <div class="pnNav" role="group" aria-label="交通底图">
+    <button data-route-base="political">政区图</button><button data-route-base="topo">等高线</button><button data-route-base="relief">地形</button>
+  </div>
+  <section id="rbDesk" hidden>
+    <h2>公路网生成<button id="rbExit">返回编辑</button></h2>
+    <div id="rbSetup">
+      <div id="rbModes" role="group" aria-label="规划方式"><button id="rbNetwork">城际路网</button><button id="rbRing">城市环线</button></div>
+      <div class="rbBar"><b id="rbCount"></b><button id="rbSample">示例城镇</button><button id="rbClear">清空</button></div>
+      <div id="rbPins"></div>
+      <p id="rbTip"></p>
+      <div id="rbCircle" hidden>
+        <label>目标半径<input id="rbRadius" type="number" min="0.01" step="any" value="30" aria-label="环线半径（公里）"> km</label>
+        <p id="rbRadiusTip"></p>
+      </div>
+      <details id="rbPlaces"><summary>从城市和港口中选择</summary>
+        <input type="search" id="rbSearch" placeholder="搜索名称或别名" aria-label="搜索城市和港口">
+        <div id="rbCities"></div>
+      </details>
+      <label><input type="checkbox" id="rbReuse" checked><span id="rbReuseText">优先沿用可见公路</span></label>
+      <details id="rbAccess"><summary>比选接入口</summary><div id="rbGates"></div></details>
+      <label id="rbAltBox">备用通道<select id="rbBackup"><option value="0">不增设</option><option value="1">最多 1 条</option><option value="2">最多 2 条</option></select></label>
+      <label><input type="checkbox" id="rbWet">允许新路跨水</label>
+      <button class="rbMain" id="rbStart">生成候选路网</button>
+      <p>按里程、坡度、爬升及水系比较走向。允许跨水时，桥梁需另行标注。</p>
+    </div>
+    <div id="rbBusy" hidden><b id="rbProgress" role="status"></b><progress id="rbMeter"></progress><button id="rbCancel">停止计算</button></div>
+    <div id="rbResults" hidden>
+      <div class="rbBar"><button id="rbBack">重新选点</button><button id="rbFit">查看全网</button></div>
+      <div id="rbTotals">
+        <b id="rbGroups"></b>
+        <div><span>新建公路</span><span>沿用公路</span></div>
+        <div><strong id="rbKm"></strong><strong id="rbOld"></strong></div>
+      </div>
+      <div class="rbBar" id="rbChoice"><b id="rbSelected"></b><button id="rbAll">全选</button><button id="rbNone">全不选</button></div>
+      <div id="rbRows"></div>
+      <div id="rbInfo" hidden></div>
+      <div id="rbEdit">
+        <div class="rbBar"><b>调整走向</b><button id="rbZoom">定位</button><button id="rbReset">还原</button></div>
+        <div id="rbProfiles"></div>
+        <div id="rbStats"></div>
+        <label>道路等级<select id="rbGrade"></select></label>
+        <p>双击路段加点，拖动白点调整曲线。点击其他候选路可切换。</p>
+      </div>
+      <div id="rbNotice" role="status"></div>
+      <button class="rbMain" id="rbApply">应用已选</button>
+    </div>
+  </section>
+  <section id="rqDesk" hidden>
+    <h2>路网寻路<button id="rqExit">返回编辑</button></h2>
+    <div id="rqMode" class="rqPair" role="group" aria-label="选择交通方式">
+      <button data-travel="road">公路</button><button data-travel="rail">铁路</button>
+    </div>
+    <div id="rqStops">
+      <div class="rqStop">
+        <button id="rqA" title="重新选起点"><b>A</b><span>选择起点</span></button>
+        <select id="rqLineA" aria-label="起点接入线路" hidden></select>
+      </div>
+      <div class="rqStop">
+        <button id="rqB" title="重新选终点"><b>B</b><span>选择终点</span></button>
+        <select id="rqLineB" aria-label="终点接入线路" hidden></select>
+      </div>
+      <button id="rqSwap" title="交换起终点" aria-label="交换起终点"><svg viewBox="0 0 20 20"><path d="M6 17V3m-4 4 4-4 4 4m4-4v14m-4-4 4 4 4-4"/></svg></button>
+    </div>
+    <details id="rqPlaces">
+      <summary>从城市或港口选择</summary>
+      <input id="rqSearch" type="search" aria-label="搜索城市或港口" placeholder="搜索名称或别名">
+      <div id="rqCities"></div>
+    </details>
+    <div id="rqHint" role="status"></div>
+    <div id="rqResult" hidden>
+      <div class="rqSummary">
+        <span>最短里程</span><strong id="rqTotal"></strong>
+        <div id="rqExtra"></div>
+      </div>
+      <div id="rqStepTitle">行程分段<span id="rqCount"></span></div>
+      <div id="rqSteps"></div>
+    </div>
+    <div id="rqBad" hidden>
+      <strong>起终点尚未连通</strong>
+      <div id="rqReason"></div>
+      <button id="rqInspect">打开路网检查</button>
+    </div>
+    <div class="rqPair"><button id="rqFit">查看全程</button><button id="rqClear">清空选点</button></div>
+    <button id="rqExample" hidden>试算示例路线</button>
+    <p id="rqHelp">仅沿可见的同类线路双向通行。距路网的直线距离单列，里程只计入实际走过的路段。</p>
+  </section>
+
+  <section id="rnDesk" hidden>
+    <h2>路网检查<button id="rnExit">返回编辑</button></h2>
+    <button id="rnReturn" hidden>返回寻路并重算</button>
+    <div class="rnOptions">
+      <select id="rnKind" aria-label="检查线路类型"><option value="all">公路与铁路</option><option value="road">仅公路</option><option value="rail">仅铁路</option></select>
+      <label>缺口范围<select id="rnRadius" title="距另一条同类线路的最大距离，按地图网格计算">
+        <option value="1">1 格</option><option value="4" selected>4 格</option><option value="8">8 格</option><option value="16">16 格</option>
+      </select></label>
+    </div>
+    <div id="rnSummary" role="status"></div>
+    <label class="rnShow"><input type="checkbox" id="rnOther" checked>地图同时显示其他分类</label>
+    <div id="rnTypes" role="group" aria-label="检查分类"></div>
+    <div id="rnCard" hidden>
+      <div class="rnRow">
+        <strong id="rnTitle"></strong><button id="rnFocus">地图定位</button>
+      </div>
+      <div id="rnNames"></div>
+      <div id="rnDescription"></div>
+      <div id="rnActions">
+        <button id="rnEdit">编辑线路</button><button id="rnConnect">预览接通</button>
+      </div>
+    </div>
+    <div id="rnEmpty" hidden></div>
+    <div id="rnPage" class="rnRow">
+      <span id="rnCount"></span><button id="rnPrev" aria-label="上一页">‹</button><button id="rnNext" aria-label="下一页">›</button>
+    </div>
+    <div id="rnList"></div>
+    <div class="rnRow rnFoot"><button id="rnAll">查看全网</button><button id="rnUndo">撤销</button><button id="rnRedo">重做</button></div>
+    <button id="rnExample" hidden>＋ 加入练习支线</button>
+    <p id="rnHelp">只检查可见的公路和铁路。两种路网分别计数。点击分类后，从列表或地图选择位置。</p>
+  </section>
+
+  <section id="rtDesk">
+    <h2>交通网络 <span id="rtFormat"></span></h2>
+    <div class="rqTools">
+      <button id="rbOpen" title="选择城市，按地形生成候选公路网">
+        <svg viewBox="0 0 20 20"><path d="M5 14 9 6l6 8H5"/><circle cx="4" cy="15" r="2.3"/><circle cx="9" cy="5" r="2.3"/><circle cx="16" cy="15" r="2.3"/></svg>生成路网</button>
+      <button id="rqOpen" title="沿已有公路或铁路查询最短里程">
+        <svg viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.3"/><path d="M6.5 5H13a2.5 2.5 0 0 1 0 5H7a2.5 2.5 0 0 0 0 5h6.5"/><circle cx="16" cy="15" r="2.3"/></svg>路网寻路</button>
+      <button id="rnOpen" title="查找未接端点、交点和独立路网">
+        <svg viewBox="0 0 20 20"><path d="M5 5l5 5 5-5m-5 5v5"/><circle cx="4" cy="4" r="2.5"/><circle cx="16" cy="4" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>路网检查</button>
+    </div>
+    <div id="rtKinds" role="group" aria-label="新建线路">
+      <button data-route-kind="road" title="新建公路（1）"><i class="rt-road"></i>公路</button>
+      <button data-route-kind="rail" title="新建铁路（2）"><i class="rt-rail"></i>铁路</button>
+      <button data-route-kind="sea" title="新建航线（3）"><i class="rt-sea"></i>航线</button>
+    </div>
+    <div id="rtMethod" class="row buttons" role="group" aria-label="路线绘制方式">
+      <button id="rtPoint" title="逐点单击添加节点"><svg viewBox="0 0 20 16"><path d="m3 12 6-9 8 7"/><circle cx="3" cy="12" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="17" cy="10" r="2"/></svg>逐点绘制</button>
+      <button id="rtBrush" title="按住拖画，松手生成节点（B）"><svg viewBox="0 0 20 16"><path d="M2 14c4-1 0-6 6-6l3 3c0 4-4 4-9 3Zm6-6 8-7q3-1 2 2l-7 8"/></svg>画笔绘制 <kbd>B</kbd></button>
+    </div>
+    <div id="rtAssistBar">
+      <button id="rtPlanOpen" title="根据原线和地形试算贴线、缓坡、短程三种走向">
+        <svg viewBox="0 0 24 20"><path d="M1 16l6-10 4 6 5-10 7 14M2 18c1-3 10 0 11-4 1-3-5-1-3-5"/></svg>地形选线
+      </button>
+      <label><input id="rtPlanAuto" type="checkbox">画完自动比选</label>
+    </div>
+    <div id="rtPrecision" hidden>
+      <span id="rtPrecisionLabel">节点密度</span>
+      <div id="rtDensity" class="buttons" role="group" aria-label="自动节点密度">
+        <button data-density="sparse">精简</button><button data-density="normal">适中</button><button data-density="fine">细致</button>
+      </div>
+    </div>
+    <div class="row buttons"><button id="rtEdit" title="选择与编辑节点（V）">选择</button><button id="rtPan" title="拖动画布（空格）">平移</button><button id="rtUndo" title="撤销（Ctrl+Z）">撤销</button><button id="rtRedo" title="重做（Ctrl+Y）">重做</button></div>
+    <div id="rtTools" hidden>
+      <div id="rtPlan" hidden>
+        <div class="rpTitle">地形选线<button id="rpProfile" aria-pressed="false" title="切换当前方案的沿线地形分析">沿线剖面</button><button id="rpClose" title="退出比选，保留原线">退出</button></div>
+        <div id="rpName"></div>
+        <div class="rpOptions">
+          <label>范围<select id="rpRange" title="围绕原线搜索的近似半径">
+            <option value="8">窄</option><option value="24" selected>中</option><option value="64">宽</option>
+          </select></label>
+          <label><input type="checkbox" id="rpWet">允许跨水</label>
+        </div>
+        <div class="rpHead"><span>方案</span><span>里程</span><span>最大坡度</span><span>跨河</span><span>跨水</span></div>
+        <div id="rpChoices" role="group" aria-label="选择线路方案"></div>
+        <div id="rpDetails" aria-live="polite"></div>
+        <div id="rpNote" role="status"></div>
+        <div id="rpPins">
+          <div><span id="rpPinCount"></span><button id="rpClear">清除自选</button></div>
+          <p>点击原线上的白点设为必经点，再点取消。绿色为固定点，金色为自选点。</p>
+        </div>
+        <div class="rpConfirm"><button id="rpCancel">保留原线</button><button id="rpApply">应用方案</button></div>
+        <p class="rpCaption">里程和跨水长度以 km 计，跨河按次数计。坡度按地表估算。虚线为原线，实线为当前方案。</p>
+      </div>
+      <div id="rtActions" role="group" aria-label="编辑选中线路">
+        <button data-segment="extend" title="从任一端点拖画，延长原线路"><svg viewBox="0 0 24 20"><circle cx="4" cy="15" r="2"/><path d="M6 15C15 15 7 5 17 5M17 1l4 4-4 4"/></svg>续画</button>
+        <button data-segment="redraw" title="在两个节点之间重新画一段"><svg viewBox="0 0 24 20"><circle cx="3" cy="14" r="2"/><circle cx="21" cy="14" r="2"/><path d="M4 12C9-1 15-1 20 12"/><path d="M7 14h10" stroke-dasharray="2 3"/></svg>重绘</button>
+        <button data-segment="split" title="点击中间节点拆成两条"><svg viewBox="0 0 24 20"><path d="M2 15l6-4m8-2 6-4M15 1 9 19"/><circle cx="8" cy="11" r="1.6"/><circle cx="16" cy="9" r="1.6"/></svg>拆分</button>
+        <button data-segment="join" title="合并端点相接的同类线路"><svg viewBox="0 0 24 20"><path d="M1 3c7 0 6 7 12 7h9M1 17c7 0 6-7 12-7m5-4 4 4-4 4"/></svg>合并</button>
+        <button data-segment="box" title="框选多个节点，或按 Shift 逐个加选"><svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" stroke-dasharray="3 3" rx="2"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="8" r="1.6"/></svg>框选</button>
+      </div>
+      <div id="rtSections" role="group" aria-label="标记桥隧">
+        <button data-section="bridge" title="沿当前线路选取一段桥梁"><svg viewBox="0 0 24 18"><path d="M2 7h20M5 4v10m14-10v10M6 13c2-6 10-6 12 0M2 16h5m10 0h5"/></svg>桥梁</button>
+        <button data-section="tunnel" title="沿当前线路选取一段隧道"><svg viewBox="0 0 24 18"><path d="M3 15v-4a9 9 0 0 1 18 0v4M7 15v-4a5 5 0 0 1 10 0v4M1 15h7m8 0h7"/></svg>隧道</button>
+        <button data-section="plain" title="将选中区间恢复为普通路段">清除标记</button>
+      </div>
+      <select id="rtJoinChoice" aria-label="选择待合并线路" hidden></select>
+      <div id="rtChange" hidden>
+        <div id="rtCompare"></div>
+        <div class="buttons row"><button id="rtDiscard">取消</button><button id="rtApply">应用修改</button></div>
+      </div>
+    </div>
+    <p id="rtHint" aria-live="polite"></p>
+    <button id="rtCancelInk" hidden>取消画笔　Esc</button>
+    <div id="rtDraftBox" class="row buttons" hidden><button id="rtBack">退一点</button><button id="rtCancel">取消</button><button id="rtFinish">完成绘制</button></div>
+    <div class="rtPair"><label><input type="checkbox" id="rtSnap" checked>吸附城市与节点</label><label><input type="checkbox" id="rtVisible" checked>显示线路</label></div>
+    <div class="rtPair"><label title="放大后仅保留城市与港口小标记，导出时保留原样"><input type="checkbox" id="rtCompact" checked>放大时精简地名和政区标注</label></div>
+    <button id="rtExample" class="action" hidden>体验海岬群岛交通示例</button>
+  </section>
+  <section id="rtProps" hidden>
+    <h2 id="rtTitle">当前线路</h2>
+    <div class="row rtIdentity"><input type="text" id="rtName" maxlength="52" aria-label="线路名称" placeholder="线路名称"><input type="color" id="rtColor" aria-label="线路颜色"></div>
+    <div class="row"><label for="rtType">类别</label><select id="rtType"><option value="road">公路</option><option value="rail">铁路</option><option value="sea">航线</option></select>
+    <label><input type="checkbox" id="rtLabel">标注名称</label></div>
+    <div class="row rtGradeLine">
+      <label id="rtGradeName" for="rtGrade">等级</label>
+      <select id="rtGrade" aria-label="线路等级和图式"></select>
+      <div id="rtSwatch" aria-hidden="true"></div>
+    </div>
+    <div class="row rtRefLine">
+      <label for="rtRef">编号</label><input type="text" id="rtRef" maxlength="12" placeholder="如 G25" autocomplete="off">
+      <label title="在地图与导出图件中显示线路编号"><input id="rtBadge" type="checkbox">号牌</label>
+    </div>
+    <label class="slider" id="rtBadgeSlider" title="沿起点至终点移动号牌，最左端为自动选位">号牌位置<output id="rtBadgeVal">自动</output><input id="rtBadgePos" type="range" min="0" max="99" step="1" value="0"></label>
+    <div class="row buttons" id="rtCurve">
+      <button id="rtSmooth" aria-pressed="true" title="平滑穿过每一个节点">平滑曲线</button>
+      <button id="rtStraight" aria-pressed="false" title="用直线连接每一个节点">折线</button>
+      <button id="rtCorner" disabled title="选中中间节点后可让此处保留折角">设为折角</button>
+    </div>
+    <label class="slider">线宽<output id="rtWidthRead">2.4</output><input id="rtWidth" type="range" min="0.6" max="7" value="2.4" step="0.2"></label>
+    <div class="rtMetric"><div>线路长度<strong id="rtLength"></strong></div><div>节点<strong id="rtNodes"></strong></div></div>
+    <details id="rtWorks" hidden>
+      <summary id="rtWorkCount"></summary>
+      <div id="rtWorkList"></div>
+    </details>
+    <button id="rtSurvey" aria-pressed="false" hidden><svg viewBox="0 0 20 18" width="17" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 14 7 5l3 5 3-8 6 12Z"/></svg>沿线地形分析</button>
+    <div id="rtOps" class="row buttons"><button id="rtNodeRemove" title="移除选中节点（Delete）">删节点</button><button id="rtFocus">定位</button><button id="rtRemove">删除线路</button></div>
+  </section>
+  <section>
+    <h2>线路名录 <span id="rtTotal"></span></h2>
+    <input type="search" id="rtQuery" placeholder="查找名称、编号或等级" aria-label="查找线路">
+    <div id="rtList"></div>
+  </section>
+</div>
+

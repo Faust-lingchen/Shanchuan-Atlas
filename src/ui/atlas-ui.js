@@ -66,7 +66,7 @@ function drawPlateLegend(b,d) {
     75,
     16,
   );
-  text("山川图志  /  SHANCHUAN ATLAS   4.3", 28, 100, 12);
+  text("山川图志  /  SHANCHUAN ATLAS   4.4", 28, 100, 12);
   b.fillStyle = "#c8d2c9";
   b.fillRect(300, 23, 1, 76);
   const colors=seaColors(d.cfg),swatches=colors.length?colors:[d.theme.water[1]];
@@ -174,8 +174,6 @@ $("topoReset").onclick = () => {
   loadTopo();
   refreshTopo();
 };
-$("plateDownload").onclick = () => topoSave("plate");
-$("isoDownload").onclick = () => topoSave("iso");
 for (let o of $("topoStep").options) {
   const n = o.textContent;
   o.value = n;
