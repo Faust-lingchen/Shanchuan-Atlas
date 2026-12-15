@@ -4,26 +4,42 @@
 
 Turn a coastline sketch into a map of a fictional world. Shanchuan Atlas generates terrain, rivers, precipitation and biomes. Trace a river back to its headwaters, compare January and July temperatures, or plot two routes across a mountain range to find the lower pass.
 
-**[Download the offline app (v4.9.0)](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0.html)** · [User guide](GUIDE.en.md) · [Walkthrough](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.9.0/Shanchuan-Atlas-v4.9.0-Demo.mp4) · [Release notes](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases)
+**[Download v4.10.0 in English](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.en.html)** · [中文版](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.html) · [Video](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0-Demo.mp4) · [Guide](GUIDE.en.md) · [Changes](CHANGELOG.md)
+
+## New in 4.10.0
+
+When an older political map leaves a strip of unassigned land along a new coast, open **Regions → Colour map import**. Owners expand into gaps on connected land. Choose a background color if needed and limit the range to 4, 12, 32 or 64 cells. Inspect the yellow overlay before replacing your regions.
+
+![Yellow marks newly filled land on the coast and inland](assets/import-changes.png)
+
+- **[Import older maps](GUIDE.en.md#fill-gaps-on-import)**. Preserve intentional blank areas by turning off the fill. Islands with no known owner stay empty.
+- **[River boundaries](GUIDE.en.md#virtual-seal)**. Repaint occupied regions, check short gaps, test temporary barriers and click to switch banks. Drag a box to limit edits.
+- **Political layers**. Style countries and provinces separately. Arrange curved labels per map style, check overlaps, lock territory and transfer multiple regions.
+- **Terrain**. Adjust mountains, plateaus, plains and erosion in one place. Hover for explanations and compare two presets on the same base map.
+- **Two offline editions**. The [English example](dist/Shanchuan-Atlas-v4.10.0.en.html#districts) and [Chinese example](dist/Shanchuan-Atlas-v4.10.0.html#districts) share one project format.
+
+![Countries and provinces on the same map](assets/district-layers.png)
+
+## Transport
 
 ![Preview of new and alternate road links](assets/route-growth.png)
 
-**v4.9.0** · Draw curved roads over vector districts or select 2–8 sites to compare access points and add shortcuts. Plan a closed ring road around a location of your choice. Preview and edit each proposed link before saving.
+Draw curved roads over vector districts or select 2–8 sites to compare access points and add shortcuts. Plan a closed ring road around a location of your choice. Preview and edit each proposed link before saving.
 
-After the Cape Archipelago loads, open **交通 → 体验海岬群岛交通示例 → 生成路网**. Choose **示例城镇** for intercity roads or **城市环线 → 示例中心** for a ring road.
+After the Cape Islands loads, open **Routes → Try the Cape Islands network → Build network**. Choose **Sample towns** for intercity roads or **Ring road → Example centre** for a ring road.
 
-[![Cape Archipelago roads, railways and shipping lanes](assets/transport.png)](assets/transport.svg)
+[![Cape Islands roads, railways and shipping lanes](assets/transport.png)](assets/transport.svg)
 
 ## Quick start
 
-Open the downloaded HTML file in desktop Chrome or Edge. The app runs offline and starts with a fictional map of the Cape Archipelago (海岬群岛). **The interface is in Simplified Chinese.** The Chinese labels below match the controls in the app.
+Open the downloaded HTML file in desktop Chrome or Edge. The app runs offline and starts with a fictional map of the Cape Islands. The English and Chinese editions share the same project format. Choose **Export map → Save project** before switching editions, then open the JSON in **Base**.
 
-1. **Load a coastline.** Drop a PNG, JPG or WebP into **底图** (Base map). Check **海陆** (Land and sea) and check that the land appears white. You can also open a project JSON file here.
-2. **Generate the map.** Set the seed and geographic bounds, then click **生成地形与河流** (Generate terrain and rivers). Choose land and ocean colors in **等高** (Contours). Explore wind, currents and climate in **模拟** (Simulation).
-3. **Edit and measure.** Reshape terrain in **精修** (Sculpt), move river nodes or draw tributaries in **河道** (Rivers), and inspect basins and elevation profiles in **测绘** (Survey).
-4. **Draw borders and label the map.** In **政区** (Districts), click **＋ 建国** to draw a country, press R to drag a shared border, or preview a political map import. Use **地名** (Place names) to add cities, ports, mountains and bodies of water.
+1. **Load a coastline.** Drop a PNG, JPG or WebP into **Base**. Check **Mask** and check that the land appears white. You can also open a project JSON file here.
+2. **Generate the map.** Set the seed and geographic bounds, then click **Generate terrain and rivers**. Choose land and ocean colors in **Lines**. Explore wind, currents and climate in **Climate**.
+3. **Edit and measure.** Reshape terrain in **Sculpt**, move river nodes or draw tributaries in **Water**, and inspect basins and elevation profiles in **Survey**.
+4. **Draw borders and label the map.** In **Regions**, click **+ Country** to draw a country, press R to drag a shared border, or preview a political map import. Use **Places** to add cities, ports, mountains and bodies of water.
 
-**To keep editing later**, choose **导出地图 → 保存工程** (Export map → Save project) and keep the JSON file. **To share the map**, choose **当前视图** (Current view) for a full-map PNG or export SVG layers for use in a vector editor.
+**To keep editing later**, choose **Export map → Save project** and keep the JSON file. **To share the map**, choose **Current view** for a full-map PNG or export SVG layers for use in a vector editor.
 
 ## Map gallery
 
@@ -81,13 +97,13 @@ Both maps are centered on 22° N and use a 5 °C interval. In January, the 0 °C
 
 ### Surface winds and ocean currents
 
-Select **环流** (Circulation) to compare the annual mean, January and July. In this annual view, white arrows show near-surface winds. Orange marks warm currents, blue marks cold currents and teal marks transitions.
+Select **Flow** to compare the annual mean, January and July. In this annual view, white arrows show near-surface winds. Orange marks warm currents, blue marks cold currents and teal marks transitions.
 
-[![Annual mean wind and surface currents around the Cape Archipelago](assets/gallery/circulation.webp)](assets/gallery/circulation.webp)
+[![Annual mean wind and surface currents around the Cape Islands](assets/gallery/circulation.webp)](assets/gallery/circulation.webp)
 
 ### Which route crosses the lower pass?
 
-The direct route between the two camps covers 808 km and climbs to 5,210 m. The eastern detour adds 278 km but lowers the highest point to 2,773 m. Both profiles use **测绘 → 沿线测量** (Survey → Measure route) with the map width set to 6,000 km.
+The direct route between the two camps covers 808 km and climbs to 5,210 m. The eastern detour adds 278 km but lowers the highest point to 2,773 m. Both profiles use **Survey → Measure path** with the map width set to 6,000 km.
 
 [![The 808 km crossing and the 1,086 km detour with their elevation profiles](assets/gallery/routes.webp)](assets/gallery/routes.webp)
 
@@ -95,7 +111,11 @@ The camp names and side-by-side layout were added for this comparison.
 
 ## Build from source
 
-Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.9.0.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
+Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.10.0.en.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
+
+### Localisation
+
+The build reads the Chinese UI source and applies the English catalogue in `src/locales/en.json` only to authored application content. Missing strings stop the build. English help and layout adjustments live in `src/locales/guide.en.html` and `src/locales/en.css`. There is no online translation service. Both editions run independently.
 
 ## Contributors
 
