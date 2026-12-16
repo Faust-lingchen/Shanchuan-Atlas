@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山川图志 4.10.0 · Shanchuan Atlas</title>
+<title>山川图志 4.11.0 · Shanchuan Atlas</title>
 <script>try{if(localStorage.getItem('azgaar-relief-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>/*STYLE*/</style>
 <header>
@@ -8,7 +8,7 @@
       <path d="M4 23A15 15 0 1 1 32 23M7 27Q18 38 29 27M2 24l11-15 11 15H2ZM19 17l4-6 11 13H24M9 15l4 2 3-3M13 28h10"/>
       <circle cx="18" cy="8" r="1.6" fill="currentColor" stroke="none"/>
     </svg>
-    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.10.0 · 地形与政区制图">4.10.0</span><span class="divider"></span>
+    <div class="brand">山川图志</div><span class="tag" title="山川图志 v4.11.0 · 政区导入向导">4.11.0</span><span class="divider"></span>
     <button class="iconBtn" id="drawerToggle" type="button" aria-label="收起属性面板" title="收起属性面板" aria-expanded="true" aria-controls="propertyPanel"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M16 9l-3 3 3 3"/></svg></button>
   </div>
   <div id="tabs" role="group" aria-label="地图视图"><button data-tab="relief" class="active">地形</button><button data-tab="topo">分层设色</button><button data-tab="political">政区图</button><button data-tab="biome">生态</button><button data-tab="rain">降水</button><button data-tab="temp">等温线</button><button data-tab="elev">高程</button><button data-tab="mask">海陆</button><button data-tab="source">原图</button></div>
@@ -389,7 +389,7 @@
   <progress id="pngMeter" max="100" value="0"></progress>
   <div class="pngSetting"><span id="pngCount" role="status"></span><button id="pngStop" type="button">取消导出</button></div>
 </dialog>
-<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.10.0 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="markGhost" hidden></div><dialog id="keyPopup" aria-labelledby="confirmTitle" aria-describedby="question"><h2 id="confirmTitle">确认操作</h2><p id="question"></p><form method="dialog" class="row buttons"><button value="no">取消</button><button value="yes">继续</button></form></dialog><div id="cursorRing" hidden></div><dialog id="guide" aria-labelledby="guideTitle"><div class="guideBar"><h2 id="guideTitle">山川图志 4.11.0 · 使用说明</h2><button class="iconBtn" id="close" aria-label="关闭" title="关闭"><svg aria-hidden="true" class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <!--GUIDE-BEGIN--><h2>对比地形预设</h2><p>打开「地形 → 对比地形预设」。点缩略图选择右图，左上角可选择当前地图或另一项已经算好的预设。拖动分界线对照同一位置，双击可居中。下方统计分别列出左右两幅图的平均陆地海拔、最高点和海拔至少 1,500 米的陆地比例。</p>
 <p>候选方案按当前底图、网格精度、种子、约束和锁区计算。对比使用统一的高程配色，省略河道和文字。点击「使用右侧预设」只会载入十项地形数值。请先保存当前工程，再决定是否重新生成。灰度高度图保留原始高程，因此停用预设对比。</p>
 <h2>地形与参数提示</h2><p>在左侧生成组打开地形，选预设后微调山脉、高原和平原。展开地质演化可调侵蚀和沉积。水系、气候与生态在自然组。点击组名可折叠工具。</p><p>鼠标停在参数上，或用键盘聚焦控件，即可查看影响和生效方式。点问号固定说明，再点一次或按 Esc 关闭。重新生成前请保存手改工程。</p>
@@ -409,7 +409,16 @@
 <p>点「框选编辑」，在地图上拖出矩形。画笔、擦除、填色、套索、多边形、推界、平滑和边界自然化只改框内。合并、删除和自动划分省州仍按完整政区操作。清除选框或离开「绘制」即可恢复全图编辑。</p>
 <p>V 选择、B 画笔、E 擦除、G 油漆桶、L 套索、P 多边形、I 吸管、R 推界、S 平滑、H 平移。Shift 加滚轮或方括号调整笔刷，按住空格平移。画笔和套索模式下右键吸取政区。多边形连续两点吸附到同一条河时沿河道连接。推界只改变相接的两个政区。Esc 取消，Ctrl+Z 撤销。</p>
 <p>在「政区」切换「国界」和「省界」，限制推界、平滑和画笔的范围。右键锁定领土，下属省州自动受保护，名称和颜色仍可改。按 M 或点「多选」，在地图或名录中选择同级政区。「转移至」改变省州的所属国家，「合并至」会移除来源国家并保留下属省州。查看金色改动范围后再应用，按 Ctrl+Z 可整批撤销。Esc 退出多选。</p>
-<p>在「政区 → 彩色政区图」导入 PNG 或 WebP。默认沿相连陆地补齐透明空白。若白底或海色被识别成国家，请在「空白底色」指定该颜色。选择补齐距离，再点「放大预览」检查黄色部分。没有已知归属的独立岛屿保持空白。需要保留留白时，请关闭「自动补齐空白陆地」。替换会重建政区和省州层级，可按 Ctrl+Z 撤销。</p>
+<p>从「政区 → 绘制」导入彩色政区图。向导会根据图像和已有政区，直接打开需要检查的步骤。底色不明时先看「底图」，国家数量减少时检查「地块」，换色或改界后在「国界」核对归属。如果没有待处理的差异，会直接进入「确认」。可点步骤名称返回，也可勾选「全部展开」查看所有可用工具。「应用到预览」只修改草稿。在「确认」中检查省州继承，尤其留意未对应的原国家及其省州。只有点击「替换政区」才写入工程。按 Ctrl+Z 可整次撤销。</p>
+<p>若多个国家在导入图中使用同一颜色，先完成配准，在「同色地块拆分」中点选分开的陆地，指定新国色。可将离岛与本土一起拆出，或改划到已拆出的国家。按原归属拆分只处理原归属明确、国色可用的地块。仅角点接触算作两块，相连的同色区域需要手工划界。</p>
+<p>若国色已变，在配准后打开「国家对应表」。先点上图的导入色块，再点下图的现有国家，或用下拉框指定。也可以把色块设为新国家。只有唯一同色的国家默认对应。高重合建议需要手动采用，应用后保留导入颜色。请先核对国家，再修正国界。</p>
+<p>工程原有省州时，默认保留同一国家内的省州和属性。点击「省州继承预览」对照边界。新划入有省州的国家的领土默认由国家直辖，可选择「就近划入相邻省州」。只沿新增陆地分配，不跨水域或国界。若国家未对应，相应省州将被移除。建议先保存工程。</p>
+<p>工程已有政区时，在导入预览中点「国界差异核查」。选择差异类别，点击地图或用左右方向键逐处定位。按国家对应表判定归属。省州按所属国家比较。修正后点「应用到预览」，再检查省州继承结果。更改导入选项会清除修正。</p>
+<p>导入彩色政区图后，点「配准旧图 → 自动匹配海岸」。程序对照两张图的陆地轮廓，估算平移、旋转和等比缩放。白底或海色不透明时，先核实候选颜色没有被国家使用，再设为空白。</p>
+<p>切换「匹配前」和「匹配后」，放大检查海角、离岛和狭窄海峡。重合率是两图重叠陆地占全部可见陆地并集的比例，不能判断内陆国界是否准确。「应用到预览」会采用当前看到的位置。检查补齐范围后再确认替换，按 Ctrl+Z 可撤销。</p>
+<p>若底图投影改变、海岸缺失或多个方向过于相似，请用控制点微调。自动匹配保留当前宽高比，无法修正局部拉伸。</p>
+<p>手动配准时，可拖动旧图并调整不透明度，用方向键逐格微调。点「添加控制点」，先点旧图上的海角，再点底图同一位置。一对可平移，两对以上还能计算旋转和缩放。点「按控制点对齐」，检查偏差后点「应用到预览」。最后核对补齐范围，再替换政区。</p>
+<p>在「政区 → 彩色政区图」导入 PNG 或 WebP。默认沿相连陆地补齐透明空白。若白底或海色被识别成国家，请在「空白底色」指定该颜色。选择补齐距离，再点「放大预览」检查黄色部分。没有已知归属的独立岛屿保持空白。需要保留留白时，请关闭「自动补齐空白陆地」。替换后可按 Ctrl+Z 整次撤销。</p>
 <p>在「整理边界与领土」检查飞地、补缝、调整边界或自动分省。先查看预览，再决定是否应用。带描边的政区图片可尝试智能识别，原有线条遮住的领土只能估算。需要精确保留纯色图的小国或走廊时选择「保留原色」。</p><p>在「政区 → 地图图式」选择国界线型。默认用双点划线表示国界、细虚线表示省界。海岸和湖岸保留水陆底色。放大时界线保持纤细，导出线宽按整图比例计算。设为 0 可隐藏所有界线。</p><p>在「政区」输入国家名称，点「创建并绘制」。逐点勾画范围，拖动顶点微调，点首点或「闭合填色」完成。画笔可以转移邻国的领土，打开「仅填空白领土」可保护已有边界。「整片」填满连续空地。选中国家后点「下属省州」细分国内区域。</p>
 <p>政区图与模型网格同精度，每个陆地格只归属一处。面积按测绘面板的图幅宽度和平面比例估算，国家统计含下属省州。导入平涂图片时透明区跳过，同色的飞地合并成一个国家。工程 JSON 保存完整层级与属性，纯色分区 PNG 按国家合并省州。需要保留省州、名称和锁定状态时，请下载完整工程 JSON。</p>
 <h2>统一导出</h2>
@@ -459,6 +468,11 @@
 <p>3. 鼠标滚轮缩放，按住拖动平移。点击百分比恢复全图。原图视图可叠加河流。导出当前视图会保留河流开关与线宽，输出完整画幅，透明河流和矢量河网可单独用于绘图软件。</p>
 <p>底图仅在本机处理。长边上限为 4096 像素，总像素上限约 1050 万。海陆图会保留识别出的内陆湖及新增湖盆，极小岛湖可能无法被网格采样。文字、国界和蓝色陆地区域可能需要预先清理。山脉位置、降水和流量均为模拟结果。工程文件只用于本工具，与 FMG 的 .map 存档格式不同。</p>
 <p>4. 在“约束”中选择图层，直接在地图上绘制，或逐层导入掩膜。河道请画连续细线到水边，程序会吸附至水文网格。过窄或断开的区域可能未被采样。低地会覆盖高原，山脊随后抬升，河道最后压低，增湿与减湿叠加时优先减湿。</p><p>5. “水系”里可以调节河宽渐变、河曲和分汊。构造带、侵蚀、积雪、季风和洋流均为简化模型。生成的内陆湖可由“新增湖盆上限”关闭。所有视图导出时隐藏约束标记。</p><p>6. 点“分层设色”或左侧“图式”，可切换设色和计曲线。标准分层采用 0、50、100、200、500、1000、1500、2000、3000、4000、5000 米等分界，也可直接按等高线分层。注记只放在空间足够的计曲线上。平滑只影响本视图，等高线与设色使用同一高程场。独立透明 PNG 和 SVG 导出始终绘制等高线，保留计曲线筛选与注记开关。海拔为模型估值，水色为示意水深。</p><details><summary>源码与许可 · Azgaar / Fantasy Map Generator</summary><p>采用上游自然地理模块，另写了底图解析、地形约束、渲染与导出部分。独立改编版，无需联网。</p><!--GUIDE-END--><!--LICENSE--></details></dialog>
+<!--DISTRICT-ALIGN-->
+<!--DISTRICT-DELTA-->
+<!--DISTRICT-SPLIT-->
+<!--DISTRICT-MATCH-->
+<!--DISTRICT-INHERIT-->
 <!--TERRAIN-COMPARE-->
 <script type="text/plain" id="rebuildEngine">/*REBUILD_WORKER*/</script>
 <script type="text/plain" id="climateEngine">/*CLIMATE_WORKER*/</script>

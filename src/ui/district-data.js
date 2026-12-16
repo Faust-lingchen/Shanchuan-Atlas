@@ -119,20 +119,26 @@ const districtData=(()=>{
   }
   // Only dominant solid colors become regions. Nearest-neighbor sampling avoids
   // introducing new colors at rescaled borders. No changes until user accepts.
-  async function importImage(file,W,H,land,policy="auto",exclude=[],background=""){
+  function clearBackground(bytes,background){
+    const c=parseInt(background.slice(1),16);
+    for(let i=0;i<bytes.length;i+=4)if(((bytes[i]<<16)|(bytes[i+1]<<8)|bytes[i+2])===c)bytes[i+3]=0;
+  }
+  async function importImage(file,W,H,land,policy="auto",exclude=[],background="",fit=null){
     if(!file||file.size>50*1024*1024||!/\.(png|webp)$/i.test(file.name))throw Error("请选择不超过 50 MB 的 PNG 或 WebP。");
     const pic=await createImageBitmap(file),canvas=document.createElement("canvas");
     const scaled=pic.width!==W||pic.height!==H;
     canvas.width=W;canvas.height=H;
     const g=canvas.getContext("2d",{willReadFrequently:true});g.imageSmoothingEnabled=false;
-    try{g.drawImage(pic,0,0,W,H);}finally{pic.close();}
+    // Sample the original file on every review. Uncovered pixels stay
+    // transparent and nearest-neighbour sampling keeps district colours exact.
+    try{
+      if(fit)g.setTransform(...districtFit.matrix(fit.t,W,H));
+      g.drawImage(pic,0,0,W,H);
+    }finally{pic.close();}
     const bytes=g.getImageData(0,0,W,H).data;
     canvas.width=canvas.height=0;
     const sea=districtImport.seaColor(bytes,land);
-    if(background){
-      const c=parseInt(background.slice(1),16);
-      for(let i=0;i<bytes.length;i+=4)if(((bytes[i]<<16)|(bytes[i+1]<<8)|bytes[i+2])===c)bytes[i+3]=0;
-    }
+    if(background)clearBackground(bytes,background);
     return {...districtImport.detect(bytes,W,H,land,policy,exclude),scaled,sea};
   }
   function demo(){
@@ -153,5 +159,5 @@ const districtData=(()=>{
     }
     return {items,grid};
   }
-  return {entry,style,colors,styles,read,serialize,pack,unpack,graph,analyze,importImage,demo};
+  return {entry,style,colors,styles,read,serialize,pack,unpack,graph,analyze,importImage,clearBackground,demo};
 })();

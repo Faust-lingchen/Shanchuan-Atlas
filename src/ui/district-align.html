@@ -1,0 +1,67 @@
+<dialog id="daRegister" aria-labelledby="rgTitle" aria-describedby="rgHelp">
+  <header>
+    <div><h2 id="rgTitle">政区图配准</h2><div id="rgSize"></div></div>
+    <button id="rgClose" aria-label="关闭" title="关闭">×</button>
+  </header>
+  <div id="rgMain">
+    <div id="rgArt">
+      <div id="rgTools">
+        <button id="rgMove" aria-pressed="true">移动旧图</button>
+        <button id="rgPick" aria-pressed="false">添加控制点</button>
+        <button id="rgPan" aria-pressed="false">平移视图</button>
+        <div class="rgZoom">
+          <button id="rgOut" aria-label="缩小">−</button>
+          <button id="rgFit" title="适应窗口">100%</button>
+          <button id="rgIn" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div id="rgFrame">
+        <canvas id="rgCanvas" tabindex="0" aria-label="旧政区图和地形叠加预览"></canvas>
+        <div id="rgBadge" aria-live="polite"></div>
+        <div id="rgLegend"><span>旧图</span><span>底图海岸线</span></div>
+      </div>
+      <div id="rgBlend"><label for="rgOpacity">旧图不透明度</label>
+        <input type="range" id="rgOpacity" min="0" max="100" value="65"><output for="rgOpacity" id="rgPct">65%</output>
+        <label><input type="checkbox" id="rgShore" checked>描出海岸</label>
+      </div>
+    </div>
+    <div id="rgSide">
+      <section id="rgAutoBox">
+        <button id="rgAuto">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4M7 12l2.5-5 1.8 3 1.7-1"/>
+          </svg>自动匹配海岸
+        </button>
+        <p id="rgAutoTip" role="status"></p>
+        <button id="rgKey" hidden></button>
+        <div id="rgMatch" hidden>
+          <div class="rgMeasure"><span>陆地重合率</span><strong id="rgScores"></strong></div>
+          <div class="rgSwitch">
+            <button id="rgBefore" aria-pressed="false">匹配前</button>
+            <button id="rgAfter" aria-pressed="true">匹配后</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="rgLine"><h3>手动调整</h3><button id="rgReset">重置变换</button></div>
+        <div class="rgNums">
+          <label>水平位移（格）<input type="number" id="rgX" step="any"></label>
+          <label>垂直位移（格）<input type="number" id="rgY" step="any"></label>
+          <label>宽度（%）<input type="number" id="rgW" min="1" max="2000" step="any"></label>
+          <label>高度（%）<input type="number" id="rgH" min="1" max="2000" step="any"></label>
+          <label>顺时针旋转（°）<input type="number" id="rgA" min="-180" max="180" step="any"></label>
+          <label><input type="checkbox" id="rgLock" checked>锁定比例</label>
+        </div>
+        <p id="rgHelp">拖动旧图，方向键微调一格。滚轮缩放视图，按住空格拖动查看。</p>
+      </section>
+      <section id="rgPairs">
+        <div class="rgLine"><h3>控制点配准</h3><button id="rgClear">清空点对</button></div>
+        <p>先点旧图地标，再点底图对应位置。一对可平移，两对以上还可旋转和缩放。尽量选相距较远的海角。</p>
+        <div id="rgList"></div>
+        <div id="rgResults"></div>
+        <button id="rgSolve">按控制点对齐</button>
+      </section>
+    </div>
+  </div>
+  <footer><div id="rgStatus" role="status"></div><button id="rgStop" hidden>停止匹配</button><button id="rgCancel">取消</button><button id="rgApply">应用到预览</button></footer>
+</dialog>

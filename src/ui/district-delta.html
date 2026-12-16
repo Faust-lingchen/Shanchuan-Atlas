@@ -1,0 +1,48 @@
+<dialog id="daDelta" aria-labelledby="ddTitle">
+  <header><div><h2 id="ddTitle">国界差异核查</h2><span id="ddTotal"></span></div><button id="ddClose" aria-label="关闭">×</button></header>
+  <div id="ddMain">
+    <div id="ddLeft">
+      <div id="ddTools">
+        <div class="ddGroup">
+          <button id="ddOld">现有政区</button><button id="ddNew">导入结果</button><button id="ddHighlight">高亮差异</button>
+        </div>
+        <div class="ddGroup">
+          <button id="ddMinus" aria-label="缩小">−</button><button id="ddFit">全图</button><button id="ddPlus" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div id="ddFrame"><canvas id="ddCanvas" tabindex="0" aria-label="点击高亮地块定位差异，滚轮缩放，拖动查看"></canvas>
+        <div id="ddNotice" role="status"></div>
+      </div>
+      <div id="ddMapInfo"><span>点击差异地块定位，滚轮缩放，拖动平移</span><strong id="ddZoom"></strong></div>
+    </div>
+    <aside id="ddSide">
+      <section>
+        <div class="ddLine"><h3>按差异筛选</h3><button id="ddAll">全部类别</button></div>
+        <div id="ddKinds">
+          <button id="ddK1"><span>归属变化</span><b></b></button>
+          <button id="ddK2"><span>新增着色</span><b></b></button>
+          <button id="ddK3"><span>变为空白</span><b></b></button>
+          <button id="ddK4"><span>国色待核</span><b></b></button>
+        </div>
+        <p>按国家比较，忽略省界。颜色无法唯一对应时，请核对国色。</p>
+      </section>
+      <section id="ddDetail">
+        <div class="ddLine"><h3 id="ddKind"></h3><span id="ddIndex"></span></div>
+        <div class="ddGroup"><button id="ddPrev">上一处</button><button id="ddLocate">定位此处</button><button id="ddNext">下一处</button></div>
+        <p id="ddSize"></p>
+        <div class="ddOwner"><span>原归属</span><i></i><b id="ddFrom"></b></div>
+        <div class="ddOwner"><span>导入后</span><i></i><b id="ddTo"></b></div>
+        <label for="ddChoice">此处采用</label>
+        <select id="ddChoice"></select>
+        <div class="ddGroup"><button id="ddKeep">保留原归属</button><button id="ddRevert">恢复导入</button></div>
+        <p id="ddReason"></p>
+      </section>
+      <section id="ddBatch">
+        <button id="ddKeepAll">保留全部已匹配区域的原归属</button>
+        <p>仅处理「归属变化」，保留其他类别的选择。</p>
+        <button id="ddClear">清除全部修正</button>
+      </section>
+    </aside>
+  </div>
+  <footer><div id="ddStatus" role="status"></div><div class="ddGroup"><button id="ddCancel">取消</button><button id="ddApply">应用到预览</button></div></footer>
+</dialog>

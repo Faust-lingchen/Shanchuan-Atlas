@@ -9,7 +9,7 @@ try {
   await p.context().setOffline(true);
   const ev=(fn,arg)=>p.evaluate(fn,arg),click=selector=>p.click(selector);
   const open=async(language="")=>{
-    await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0"+language+".html",import.meta.url).href);
+    await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+language+".html",import.meta.url).href);
     await p.waitForFunction(()=>!!model&&!worker,null,{timeout:90000});
     await ev(()=>{
       $("autoSave").checked=false;clearTimeout(saveTimer);hint("");

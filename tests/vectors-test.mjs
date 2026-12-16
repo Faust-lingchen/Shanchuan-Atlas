@@ -8,7 +8,7 @@ try{
 const p=await browser.newPage({viewport:{width:1520,height:950}});
 p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
 p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,450))});
-await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html',import.meta.url).href);
+await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
 await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap);
 await p.click('[data-tab="topo"]');
 await p.waitForSelector('#vectorSheet svg',{timeout:7500});

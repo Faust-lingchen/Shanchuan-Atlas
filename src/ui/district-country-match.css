@@ -1,0 +1,76 @@
+#districts #daMatch{margin-top:9px;border-color:var(--tint-edge);color:var(--link);width:100%;background:var(--tint)}
+#districts #daMatchInfo{font-size:12px;line-height:1.55;margin:5px 0;color:var(--soft)}
+#districts #daMatchInfo[data-alert=true]{color:var(--gold-text)}
+#daCountries{width:min(1480px,96vw);height:min(1040px,94dvh);max-height:97dvh;max-width:98vw;overflow:hidden;background:var(--bar);padding:0;font-size:13px;line-height:1.45;color:var(--ink)}
+#daCountries[open]{display:flex;flex-direction:column}
+#daCountries :is(header,footer),#daCountries header div,.cmCaption,.cmBar,#cmActions,#cmFilter,#cmList button{display:flex;align-items:center;gap:8px}
+#daCountries :is(header,footer),.cmCaption,.cmBar{justify-content:space-between}
+#daCountries :is(header,footer){position:static;height:auto;min-height:54px;flex:none;padding:9px 16px;background:var(--bar);white-space:normal;border-bottom:1px solid var(--line)}
+#daCountries header div{flex-wrap:wrap;gap:3px 16px}
+#daCountries footer{border:0;border-top:1px solid var(--line)}
+#daCountries footer .cmBar{flex:none}
+#daCountries h2{font-size:17px;margin:0;color:var(--ink);line-height:1.4}
+#daCountries :is(button,select,input[type=search]){line-height:1.35;font-size:13px;min-height:32px;color:var(--ink);white-space:normal;font-weight:500;padding:5px 10px;border:1px solid var(--edge)}
+#daCountries button:disabled{opacity:.5;cursor:default}
+#daCountries button:not(:disabled):hover{border-color:var(--accent)}
+#daCountries header #cmZoom{gap:3px;flex:none;margin-left:auto}
+#daCountries #cmZoom button{min-width:30px;padding:4px 6px;font-variant-numeric:tabular-nums}
+#daCountries #cmFit{min-width:58px}
+#daCountries #cmClose{border:none;font-size:22px;line-height:1}
+#daCountries #cmApply{background:var(--accent);color:var(--on);font-weight:650;border-color:transparent}
+#cmSummary,#cmStatus,#cmHint,#cmMethod,#cmCard label,#cmList small,#cmScore,.cmCaption span{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+#cmMain{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;flex:1}
+#cmMaps{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0}
+.cmSheet{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.cmCaption{padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bar);min-width:0}
+.cmCaption b{font-size:13px;flex:none}
+.cmCaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmMap{position:relative;min-width:0;min-height:0;background:#193d51;overflow:hidden}
+.cmMap>:is(svg,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmMap svg{touch-action:none;user-select:none}
+.cmMap [data-ih]{stroke:#122f42;stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+.cmMap [data-ih]:not(.cmChosen){fill-opacity:.64}
+.cmMap [data-ih].cmChosen{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 1px 3px #0e253ba8)}
+.cmMap [data-ih]:hover{stroke:#ffe98d;stroke-width:2.3;fill-opacity:1}
+#cmSide{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+#cmCard{background:linear-gradient(130deg,var(--tint),transparent);padding:15px 16px 10px;border-bottom:1px solid var(--line)}
+#cmCard label{display:block;margin:10px 0 4px}
+#cmColour{display:flex;align-items:center;gap:8px;font-size:15px}
+#cmSide i{display:inline-block;background:var(--swatch);border-radius:4px;box-shadow:inset 0 0 0 1px #16262c28;width:19px;height:19px;flex:none}
+#daCountries #cmPick{width:100%;max-width:none;padding-right:24px;white-space:nowrap;text-overflow:ellipsis}
+#cmScore{margin:8px 0}
+#cmScore strong{color:var(--link);font-size:15px}
+#cmHint{margin:7px 0 0;line-height:1.5}
+#daCountries [data-alert=true]{color:var(--gold-text)}
+#cmActions,#cmFilter{padding:11px 12px 0}
+#cmFilter{padding-bottom:10px}
+#cmFilter input[type=search]{min-width:0;flex:1;border-radius:6px;background:var(--field);max-width:none}
+#cmFilter input::placeholder{color:var(--soft);opacity:.87}
+#cmFilter select{padding-right:24px;max-width:45%}
+#cmBatch{flex:1}
+#cmSuggest{width:100%;overflow-wrap:anywhere}
+#cmList{min-height:124px;overflow:auto;flex:1;padding:6px 10px;border-top:1px solid var(--line)}
+#cmList button{width:100%;min-width:0;min-height:48px;margin:0 0 4px;background:transparent;border-color:transparent;text-align:left}
+#cmList button>span{min-width:0;display:block;flex:1}
+#cmList b,#cmList small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cmList em{font-size:12px;color:var(--soft);font-style:normal;text-align:right;flex:none}
+#cmList em[data-alert=true]{color:var(--gold-text)}
+#daCountries #cmSuggest,#daCountries #cmBatch:not(:disabled),#cmList button[aria-pressed=true]{background:var(--tint);color:var(--link);border-color:var(--tint-edge)}
+@media(max-height:770px){#cmCard{padding:9px 12px}#cmCard label{margin-top:5px}#cmScore{margin:5px 0}#cmActions,#cmFilter{padding-top:7px}}
+@media(max-width:1050px){#cmMain{grid-template-columns:minmax(0,1fr) 316px}#cmCard{padding:9px 11px}#cmSide :is(button,input[type=search],select){font-size:12px}.cmCaption{padding:6px 9px}}
+@media(max-width:750px){
+ #cmMain{grid-template-columns:minmax(0,1fr);grid-template-rows:49% 51%}
+ #cmSide{display:block;border-left:none}
+ #cmMaps{min-width:0}
+ #cmList{overflow:visible}
+ #daCountries :is(header,footer){min-height:46px;padding:6px 9px}
+ #daCountries footer .cmBar{max-width:52%;gap:4px}
+ #daCountries footer button{font-size:12px;padding-inline:7px}
+ #daCountries header #cmZoom{gap:1px}
+ #daCountries #cmZoom button{min-width:23px;padding-inline:3px;font-size:12px}
+ #daCountries #cmClose{padding-inline:3px}
+ #daCountries #cmZoom #cmFit{min-width:47px}
+ #cmStatus{line-height:1.3}
+ .cmCaption{padding:3px 8px}
+ .cmCaption b{font-size:12px}
+}

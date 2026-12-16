@@ -7,7 +7,7 @@ const p=await b.newPage({viewport:{width:1520,height:860},acceptDownloads:true})
 const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:5000}),wait=ms=>p.waitForTimeout(ms);
 const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:50000});
   await ev(()=>{$('autoSave').checked=false;clearTimeout(saveTimer);});
 

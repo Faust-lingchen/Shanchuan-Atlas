@@ -18,7 +18,7 @@ async function file(id){
 }
 try{
   await p.context().setOffline(true);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
   await ready();await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer)});
   await click("[data-pane=districts]");await click("#daLayerExample");
   const old=await ev(()=>districts.settings());

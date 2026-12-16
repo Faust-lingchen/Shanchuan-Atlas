@@ -4,9 +4,26 @@
 
 用一张海陆轮廓图绘制虚构世界。山川图志能生成山脉、河网、降水和生态分区。你可以沿河谷修改河道，对照一月和七月的等温线，或画两条路线，看看哪条更容易翻过山脊。
 
-**[下载中文版 v4.10.0](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.html)** · [English app](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.en.html) · [操作演示](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0-Demo.mp4) · [操作指南](GUIDE.md) · [更新日志](CHANGELOG.md)
+[下载中文版](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.html) · [English](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.en.html) · [操作指南](GUIDE.md) · [演示视频](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0-Demo.mp4) · [正式版与源码](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.11.0) · [更新日志](CHANGELOG.md)
 
-## 4.10.0 正式版
+## 4.11.0 政区导入与省州继承
+
+如果你重画了国界，或给国家换了颜色，可以把新图导回原工程，沿用原有国名和省州。先保存工程 JSON，再从「政区 → 绘制」导入彩色政区图。[导入向导](GUIDE.md#政区导入向导)会直接打开需要核对的步骤。
+
+用「政区 → 体验多省政区图」载入海岬群岛，切回「绘制」，再任选一张练习图试试。
+
+| 导入的图片 | 可以怎么处理 |
+| --- | --- |
+| [白色海洋的地图](assets/registration-white.png) | 在「底图」中确认白色没有被国家使用，再设为空白。旧图位置不准时可自动匹配海岸。 |
+| [两国共用黄色](assets/split-example.png) | 在「地块」中按原归属拆分。5 个色块组还原为 6 国，20 个省州的边界都能保留。 |
+| [国家交换颜色](assets/country-match-example.png) | 在「国界」中打开国家对应表，采用高重合建议，核对新旧国名。 |
+| [边界变化](assets/border-example.png) | 逐处检查 7 处变化。进入「确认」查看 12 个原样保留和 8 个边界调整的省州。 |
+
+![选中青屿公国的本土与离岛](assets/split-areas.png)
+
+「应用到预览」只更新草稿。检查结果后点击「替换政区」，可按 Ctrl+Z 整次撤销。相连且同色的两个国家仍需手工划界。
+
+## 政区绘制与地形工具
 
 把旧政区图放到新海岸线上时，常会出现一圈空白。打开「政区 → 彩色政区图」导入图片，程序会从已有政区向相连的空白陆地扩展。白底或海色可手动指定，补齐范围可限定在 4、12、32 或 64 格内。点「放大预览」检查黄色地块，确认后替换。
 
@@ -16,7 +33,7 @@
 - **[沿河划界](GUIDE.md#虚拟封口)**　用油漆桶替换已填色的地块，检查短缺口，临时试封后点另一岸切换预览。框选可限制编辑范围。
 - **分层政区图**　国家和省州可分别调整颜色、界线和名称。按图式排字、拖动弧形国名、检查重叠。支持领土锁定和多选转移。
 - **地形工作台**　山脉、高原、平原与侵蚀集中设置。悬停查看参数说明，用同一张底图并排比较预设。
-- **中英文离线程序**　[中文示例](dist/Shanchuan-Atlas-v4.10.0.html#districts) 和 [英文示例](dist/Shanchuan-Atlas-v4.10.0.en.html#districts) 共用工程格式。
+- **中英文离线程序**　[中文示例](dist/Shanchuan-Atlas-v4.11.0.html#districts) 和 [英文示例](dist/Shanchuan-Atlas-v4.11.0.en.html#districts) 共用工程格式。
 
 ![同一张地图中的国家与省州](assets/district-layers.png)
 
@@ -111,7 +128,7 @@
 
 ## 从源码构建
 
-使用 Node.js 24 或更高版本，在仓库根目录执行 `node build.mjs`。生成的 [HTML 文件](dist/Shanchuan-Atlas-v4.10.0.html) 可独立运行。另见[测试与打包](GUIDE.md#测试与打包)。
+使用 Node.js 24 或更高版本，在仓库根目录执行 `node build.mjs`。生成的 [HTML 文件](dist/Shanchuan-Atlas-v4.11.0.html) 可独立运行。另见[测试与打包](GUIDE.md#测试与打包)。
 
 ## 贡献者
 

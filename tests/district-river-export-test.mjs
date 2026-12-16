@@ -15,7 +15,7 @@ try{
     await view("letter");
   };
   await p.context().setOffline(true);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.en.html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.en.html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:90000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
   // The fork of two real channels at the eastern edge of the sample province.

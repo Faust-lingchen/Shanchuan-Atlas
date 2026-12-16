@@ -1,0 +1,62 @@
+#daProvincePanel{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+#districts #daProvincePanel label{margin:0;font-size:13px}
+#districts #daProvincePanel p{margin:7px 0;font-size:12px;line-height:1.6}
+#districts #daProvincePanel button{width:100%;background:var(--tint);color:var(--link);border:1px solid var(--tint-edge);margin:8px 0 0}
+#districts #daProvinceWarn{color:var(--gold-text)}
+#daInheritance{width:min(1460px,96vw);height:min(920px,93dvh);max-height:97dvh;max-width:98vw;padding:0;background:var(--bar);color:var(--ink);line-height:1.5;overflow:hidden;font-size:13px}
+#daInheritance[open]{display:flex;flex-direction:column}
+#daInheritance :is(header,footer),#daInheritance header div,.ihBar,.ihGroup,#daInheritance label,#ihStats,#ihList button{display:flex;align-items:center;gap:8px}
+#daInheritance :is(header,footer),.ihBar,#ihList button{justify-content:space-between}
+#daInheritance :is(header,footer){position:static;flex:none;height:auto;min-height:54px;padding:10px 16px;white-space:normal;background:var(--bar);border-bottom:1px solid var(--line)}
+#daInheritance footer{border-bottom:none;border-top:1px solid var(--line)}
+#daInheritance header div,.ihBar{flex-wrap:wrap}
+#daInheritance h2{font-size:17px;font-weight:650;color:var(--ink);margin:0 6px 0 0;line-height:1.4}
+#daInheritance :is(button,select,input[type=search]){font-size:13px;line-height:1.4;padding:5px 10px;min-height:32px;border:1px solid var(--edge);color:var(--ink);white-space:normal;font-weight:500}
+#daInheritance button:not(:disabled):hover{border-color:var(--accent)}
+#daInheritance button[aria-pressed=true]{background:var(--tint);border-color:var(--tint-edge);color:var(--link)}
+#daInheritance button:disabled{opacity:.5}
+#daInheritance #ihApply{font-weight:650;background:var(--accent);color:var(--on);border-color:transparent}
+#daInheritance #ihClose{border:0;font-size:21px;line-height:1}
+#ihMain{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 354px}
+#ihLeft,#ihSide{min-width:0;min-height:0;display:flex;flex-direction:column}
+.ihBar{padding:10px 14px}
+#ihFit{min-width:67px}
+#ihMap{display:grid;place-items:center;flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;background:#193d51}
+#ihMap>:is(canvas,svg){position:absolute;inset:0;max-width:none;width:100%;height:100%;object-fit:contain;touch-action:none}
+#ihMap svg [data-ih]{stroke:#1d374b99;stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#ihMap svg [data-ih].selected{stroke:#13202d;stroke-width:2.5;fill:#fffced}
+#ihMap [data-changes]{pointer-events:none}
+#ihSide{border-left:1px solid var(--line);background:var(--bar)}
+#ihTop{padding:12px 13px;border-bottom:1px solid var(--line)}
+#ihStats{margin-bottom:13px;gap:5px}
+#ihStats div{flex:1;text-align:center;font-size:12px;color:var(--soft);border:1px solid var(--line);background:var(--field);border-radius:7px;padding:7px 1px}
+#ihStats strong{display:block;color:var(--link);font-size:18px;font-variant-numeric:tabular-nums}
+#ihTop p,#ihList small,#ihSummary,#ihNote,#ihLocate{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+#ihTop p{margin:7px 0 11px}
+#ihTop input[type=search]{background:var(--field);border-radius:6px;flex:1;min-width:0;max-width:none;width:auto}
+#ihTop select{max-width:45%;padding-right:26px}
+#ihList{padding:6px 10px;overflow:auto;overscroll-behavior:contain;flex:1}
+#ihList button{width:100%;text-align:left;min-height:54px;margin-bottom:4px;border:1px solid transparent;background:transparent}
+#ihList button>span{min-width:0;overflow-wrap:anywhere}
+#ihList b,#ihList small{display:block}
+#ihList button>span+span{text-align:right;flex-shrink:0;font-size:12px}
+#ihList [data-kind=adjusted] span+span{color:var(--link)}
+#ihList :is([data-kind=empty],[data-kind=missing]) span+span{color:var(--gold-text)}
+#daInheritance footer .ihGroup{flex:none}
+@media(max-width:1000px){#ihMain{grid-template-columns:minmax(0,1fr) 306px}.ihBar{padding:7px 9px}.ihGroup{gap:4px}}
+@media(max-width:750px){
+ #ihMain{grid-template-columns:minmax(0,1fr);grid-template-rows:47% 53%}
+ #daInheritance :is(header,footer){padding:7px 9px}
+ #daInheritance header div{gap:1px 9px}
+ #daInheritance :is(button,select){font-size:12px;padding:5px 7px}
+ #ihSide{border-left:none;overflow:auto;display:block}
+ #ihTop{padding:7px 10px}
+ #ihStats{margin-bottom:7px}
+ #ihStats div{padding:2px}
+ #ihList{overflow:visible}
+ #ihLocate{display:none}
+ #ihTop p{margin:4px 0 6px}
+ #daInheritance footer .ihGroup{max-width:52%}
+ #ihNote{line-height:1.35}
+}
+#ihTop input[type=search]::placeholder{color:var(--soft);opacity:.86}

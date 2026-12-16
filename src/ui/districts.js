@@ -269,7 +269,7 @@ const districts=(()=>{
   function reset(data){
     letter?.exit();letter?.restore(0,0);
     scope="auto";forgetSet();focusId=0;overview=null;paintLevel=-1;
-    clear();pending=null;sourceFile=null;batch=false;$("daBatch").textContent="批量命名";$("daBatch").setAttribute("aria-pressed",false);$("daBatchTip").hidden=true;edited=false;serial++;undo=[];redo=[];poly=[];pen=null;drawingNew=false;
+    clear();dropImport();batch=false;$("daBatch").textContent="批量命名";$("daBatch").setAttribute("aria-pressed",false);$("daBatchTip").hidden=true;edited=false;serial++;undo=[];redo=[];poly=[];pen=null;drawingNew=false;
     try{({items,grid}=D.read(data));}catch{items=[];grid=null;hint("政区数据无效，已跳过该图层。");}
     style=D.style(data?.style);view="edit";mode="select";
     active=items.some(o=>o.id===data?.active)?data.active:items[0]?.id||0;
@@ -286,6 +286,7 @@ const districts=(()=>{
   function invalidate(){
     clearBucket(true);
     shape=null;analysis=null;stored=null;art=null;
+    if(pending?.src&&pending.land===mask){pending.overlap=null;refreshInheritance();}
     if(focusId&&(!items.some(o=>o.id===focusId&&!o.parent)||!bounds(focusId))){
       restoreView();if(model&&tab==="political")applyZoom();
     }
@@ -520,7 +521,7 @@ const districts=(()=>{
     box.clear();restoreView(false);forgetSet();scope="auto";
     if(batch)batchView(false);
     remember(snapshot());items=data.items;grid=data.grid;active=items[0].id;
-    pending=null;sourceFile=null;$("daReview").hidden=true;mode="select";view="edit";$("daQuery").value="";
+    dropImport();$("daReview").hidden=true;mode="select";view="edit";$("daQuery").value="";
     syncStyle();complete();$("panelScroll").scrollTop=0;
   }
   function ordered(){
@@ -1297,12 +1298,32 @@ const districts=(()=>{
     }
     download(new Blob([placeFiles.csv(body)],{type:"text/csv;charset=utf-8"}),"district-statistics.csv");
   }
-  let sourceFile=null,exclude=[];
+  let sourceFile=null,exclude=[],alignment=null;
+  const wizard=districtWizard();
+  function dropImport(){
+    wizard.reset();
+    districtSplitPanel.close();districtMatchPanel.close();districtInheritPanel.close();districtDeltaPanel.close();districtAlign.close();$("daAlign").disabled=false;pending=null;sourceFile=null;alignment=null;exclude=[];
+    $("daAlign").hidden=$("daAligned").hidden=true;
+  }
+  async function alignImport(){
+    if(!sourceFile||!live())return;
+    const token=serial,land=mask,file=sourceFile;
+    let pic;
+    try{
+      pic=await createImageBitmap(file);
+      if(token!==serial||land!==mask||sourceFile!==file||!live())return;
+      districtAlign.open({pic,W:w,H:h,land,meters:model?.meters,
+        blank:$("daBlank").value,initial:alignment,apply:next=>review(next,true)});
+    }catch(err){hint(err.message||"分区图读取失败。",5200);}
+    finally{pic?.close();}
+  }
   async function importFile(event){
     const file=$("daFile").files[0];$("daFile").value="";
     if(!file||!live())return;
-    pending=null;sourceFile=file;exclude=[];
-    $("daRetain").checked=$("daExtend").checked=$("daShowPatch").checked=true;
+    dropImport();sourceFile=file;
+    $("daAlign").hidden=file.size>50*1024*1024||!/\.(png|webp)$/i.test(file.name);
+    $("daGrow").checked=false;$("daAccept").disabled=false;
+    $("daInherit").checked=$("daRetain").checked=$("daExtend").checked=$("daShowPatch").checked=true;
     $("daReach").value="0";$("daBlank").value="";
     await review();
   }
@@ -1317,9 +1338,126 @@ const districts=(()=>{
     const {base,land}=pending,on=$("daExtend").checked;
     $("daReach").disabled=!on;
     const range=on?(+$("daReach").value||Infinity):0;
-    const {grid:out,filled,left}=districtImport.extend(base.grid,land,w,range);
-    const src={...base,grid:out,count:base.count+filled};
-    pending.src=src;pending.diff=filled?base.grid:null;
+    const {grid:out}=districtImport.extend(base.grid,land,w,range);
+    pending.candidate=out;
+    showImport(out,new Map());
+  }
+  function refreshCountryLinks(){
+    const p=pending;
+    p.links=districtCountryMatch(items,p.base.items,p.choices);
+    const l=p.links,show=!!grid&&items.some(o=>!o.parent);
+    $("daMatch").hidden=$("daMatchInfo").hidden=!show;
+    $("daRetainRow").hidden=!l.linked;
+    if(!show)return;
+    p.overlap??=districtCountryOverlap(items,grid,p.base.items,p.base.grid,mask);
+    const suspect=p.base.items.filter(t=>l.mode.get(t.id)==="auto"&&p.overlap.score(t.id,l.byNew[t.id])<.5).length;
+    const check=l.unmatched+suspect+l.conflicts.size;
+    $("daMatchInfo").dataset.alert=String(!!check);
+    $("daMatchInfo").textContent="已对应 "+l.linked+" / "+p.base.items.length+
+      (l.manual?" · "+"手动 "+l.manual:"")+(l.created?" · "+"新国家 "+l.created:"")+
+      (check?" · "+"需要核对 "+check:"");
+  }
+  function splitImport(){
+    if(!pending?.src||pending.land!==mask)return;
+    flushEntry();
+    const p=pending,raw=p.raw;
+    const scan=districtSplitScan(w,raw.grid,grid,items);
+    if(scan.fragmented)return hint("地块过多。请先清除旧界线或减少图片杂色。",5000);
+    if(!scan.rows.length)return hint("没有可拆分的地块。");
+    const links=districtCountryMatch(items,raw.items,p.choices);
+    districtSplitPanel.open({raw,scan,oldItems:items,links,changes:p.splits,edited:p.edits.size,
+      apply:(base,changes)=>{
+        if(p!==pending||p.land!==mask)return;
+        const keys=new Set(base.items.map(o=>o.color.toLowerCase()));
+        p.choices=new Map([...p.choices].filter(([c])=>keys.has(c)));
+        p.base=base;p.splits=changes;p.overlap=null;
+        applyExtension();
+      }
+    });
+  }
+  function matchImport(){
+    if(!pending?.src||pending.land!==mask||!grid)return;
+    flushEntry();refreshCountryLinks();
+    const p=pending;
+    districtMatchPanel.open({oldItems:items,previous:grid,items:p.base.items,next:p.base.grid,
+      choices:p.choices,overlap:p.overlap,edited:p.edits.size,apply:(choices,links)=>{
+        if(p!==pending||p.land!==mask)return;
+        const changed=p.base.items.some(t=>links.byNew[t.id]!==p.links.byNew[t.id]);
+        p.choices=choices;
+        if(changed&&p.edits.size)showImport(p.candidate,new Map());
+        else refreshInheritance();
+      }});
+  }
+  function checkImport(){
+    if(!pending||pending.land!==mask)return;
+    flushEntry();
+    const p=pending;
+    districtDeltaPanel.open({W:w,H:h,land:mask,oldItems:items,previous:grid||new Uint16Array(mask.length),
+      items:p.base.items,next:p.candidate,base:p.base.grid,links:p.links,saved:p.edits,prior:p.src.grid,
+      apply:(out,edits)=>{
+        if(p!==pending||p.land!==mask)return;
+        showImport(out,edits);
+      }
+    });
+  }
+  function calculateInheritance(extend){
+    return districtInheritance({W:w,land:mask,previous:grid,oldItems:items,next:pending.src.grid,
+      items:pending.src.items,links:pending.links,retain:$("daRetain").checked,extend});
+  }
+  function refreshInheritance(plan=null){
+    if(!pending?.src||pending.land!==mask)return;
+    refreshCountryLinks();
+    const available=!!grid&&items.some(o=>o.parent);
+    const on=available&&$("daInherit").checked;
+    const p=on?(plan||calculateInheritance($("daGrow").checked)):null;
+    pending.inheritance=p;
+    $("daProvincePanel").hidden=!available;
+    $("daProvinceOpen").hidden=!on;
+    $("daGrow").parentElement.hidden=!p?.acquired;
+    $("daAccept").disabled=!!p?.overflow||!!pending.links.conflicts.size;
+    wizard.update(pending,items,grid,p);
+    if(!available)return;
+    $("daProvinceSummary").textContent=p?
+      "保留省州 "+pretty(p.kept)+" / "+pretty(p.rows.length)+" · "+"边界调整 "+pretty(p.adjusted)+
+      (p.empty?" · "+"暂无辖地 "+pretty(p.empty):"")+
+      (p.acquired?" · "+"新增直辖 "+pretty(p.direct)+" 格":""):
+      "仅导入国家，原省州将全部移除。";
+    const warning=p?.overflow?"超过 512 个政区上限。请减少导入国色或关闭省州继承。":
+      p?.missing?pretty(p.missing)+" 个省州的国家未对应，替换时将移除。可在国家对应表中调整。":"";
+    $("daProvinceWarn").hidden=!warning;$("daProvinceWarn").textContent=warning;
+  }
+  function previewInheritance(){
+    if(!pending||pending.land!==mask)return;
+    flushEntry();refreshInheritance();
+    const p=pending;if(!p.inheritance)return;
+    districtInheritPanel.open({oldItems:items,previous:grid,initial:p.inheritance,
+      grow:$("daGrow").checked,calculate:calculateInheritance,apply:(grow,plan)=>{
+        if(p!==pending||p.land!==mask)return;
+        $("daGrow").checked=grow;refreshInheritance(plan);
+      }});
+  }
+  function showImport(out,edits){
+    const {base,land}=pending,on=$("daExtend").checked,range=+$("daReach").value||Infinity;
+    let filled=0,left=0,count=0,diff=base.grid;
+    if(edits.size)diff=out.slice();
+    for(let i=0;i<land.length;i++)if(land[i]){
+      if(!out[i])left++;
+      else{
+        count++;
+        if(!base.grid[i]&&out[i]===pending.candidate[i]){
+          filled++;if(edits.size)diff[i]=0;
+        }
+      }
+    }
+    const src={...base,grid:out,count};
+    pending.filled=filled;pending.left=left;
+    $("daSplitInfo").textContent=pending.splits.size?
+      "已拆出 "+(base.items.length-pending.raw.items.length)+" 个国家。重新识别会重置拆分。":
+      "同色的国家被合并时，可点选分开的陆地重新分组。";
+    pending.src=src;pending.diff=filled?diff:null;pending.edits=edits;
+    $("daDecisions").hidden=!edits.size;
+    $("daDecisions").textContent=edits.size?"已修正 "+pretty(edits.size)+" 处。重新配准或更改导入和补齐选项将清除修正。":"";
+    $("daCheckImport").hidden=!grid||!items.length;
     const vector=districtView.preview($("daPreview"),src.items,out,pending.diff);
     $("daShowPatch").parentElement.hidden=!filled;
     markExtensions();
@@ -1328,15 +1466,22 @@ const districts=(()=>{
     $("daReport").textContent=src.items.length+" 个国家 · "+pretty(area(src.count))+" km²"+(src.scaled?" · 已对齐底图尺寸":"")+
       (src.repair?" · 已修复 "+pretty(src.repair)+" 像素，过滤 "+pretty(src.merged)+" 种边缘色":" · 保留分区原色")+
       (!src.clean&&(src.suspicious||src.noisy)?"。检测到疑似旧界线，建议检查预览":"")+"。替换后可撤销。"+(vector?"":" 边缘过密，已改用栅格预览。")+
-      (items.length?" 替换将重建分区和省州层级。":"");
+      (items.length?" 替换会更新国家和辖区。":"");
+    refreshInheritance();
   }
-  async function review(){
+  async function review(fit=alignment,fromAlign=false){
     if(!sourceFile||!live())return;
-    const token=++serial,land=mask,background=$("daBlank").value,policy=$("daPolicy").value;
+    const token=++serial,land=mask,background=fromAlign?fit.blank:$("daBlank").value,policy=$("daPolicy").value;
     const previous=pending;
-    pending=null;$("daReview").hidden=true;
+    if(previous?.splits.size&&!confirm("重新配准或识别会清除本次同色拆分及国界修正，是否继续？")){
+      exclude=previous.exclude.slice();
+      $("daBlank").value=previous.background;$("daPolicy").value=previous.policy;
+      if(fromAlign)throw Error("已取消配准，保留原拆分。");
+      return;
+    }
+    pending=null;$("daReview").hidden=true;$("daAlign").disabled=true;
     try{
-      const src=await D.importImage(sourceFile,w,h,land,policy,exclude,background);
+      const src=await D.importImage(sourceFile,w,h,land,policy,exclude,background,fit);
       if(token!==serial||mask!==land||!live())return;
       const blank=$("daBlank"),chip=$("daBlankChip"),guess=$("daSeaGuess");
       const colors=src.items.map(o=>o.color);
@@ -1356,10 +1501,20 @@ const districts=(()=>{
         b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",exclude.includes(c)?"true":"false");b.textContent=exclude.includes(c)?"×":"";
         b.onclick=()=>{exclude=exclude.includes(c)?exclude.filter(t=>t!==c):exclude.concat(c);review();};controls.append(b);
       }
-      const shared=src.items.some(t=>items.some(o=>!o.parent&&o.color===t.color));
-      $("daRetainRow").hidden=!shared;
-      pending={base:src,land,background,policy,exclude:exclude.slice()};
+      // Preserve choices by RGB when alignment or cleanup reorders import ids.
+      // Never carry choices into a different source file.
+      const keys=new Set(src.items.map(t=>t.color.toLowerCase()));
+      const choices=new Map([...(previous?.choices||[])].filter(([c])=>keys.has(c)));
+      pending={raw:src,base:src,land,background,policy,exclude:exclude.slice(),choices,splits:new Map(),
+        step:previous?0:null,aligned:!!fit};
       applyExtension();$("daReview").hidden=false;
+      alignment=fit;
+      $("daAligned").hidden=!fit;
+      if(fit){
+        const {dx,dy,sx,sy,angle}=fit.t;
+        $("daAligned").textContent="已配准 · "+[dx,dy].map(a=>+a.toFixed(2)).join(", ")+" · "+
+          +(sx*100).toFixed(2)+"% × "+ +(sy*100).toFixed(2)+"% · "+ +angle.toFixed(2)+"°";
+      }
       $("daReview").scrollIntoView({block:"start"});
     }catch(err){
       if(token!==serial)return;
@@ -1369,8 +1524,10 @@ const districts=(()=>{
         $("daBlank").value=previous.background;$("daPolicy").value=previous.policy;
         $("daReview").hidden=false;
       }
+      if(fromAlign)throw err;
       hint(err.message||"分区图读取失败。",5200);
-    }
+      if(!previous&&!$("daAlign").hidden)$("daAlign").scrollIntoView({block:"center"});
+    }finally{if(token===serial)$("daAlign").disabled=false;}
   }
 
   function exportMask(){
@@ -1444,8 +1601,14 @@ const districts=(()=>{
     });
     districtPanel.init({focus:focusCountry,change:layerChange,mode:preset});
     installDesk();
+    wizard.init();
     $("daPolicy").onchange=()=>{exclude=[];review();};
     $("daBlank").onchange=()=>review();
+    $("daSplit").onclick=splitImport;
+    $("daMatch").onclick=matchImport;
+    $("daCheckImport").onclick=checkImport;
+    $("daProvinceOpen").onclick=previewInheritance;
+    for(const key of ["daInherit","daGrow","daRetain"])$(key).onchange=()=>refreshInheritance();
     $("daShowPatch").onchange=markExtensions;
     $("daExtend").onchange=$("daReach").onchange=applyExtension;
     $("daEnlarge").onclick=()=>{if(pending)desk.preview("导入预览",$("daPatchInfo").textContent+" · "+$("daReport").textContent,pending.src.items,pending.src.grid,pending.diff,[],null);};
@@ -1531,21 +1694,27 @@ const districts=(()=>{
     $("daOutput").onclick=()=>switchView("style");
     $("daImport").onclick=()=>{flushEntry();$("daFile").click();};
     $("daFile").onchange=importFile;
-    $("daReject").onclick=()=>{pending=null;sourceFile=null;serial++;$("daReview").hidden=true;};
+    $("daAlign").onclick=alignImport;
+    $("daReject").onclick=()=>{dropImport();serial++;$("daReview").hidden=true;};
     $("daAccept").onclick=()=>{
       if(items.some(t=>t.locked))return hint("替换会移除锁定政区，请先在名录解锁。");
       if(!pending||pending.land!==mask)return hint("底图已变化，请重新导入。");
       flushEntry();
-      if($("daRetain").checked&&!$("daRetainRow").hidden){
-        for(const t of pending.src.items){
-          const match=items.filter(o=>!o.parent&&o.color===t.color);
-          if(match.length!==1)continue;
-          const o=match[0];
-          if(!/^(?:\u653f\u533a|Regions?) [0-9]+$/.test(o.name))t.name=o.name;
-          t.alias=o.alias;t.note=o.note;t.stroke=o.stroke;
-        }
+      refreshCountryLinks();
+      if(pending.links.conflicts.size)return hint("请先处理对应冲突。");
+      if(pending.inheritance){
+        const plan=calculateInheritance($("daGrow").checked);
+        if(plan.overflow){refreshInheritance(plan);return;}
+        loadSet(plan);hint("已替换国家并保留省州 "+pretty(plan.kept)+" / "+pretty(plan.rows.length));
+        return;
       }
-      loadSet(pending.src);hint("已按颜色划分国家。可在名录中逐一命名。");
+      const keep=$("daRetain").checked;
+      const old=new Map(items.filter(o=>!o.parent).map(o=>[o.id,o]));
+      const imported=pending.src.items.map(t=>{
+        const o=old.get(pending.links.byNew[t.id]);
+        return keep&&o?{...o,id:t.id,color:t.color}:{...t};
+      });
+      loadSet({items:imported,grid:pending.src.grid});hint("已按颜色划分国家。可在名录中逐一命名。");
     };
     $("daBoxStart").onclick=()=>toggleBox();
     $("daBoxClear").onclick=()=>toggleBox(true);

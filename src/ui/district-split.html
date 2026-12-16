@@ -1,0 +1,30 @@
+<dialog id="daSplitDialog" aria-labelledby="spTitle">
+  <header>
+    <div><h2 id="spTitle">同色地块拆分</h2><span id="spSummary"></span></div>
+    <button id="spClose" aria-label="关闭">×</button>
+  </header>
+  <div id="spMain">
+    <div id="spLeft">
+      <div id="spTools">
+        <div class="spRow"><i id="spChip"></i><select id="spSource" aria-label="导入颜色"></select></div>
+        <div class="spRow"><button id="spOut" aria-label="缩小">−</button><button id="spFit" title="适应窗口">100%</button><button id="spIn" aria-label="放大">+</button></div>
+      </div>
+      <div id="spMap"></div>
+      <div id="spKey"><span>白线表示选中</span><span>点击多选 · 拖动平移 · 滚轮缩放</span></div>
+    </div>
+    <div id="spSide">
+      <div id="spCard">
+        <div class="spRow"><b id="spPicked"></b><button id="spClear">清空选择</button></div>
+        <div class="spRow"><select id="spGoal" aria-label="划入国家"></select><input id="spColour" type="color" aria-label="拆分后的国色" title="拆分后的国色"></div>
+        <button id="spAssign"></button>
+        <button id="spRelated" hidden></button>
+        <p id="spHint"></p>
+        <div class="spRow"><button id="spAuto">按原归属拆分</button><button id="spReset">还原该颜色</button></div>
+      </div>
+      <div id="spFilter"><b>连通地块</b><select id="spScope" aria-label="按拆分结果筛选"></select></div>
+      <div id="spList"></div>
+      <div id="spPages" class="spRow"><button id="spBack">上一页</button><span id="spPage"></span><button id="spNext">下一页</button></div>
+    </div>
+  </div>
+  <footer><span id="spStatus" role="status"></span><div class="spRow"><button id="spCancel">取消</button><button id="spApply">应用到预览</button></div></footer>
+</dialog>

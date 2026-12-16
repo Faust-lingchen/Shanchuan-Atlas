@@ -117,17 +117,22 @@ const ui = [
   ...["recognize","ui","ribbons","label-room","labels","label-ink","label-edit","contours","atlas-ui","vector-atlas","editor","studio"].map(uiPart),
   enginePart("ecotones"),enginePart("eco-blend"),
   ...["eco-panel","eco-svg","survey","sculpt","channels","records"].map(uiPart),
-  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("isotherms"),uiPart("geography"),uiPart("project-config"),uiPart("rebuild"),uiPart("png-codec"),uiPart("png-surface"),uiPart("png-export"),enginePart("eco-trace"),uiPart("district-import"),uiPart("district-layers"),uiPart("district-data"),uiPart("district-box"),uiPart("district-bucket"),uiPart("district-gaps"),uiPart("district-ops"),uiPart("place-art"),uiPart("district-borders"),uiPart("district-layouts"),uiPart("district-type"),uiPart("district-art"),uiPart("district-view"),uiPart("district-desk"),uiPart("district-policy"),uiPart("district-panel"),uiPart("district-check"),uiPart("district-lettering"),uiPart("districts"),uiPart("place-files"),uiPart("layer-panel"),uiPart("place-sheet"),uiPart("places"),uiPart("route-art"),uiPart("route-works"),uiPart("route-style"),uiPart("route-brush"),uiPart("route-segments"),uiPart("route-survey"),uiPart("route-review"),uiPart("route-search"),uiPart("route-planner"),uiPart("route-network"),uiPart("route-path"),uiPart("route-options"),uiPart("route-growth"),uiPart("routes").replace("// @include route-inspector",()=>uiPart("route-inspector")).replace("// @include route-query",()=>uiPart("route-query")).replace("// @include route-builder",()=>uiPart("route-builder")),uiPart("export-menu"),uiPart("actions"), uiPart("workbench"),uiPart("parameter-help"),enginePart("terrain-plate"),uiPart("terrain-compare"),uiPart("parameters")
+  sampler,read("src/circulation/overlay.js"), read("src/circulation/climate-ui.js"),uiPart("isotherms"),uiPart("geography"),uiPart("project-config"),uiPart("rebuild"),uiPart("png-codec"),uiPart("png-surface"),uiPart("png-export"),enginePart("eco-trace"),uiPart("district-import"),uiPart("district-wizard"),uiPart("district-fit"),uiPart("district-coast"),uiPart("district-align"),uiPart("district-delta"),uiPart("district-delta-panel"),uiPart("district-layers"),uiPart("district-data"),uiPart("district-country-match"),uiPart("district-split"),uiPart("district-split-panel"),uiPart("district-match-panel"),uiPart("district-inherit"),uiPart("district-inherit-panel"),uiPart("district-box"),uiPart("district-bucket"),uiPart("district-gaps"),uiPart("district-ops"),uiPart("place-art"),uiPart("district-borders"),uiPart("district-layouts"),uiPart("district-type"),uiPart("district-art"),uiPart("district-view"),uiPart("district-desk"),uiPart("district-policy"),uiPart("district-panel"),uiPart("district-check"),uiPart("district-lettering"),uiPart("districts"),uiPart("place-files"),uiPart("layer-panel"),uiPart("place-sheet"),uiPart("places"),uiPart("route-art"),uiPart("route-works"),uiPart("route-style"),uiPart("route-brush"),uiPart("route-segments"),uiPart("route-survey"),uiPart("route-review"),uiPart("route-search"),uiPart("route-planner"),uiPart("route-network"),uiPart("route-path"),uiPart("route-options"),uiPart("route-growth"),uiPart("routes").replace("// @include route-inspector",()=>uiPart("route-inspector")).replace("// @include route-query",()=>uiPart("route-query")).replace("// @include route-builder",()=>uiPart("route-builder")),uiPart("export-menu"),uiPart("actions"), uiPart("workbench"),uiPart("parameter-help"),enginePart("terrain-plate"),uiPart("terrain-compare"),uiPart("parameters")
 ].join("\n");
 for (const script of [ecologySVG,flowWorker,ui]) new Function(script);
 const style = ["style","studio","annotate","eco-panel","rebuild"].map(n=>read("src/ui/"+n+".css"))
-  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css"),read("src/ui/geography.css"),read("src/ui/png-export.css"),read("src/ui/places.css"),read("src/ui/districts.css"),read("src/ui/district-panel.css"),read("src/ui/district-lettering.css"),read("src/ui/district-check.css"),read("src/ui/routes.css"),read("src/ui/route-planner.css"),read("src/ui/route-network.css"),read("src/ui/route-path.css"),read("src/ui/route-growth.css"),read("src/ui/route-survey.css"),read("src/ui/export-menu.css"),read("src/ui/parameters.css"),read("src/ui/terrain-compare.css")).join("\n");
+  .concat(read("src/circulation/flow.css"),read("src/circulation/climate.css"),read("src/ui/geography.css"),read("src/ui/png-export.css"),read("src/ui/places.css"),read("src/ui/districts.css"),read("src/ui/district-wizard.css"),read("src/ui/district-align.css"),read("src/ui/district-delta.css"),read("src/ui/district-inherit.css"),read("src/ui/district-country-match.css"),read("src/ui/district-split.css"),read("src/ui/district-panel.css"),read("src/ui/district-lettering.css"),read("src/ui/district-check.css"),read("src/ui/routes.css"),read("src/ui/route-planner.css"),read("src/ui/route-network.css"),read("src/ui/route-path.css"),read("src/ui/route-growth.css"),read("src/ui/route-survey.css"),read("src/ui/export-menu.css"),read("src/ui/parameters.css"),read("src/ui/terrain-compare.css")).join("\n");
 const layout = read("src/ui/page.html")
   .replace("<!--EXPORT-MENU-->",()=>read("src/ui/export-menu.html"))
   .replace("<!--DISTRICT-FLOAT-->",()=>read("src/ui/district-float.html"))
   .replace("<!--DISTRICTS-->",()=>read("src/ui/districts.html"))
   .replace("<!--ROUTE-PROFILE-->",()=>read("src/ui/route-survey.html"))
   .replace("<!--ROUTES-->",()=>read("src/ui/routes.html"))
+  .replace("<!--DISTRICT-SPLIT-->",()=>read("src/ui/district-split.html"))
+  .replace("<!--DISTRICT-MATCH-->",()=>read("src/ui/district-country-match.html"))
+  .replace("<!--DISTRICT-INHERIT-->",()=>read("src/ui/district-inherit.html"))
+  .replace("<!--DISTRICT-DELTA-->",()=>read("src/ui/district-delta.html"))
+  .replace("<!--DISTRICT-ALIGN-->",()=>read("src/ui/district-align.html"))
   .replace("<!--TERRAIN-COMPARE-->",()=>read("src/ui/terrain-compare.html"))
   .replace("<!--PLACES-->",()=>read("src/ui/places.html"));
 const entries=JSON.parse(read("src/locales/en.json"));
@@ -162,5 +167,5 @@ function assemble(en){
 }
 const zh=assemble(false),en=assemble(true);
 if(missing.size)throw Error("Missing English translations: "+JSON.stringify([...missing]));
-fs.writeFileSync("dist/Shanchuan-Atlas-v4.10.0.html",zh);
-fs.writeFileSync("dist/Shanchuan-Atlas-v4.10.0.en.html",en);
+fs.writeFileSync("dist/Shanchuan-Atlas-v4.11.0.html",zh);
+fs.writeFileSync("dist/Shanchuan-Atlas-v4.11.0.en.html",en);

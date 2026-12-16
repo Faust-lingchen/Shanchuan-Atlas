@@ -9,7 +9,7 @@ try {
     const errors = [];
     page.on("pageerror",e=>errors.push(e.message));
     await page.context().setOffline(true);
-    await page.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0"+(en?".en":"")+".html",import.meta.url).href);
+    await page.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+(en?".en":"")+".html",import.meta.url).href);
     await page.waitForFunction(()=>!!model&&!worker&&!dirtyMap,null,{timeout:90000});
     const ev=(fn,v)=>page.evaluate(fn,v), click=s=>page.click(s);
     const pane=k=>click('[data-pane="'+k+'"]');

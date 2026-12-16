@@ -7,7 +7,7 @@ const p=await b.newPage({viewport:{width:1520,height:860},acceptDownloads:true})
 const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:5000}),wait=ms=>p.waitForTimeout(ms);
 const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.10.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:50000});
   await ev(()=>{$('autoSave').checked=false;clearTimeout(saveTimer);});
 
@@ -58,7 +58,8 @@ try{
   const [d]=await Promise.all([p.waitForEvent("download"),clickExport(p,"[data-file=view]")]);
   const data=await readFile(await d.path());
   const upload=()=>p.setInputFiles("#daFile",{name:"decorated.png",mimeType:"image/png",buffer:data});
-  await upload();await p.waitForSelector("#daAccept",{timeout:6000});
+  await upload();await p.check("#daAllSteps");
+  await p.waitForSelector("#daAccept",{timeout:6000});
   assert.match(await p.textContent("#daReport"),/已修复/);
   await click("#daEnlarge");assert(await p.isVisible("#daCompare"));
   await click("#daCompareMap");await click("#daCompareQuit");

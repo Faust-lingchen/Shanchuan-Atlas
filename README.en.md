@@ -4,9 +4,26 @@
 
 Turn a coastline sketch into a map of a fictional world. Shanchuan Atlas generates terrain, rivers, precipitation and biomes. Trace a river back to its headwaters, compare January and July temperatures, or plot two routes across a mountain range to find the lower pass.
 
-**[Download v4.10.0 in English](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.en.html)** · [中文版](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0.html) · [Video](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.10.0/Shanchuan-Atlas-v4.10.0-Demo.mp4) · [Guide](GUIDE.en.md) · [Changes](CHANGELOG.md)
+[Download English](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.en.html) · [中文版](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.html) · [Guide](GUIDE.en.md) · [Demo video](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0-Demo.mp4) · [Release and source](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.11.0) · [Changelog](CHANGELOG.md)
 
-## New in 4.10.0
+## 4.11.0 Region import and province inheritance
+
+Bring a recoloured political map or revised borders back into an existing project while keeping country names and provinces. Save a project JSON first. Open **Colour map import** in the region editor. The [import wizard](GUIDE.en.md#region-import-wizard) takes you to the first step that needs attention.
+
+Load the Cape Islands multi-province example in Regions, return to the editor and try one of these images.
+
+| Image | What to try |
+| --- | --- |
+| [White ocean](assets/registration-white.png) | In Base, check that no country uses white before marking it as blank. Use coastline matching if the map is offset. |
+| [Two countries in yellow](assets/split-example.png) | In Areas, split by prior owner to recover 6 countries from 5 colours. All 20 provinces retain their boundaries. |
+| [Swapped colours](assets/country-match-example.png) | In Borders, open Match countries and check the suggested matches against the original names. |
+| [Revised borders](assets/border-example.png) | Inspect 7 changes, then open Review. Twelve provinces are unchanged and 8 have adjusted boundaries. |
+
+![The mainland and islands of a country selected together](assets/split-areas.png)
+
+Apply to preview updates a draft. Select Replace regions to commit the changes. Ctrl+Z undoes the entire import. Adjacent countries of the same colour still need a manually drawn boundary.
+
+## Political editing and terrain tools
 
 When an older political map leaves a strip of unassigned land along a new coast, open **Regions → Colour map import**. Owners expand into gaps on connected land. Choose a background color if needed and limit the range to 4, 12, 32 or 64 cells. Inspect the yellow overlay before replacing your regions.
 
@@ -16,7 +33,7 @@ When an older political map leaves a strip of unassigned land along a new coast,
 - **[River boundaries](GUIDE.en.md#virtual-seal)**. Repaint occupied regions, check short gaps, test temporary barriers and click to switch banks. Drag a box to limit edits.
 - **Political layers**. Style countries and provinces separately. Arrange curved labels per map style, check overlaps, lock territory and transfer multiple regions.
 - **Terrain**. Adjust mountains, plateaus, plains and erosion in one place. Hover for explanations and compare two presets on the same base map.
-- **Two offline editions**. The [English example](dist/Shanchuan-Atlas-v4.10.0.en.html#districts) and [Chinese example](dist/Shanchuan-Atlas-v4.10.0.html#districts) share one project format.
+- **Two offline editions**. The [English example](dist/Shanchuan-Atlas-v4.11.0.en.html#districts) and [Chinese example](dist/Shanchuan-Atlas-v4.11.0.html#districts) share one project format.
 
 ![Countries and provinces on the same map](assets/district-layers.png)
 
@@ -111,7 +128,7 @@ The camp names and side-by-side layout were added for this comparison.
 
 ## Build from source
 
-Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.10.0.en.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
+Run `node build.mjs` from the repository root with Node.js 24 or later. The [resulting HTML file](dist/Shanchuan-Atlas-v4.11.0.en.html) runs on its own. See [Testing and packaging](GUIDE.en.md#testing-and-packaging) for development instructions.
 
 ### Localisation
 

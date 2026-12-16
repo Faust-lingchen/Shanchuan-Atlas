@@ -2,7 +2,7 @@
 
 [Back to the README](README.en.md) · [简体中文](GUIDE.md)
 
-[Compare terrain](#compare-terrain-presets) · [Parameter help](#terrain-and-parameter-help) · [Import](#import-a-base-map) · [Coordinates](#set-geographic-bounds) · [Climate](#map-temperature-and-circulation) · [Labels](#read-crowded-lines) · [Export](#save-a-project-or-export-artwork) · [Older maps](#restore-an-older-map)
+[Region import wizard](#region-import-wizard) · [Split same-colour areas](#split-same-colour-areas) · [Match countries](#match-countries) · [Compare terrain](#compare-terrain-presets) · [Parameter help](#terrain-and-parameter-help) · [Import](#import-a-base-map) · [Coordinates](#set-geographic-bounds) · [Climate](#map-temperature-and-circulation) · [Labels](#read-crowded-lines) · [Export](#save-a-project-or-export-artwork) · [Older maps](#restore-an-older-map)
 
 ## Compare terrain presets
 
@@ -37,7 +37,7 @@ River taper previews immediately. Rebuilding rivers keeps elevations and replace
 
 ## Choose an edition
 
-Open [English](dist/Shanchuan-Atlas-v4.10.0.en.html) or [简体中文](dist/Shanchuan-Atlas-v4.10.0.html). Each file runs independently in a browser without an internet connection. To change languages, use **Export map → Save project** and load the JSON from **Base** in the other edition. Browser history may be separate. A saved map keeps its original names and notes.
+Open [English](dist/Shanchuan-Atlas-v4.11.0.en.html) or [简体中文](dist/Shanchuan-Atlas-v4.11.0.html). Each file runs independently in a browser without an internet connection. To change languages, use **Export map → Save project** and load the JSON from **Base** in the other edition. Browser history may be separate. A saved map keeps its original names and notes.
 
 ## Give each map its own label layout
 
@@ -148,7 +148,7 @@ In **Survey**, set **Map width** to the east–west distance across your map. Se
 
 ## Draw a political map
 
-**Edit one boundary level.** Select **National** to pick the parent country on the map and skip internal borders when dragging or smoothing. Select **Provincial** to keep border edits within a country. Select a province before painting. **Both** enables both levels. The toolbar cycles through these modes. Set the province line pattern and relative weight under **Map style**. A weight of zero hides provincial lines while preserving provincial fills. Turn **Provinces** off to combine fills by country.
+**Edit one boundary level.** Select **Borders** to pick the parent country on the map and skip internal borders when dragging or smoothing. Select **Provincial** to keep border edits within a country. Select a province before painting. **Both** enables both levels. The toolbar cycles through these modes. Set the province line pattern and relative weight under **Map style**. A weight of zero hides provincial lines while preserving provincial fills. Turn **Provinces** off to combine fills by country.
 
 **Protect a territory.** Click **Lock territory** or use the context menu. A lock protects ownership and boundaries. Names, colors and notes remain editable. A country lock also protects its provinces. Unlocking the parent preserves any separate province locks. Unlock all protected territories before replacing a map from a PNG. Project JSON stores individual locks. Selection and editing scope are temporary.
 
@@ -158,18 +158,103 @@ In **Survey**, set **Map width** to the east–west distance across your map. Se
 
 **Exchange maps.** After automatic subdivision the first new province is selected for naming. The flat-color PNG always uses the parent country color. Import with **Keep original colours**. Use project JSON for province boundaries, names, locks and place labels. A flattened image created in an older version cannot restore its hierarchy automatically.
 
+### Region import wizard
+
+Open Colour map import in the region editor. The wizard takes you to the first step that needs attention. Check the background under Base, separate countries that share a colour under Areas, and match countries or inspect changes under Borders. A clean import opens at Review. Select any available step to revisit it, or use Show all to see the tools together.
+
+Apply to preview updates the draft. In Review, check which provinces will carry over and which original countries have no match. Only Replace regions changes the project. Ctrl+Z undoes the entire import.
+
+### Split same-colour areas
+
+If a colour represents several disconnected countries in an imported image, select the mainland and its islands together or move an exclave between groups. The importer keeps each colour together until you choose to split it.
+
+Open **Regions → Try the province map** on the built-in island map. Return to **Draw** and import the [island example](assets/split-example.png). Westcape Union and Jade Isles share a yellow fill. Choose **Split same-colour areas → Split by prior owner → Apply to preview**. The country count should rise from 5 to 6 and Province preview should show 20 unchanged provinces.
+
+![Split same-colour areas](assets/split-areas.png)
+
+1. Save a project JSON, align the image and confirm background and cleanup. Open **Split same-colour areas** and choose an imported colour at the top left. Areas are identified before gap filling. Only horizontal and vertical neighbours connect.
+2. Click the map or list to select multiple areas. **Locate** zooms to an island. In the example, yellow covers 36 separate areas. Click one of the southeast islands, then **Select areas with the same prior owner**. The 12 selected areas cover 70,415 cells. White outlines show the selection.
+3. Pick an unused colour and choose **Make one country**. Adding more islands to the selection keeps your chosen colour. Leave at least one area in the original colour. To move an island, select it and choose the original colour or another group split from that colour. Click **Move to this country**. Empty groups disappear. **Reset colour** restores the whole source group.
+4. In a project with prior boundaries, the percentage shows how much of each area belonged to the named country. The related selection uses an 80% threshold. **Split by prior owner** also requires two or more owners with at least 8 qualifying cells each and available colours for the new groups. Review before applying. If there are no previous districts, group the areas manually.
+5. **Apply to preview** recalculates gap filling and country matches. Review borders and provinces next. Changing the grouping clears pending border edits when applied. Cancel keeps them. Realignment or reprocessing asks before discarding groups. **Replace regions** commits the result. Ctrl+Z undoes the import.
+6. Two countries touching along an edge with the same colour need a manual border or different source colours. There is no need to split every island. Up to 512 countries may be imported. The combined total including inherited provinces is also limited to 512.
+
+### Match countries
+
+Keep existing names and provinces when an imported map uses different country colours. Open **Match countries** after importing. Select a region on the upper map and its country on the lower map. Scroll over either vector map to zoom both together. Drag to pan and click the percentage to reset. The overlap percentage helps you spot countries that have traded colours.
+
+Load **Regions → Try the province map** on the built-in island map. Return to **Draw** and import the [recoloured example](assets/country-match-example.png). Westcape Union and Cloudridge have swapped colours, and Cape Federation is now purple. Choose **Match countries → Use strong matches → Apply to preview**. Border review should show zero changes and Province preview should show 20 unchanged provinces. **Replace regions** commits the import. Ctrl+Z undoes it.
+
+![Match countries](assets/country-matches.png)
+
+1. Save a project JSON. Align the image and check its background and cleanup first. Automatic matching requires a colour unique on each side. The list flags unmatched regions and automatic matches with less than 50% overlap.
+2. Select an imported colour, then click the lower map, pick a country by name and ID, or accept a single suggestion. Each country has one slot. A manual choice overrides colour matching. To free a manually assigned country, switch its region back to automatic. **New country, no inheritance** prevents a reused colour from taking over existing data.
+3. Overlap divides the intersection of the two land areas by their union. It ignores water and provincial lines and uses the imported colours before gap filling. Batch suggestions require at least 8 imported land cells and 80% overlap. They take effect only on request, preserving manual choices and explicit new countries.
+4. Apply to preview before reviewing borders and provinces. Applying a different country assignment clears pending border edits. Cancel or Esc keeps them. Realigning the same image preserves choices for colours still present. Selecting another file starts fresh.
+5. Replacement keeps the imported colours. Country details and provinces can be retained independently. If countries share a colour, separate disconnected areas before matching countries.
+
+### Province inheritance
+
+When importing a district image into an existing project, provinces stay on land that still belongs to the same country. Open Province preview to search names, compare cell counts and switch between the previous and new boundaries without moving the map.
+
+Start with the built-in island map and load the multi-province example in Regions. Return to Draw and import the [border example](assets/border-example.png). All 20 provinces remain. Under direct rule, 12 are unchanged and 8 have adjusted boundaries.
+
+![Province inheritance](assets/province-inheritance.png)
+
+Yellow marks land acquired by countries with provinces. It defaults to direct rule. Assign to neighbouring provinces finds the nearest province through newly acquired land in the same country. It never crosses water, borders, existing direct territory or diagonal corners. A tie favours the smaller original province ID.
+
+Names, colours, aliases, notes, line styles and manual labels remain. Matched provinces that lose all land stay in the directory. Resolve changed or duplicate colours in Match countries. Provinces under unmatched countries are removed at replacement. Check for colours reused by other countries.
+
+Save a project JSON first. Align the map, fill gaps and review borders before checking provinces. Apply to preview stages the choice. Replace regions commits it. Ctrl+Z undoes the whole import. Turn off province retention for a countries-only import. Locks prevent replacement. A combined total above 512 countries and provinces blocks replacement without discarding entries.
+
+### Border review
+
+Import a district image into a project with existing districts. Align it and fill gaps before choosing Border review. Try the [border example](assets/border-example.png) with the built-in district sample. It has 7 transfers covering 5,801 cells.
+
+Toggle Current, Imported and Changes without moving the view. Red marks transfers, teal marks new assignments, gold marks cleared land and purple marks colours to verify. Click a patch or use the left and right arrows to step through changes.
+
+![Border review](assets/border-review.png)
+
+Keep the current owner or select an imported country or unassigned land. White marks your edits. Use import resets the selected area. Apply to preview lets you reopen the review. Only replacing districts writes to the project.
+
+Provinces are compared under their parent country. A transfer requires a match for the old owner and a matched or explicitly new destination. Review reused and duplicate colours in Match countries. Keeping current owners for all transfers overwrites individual choices in that category only.
+
+Changing alignment, gap filling, background, cleanup or exclusions resets the edits. Save the project first. Check the province list before replacing districts. Undo it with Ctrl+Z. If there are more than 60,000 patches, check alignment or remove noise before reviewing.
+
+### Align an older map
+
+To follow the demo, open the built-in island map and import the [practice image](assets/registration-example.png). It was scaled to 89.5%, rotated 4° clockwise and shifted 37 cells right and 14 cells down. Choose Match coastlines, then compare capes in the northwest, east and south. The fitted rotation should approach −4° with width and height near 111.73%.
+
+To practice with an opaque sea, import the [white background example](assets/registration-white.png) on the built-in island map. Choose white (#ffffff) when prompted. The six countries in this example all use other colors.
+
+After importing a district image, choose Align source map → Match coastlines. The app compares land outlines to estimate translation, rotation and uniform scale. If the sea is opaque, check that no country uses the suggested background color before accepting it.
+
+Toggle Before and After. Zoom in on capes, islands and narrow straits. Land overlap measures the intersection of visible land divided by its union. Check inland borders separately. Apply to preview uses the position on screen. Review the gaps before replacing districts. Press Ctrl+Z to undo.
+
+![Automatic coastline matching](assets/coast-match.png)
+
+If coasts are missing or several orientations look alike, use landmark pairs. Matching preserves the current aspect ratio. It cannot correct projection changes or local stretching.
+
+To align manually, drag the overlay and adjust its opacity. Use the arrow keys to nudge it. Choose Add points, click a cape in the old image, then click the same cape on the terrain. One pair shifts the map. Two or more also fit scale and rotation. Choose Align using points and check the errors. Apply to preview, review the gaps and replace districts when ready.
+
+The cyan outline shows the current coast. The dashed gold frame bounds the source. Zooming or panning the view never moves the map. Shift values are in terrain cells, positive right and down. Scale starts at the size of the terrain. Unlink scales to change width and height independently.
+
+Use three or more well separated landmarks. The least-squares fit preserves the chosen aspect ratio. Remove a bad pair, pick it again and refit. Two pairs can fit with zero residual even if mismatched, so check additional coastlines. Reset keeps the points. Clear pairs removes them.
+
+Reopening the dialog within the same import keeps the points. The image is sampled from the original each time. Opacity only affects the preview. Save a project JSON before replacing districts and check the province list.
+
 ### Fill gaps on import
 
-1. Save a project JSON first. Use an image of the same extent and orientation. Import scales the image to the current map size. Correct large shifts, rotations or projection differences separately.
+1. Save a project JSON first. Use an image of the same extent and orientation. Import scales the image to the current map size. Correct shifts and rotations with Align source map. Different projections and local warping require separate correction.
 2. Choose **Regions → Colour map import → Import region image** and select a flat PNG or WebP. Transparent areas are treated as gaps. If the old sea or a white background appears as a country, choose that exact color under **Background**. A uniform water color may be suggested. This choice removes every matching pixel, including any country of the same color.
 3. Choose **All connected land** or set a maximum distance of 4, 12, 32 or 64 native map cells. Try 4 or 12 for a narrow coastal strip. Turn off **Fill unassigned land** to keep intentional blanks.
-4. Yellow marks the new cells. Use **Enlarge** to zoom and pan. Turn off the overlay to see the actual colors. **Replace regions** rebuilds the hierarchy. Ctrl+Z undoes the whole replacement.
+4. Yellow marks the new cells. Use **Enlarge** to zoom and pan. Turn off the overlay to see the actual colors. Check the province list before using **Replace regions**. Ctrl+Z undoes the whole replacement.
 
 ![Background and distance controls in the Chinese edition](assets/import-autofill.png)
 
 Only unassigned land changes during this step. Expansion follows shortest four-neighbor land paths, without crossing seas, lakes or diagonal water gaps. At the same distance, the owner with more already assigned neighbors wins. A remaining tie goes to the smaller import ID. Islands with no known owner stay empty. Inferred boundaries need a visual check.
 
-**Import an older political map.** Back up your current project as JSON. Under **Regions → Colour map import**, load an aligned PNG or WebP. **Smart** detects old strokes from the shape and spatial support of solid fills. **Remove old outlines** filters thin colors more aggressively. For a flat district mask use **Keep original colours**, which preserves each distinct opaque color up to 512 regions. Click a swatch to exclude or restore it. Click **Enlarge** to inspect small territories. Replacement can carry over custom names, aliases, notes and line styles for uniquely matching country colors. An image import rebuilds the region hierarchy. Areas obscured by old ink are estimates. Check the result before accepting, or undo the replacement.
+**Import an older political map.** Back up your current project as JSON. Under **Regions → Colour map import**, load an aligned PNG or WebP. **Smart** detects old strokes from the shape and spatial support of solid fills. **Remove old outlines** filters thin colors more aggressively. For a flat district mask use **Keep original colours**, which preserves each distinct opaque color up to 512 regions. Click a swatch to exclude or restore it. Click **Enlarge** to inspect small territories. Replacement can carry over custom names, aliases, notes and line styles for matched countries. Provinces can be retained on land that keeps the same country. Areas obscured by old ink are estimates. Check the result before accepting, or undo the replacement.
 
 ### Repaint an enclosed area with the Bucket
 
@@ -373,7 +458,7 @@ Extend and redraw support changing node density before committing. With terrain 
 
 ## Try the terrain profile
 
-Open [the English edition](dist/Shanchuan-Atlas-v4.10.0.en.html) for an instant tour of the Cape Islands. Use Try the Cape Islands network to load the sample roads. Select a visible road or railway in **Routes** and click **Terrain profile**.
+Open [the English edition](dist/Shanchuan-Atlas-v4.11.0.en.html) for an instant tour of the Cape Islands. Use Try the Cape Islands network to load the sample roads. Select a visible road or railway in **Routes** and click **Terrain profile**.
 
 - Move over the profile to read distance, elevation and signed terrain grade. Click the chart or an event to zoom to that position. Use **Fit route** to return. Click the same event category twice to clear its filter.
 - Select **Steep** and inspect the descent near km 695 on the example road. Change the grade threshold, switch to **Relief** or **Contours** and move a road node. The analysis updates on release. Ctrl+Z restores the route.
@@ -426,7 +511,7 @@ Under **Style → Ocean bands**, choose a single color or five or seven depth ba
 
 After building and installing test dependencies, run `node tests/helpers/verify-legacy.mjs "old-map.json"` to open a project with a generated snapshot. You can pass more paths. The script uses an offline browser to save and reopen each project in memory, leaving inputs intact. For maps with regions, `peak` reports the largest temporary preview pixel buffer in bytes. The three drawing times in `ms` depend on the machine.
 
-With Node.js 24 or later, run the following from the repository root to build the [standalone HTML app](dist/Shanchuan-Atlas-v4.10.0.en.html) offline.
+With Node.js 24 or later, run the following from the repository root to build the [standalone HTML app](dist/Shanchuan-Atlas-v4.11.0.en.html) offline.
 
 ```sh
 node build.mjs

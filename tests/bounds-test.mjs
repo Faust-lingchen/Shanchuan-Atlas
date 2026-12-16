@@ -33,7 +33,7 @@ try{
     await page.waitForFunction(()=>!!model&&!worker&&model!==window.lastMap);
   }
   const edges=()=>check(()=>["latN","latS","lonW","lonE"].map(k=>$(k).valueAsNumber));
-  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
+  await page.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
   await idle();
   await check(()=>{
     $("autoSave").checked=false;
