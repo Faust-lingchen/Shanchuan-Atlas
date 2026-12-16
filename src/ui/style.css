@@ -381,6 +381,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--sans)
   #menu button { height: 36px }
 }
 @media (min-width: 490px) and (max-width: 810px) { #save span { display: inline } }
+@media (max-width: 410px) { .identity .tag { display:none } }
 @media (max-width: 365px) {
   .tag, #saveStatus, #save .caret { display: none }
   .identity { gap: 3px }

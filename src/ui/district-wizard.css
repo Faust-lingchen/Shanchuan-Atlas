@@ -1,0 +1,34 @@
+/* The overview remains in place when moving between steps. */
+#districts #daReview{scroll-margin-top:52px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#daReview .dwHead,#dwActions,#dwNav,#daReview .dwStats{display:flex;align-items:center;gap:5px}
+#daReview .dwHead{justify-content:space-between;margin-bottom:10px}
+#daReview .dwHead strong{font-size:14px;font-weight:650}
+#daReview .dwHead label{gap:5px;color:var(--soft);cursor:pointer}
+#dwNav{align-items:stretch}
+#districts #dwNav button{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:7px;background:var(--field);font-size:11px;line-height:1.25;padding:6px 0;color:var(--soft);white-space:normal}
+#dwNav b{display:grid;place-items:center;min-width:19px;height:19px;border-radius:50%;font-size:11px;font-weight:600;background:var(--line);color:var(--ink)}
+#districts #dwNav button:is(:hover,[aria-current=step]){border-color:var(--accent);color:var(--link);background:var(--tint)}
+#dwNav [aria-current=step] b{color:var(--on);background:var(--accent)}
+#daReview .dwFrame{position:relative;margin:10px 0 0}
+#daReview #daPreview{overflow:hidden;margin:0}
+#daReview #daPreview :is(svg,canvas){display:block;width:100%;height:auto;max-height:180px;object-fit:contain}
+#districts #daEnlarge{position:absolute;right:5px;bottom:5px;font:inherit;font-size:11px;padding:4px 7px;border:1px solid #ffffff42;background:#102b3cde;color:#fff;border-radius:5px}
+#districts #daEnlarge:hover{background:#102b3c}
+#daReview .dwStats{gap:0;margin:10px 0;align-items:stretch;text-align:center;font-variant-numeric:tabular-nums}
+#daReview .dwStats div{flex:1;min-width:0;padding:0 2px}
+#daReview .dwStats div+div{border-left:1px solid var(--line)}
+#daReview .dwStats span{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+#daReview .dwStats b{display:block;font-size:12px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink)}
+#districts #daReview [data-warn=true]{color:var(--gold-text)}
+#districts #dwHint{border-radius:6px;padding:8px 10px;background:var(--tint);color:var(--link);font-size:12px;margin:9px 0;line-height:1.55}
+#daReview .dwPanel{padding:9px 0 1px;border-top:1px solid var(--line);margin:9px 0}
+#daReview .dwPanel h3{margin:0 0 6px;font-size:13px;line-height:1.4;font-weight:650;color:var(--ink)}
+#daReview #daBlank{min-width:0;font-size:12px;max-width:62%}
+#districts #daSeaGuess,#districts #dwRecheck{white-space:normal;width:100%;line-height:1.35;margin:7px 0 0;background:var(--tint);color:var(--link);border-color:var(--tint-edge)}
+#districts #daAutoPanel .daShield:not(:first-child){margin-top:7px}
+#districts #dwActions{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;gap:5px}
+#districts #dwActions button{min-width:0;min-height:34px;white-space:normal;line-height:1.3;padding:6px;font-size:12px;flex:1}
+#districts #dwActions #daReject{flex:none;color:var(--soft)}
+#districts #dwActions :is(#dwNext,#daAccept){background:var(--accent);color:var(--on);font-weight:600;border-color:transparent;flex:1.45}
+#districts #dwActions :is(#dwNext,#daAccept):enabled:hover{background:var(--hover)}
+#districts #daReview button:focus-visible{outline:2px solid var(--link);outline-offset:1px}

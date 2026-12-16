@@ -185,20 +185,77 @@
     <div class="row"><label for="daPolicy">识别方式</label><select id="daPolicy"><option value="auto">智能识别</option><option value="clean">清除旧界线</option><option value="raw">保留原色</option></select></div>
     <button class="action" id="daImport">导入分区图片</button>
     <p>建议导入纯色 PNG 或 WebP。智能识别可清理旧描边，遮住的领土按相邻色块估算。小国和狭长地块请核对预览。</p>
+    <div id="daRescue"><div id="daSetup">
+      <button id="daAlign" class="action" hidden>配准旧图</button>
+      <p id="daAligned" hidden></p>
+    </div></div>
     <div id="daReview" hidden>
-      <div id="daAutoPanel">
-        <label class="daShield"><input type="checkbox" id="daExtend" checked>自动补齐空白陆地</label>
-        <div class="row"><label for="daReach">补齐距离</label><select id="daReach">
-          <option value="0">整片相连陆地</option><option value="4">最多 4 格</option><option value="12">最多 12 格</option><option value="32">最多 32 格</option><option value="64">最多 64 格</option>
-        </select></div>
+      <div class="dwHead"><strong>导入向导</strong><label><input type="checkbox" id="daAllSteps">全部展开</label></div>
+      <div id="dwNav" role="group" aria-label="导入步骤">
+        <button type="button" data-step="0" aria-controls="dwSource"><b>1</b>底图</button>
+        <button type="button" data-step="1" aria-controls="dwLand"><b>2</b>地块</button>
+        <button type="button" data-step="2" aria-controls="dwBorders"><b>3</b>国界</button>
+        <button type="button" data-step="3" aria-controls="dwFinal"><b>4</b>确认</button>
+      </div>
+      <div class="dwFrame">
+        <div id="daPreview" aria-label="分区预览"></div>
+        <button id="daEnlarge" type="button">放大预览</button>
+      </div>
+      <div class="dwStats">
+        <div><span>国家</span><b id="dwCountries"></b></div>
+        <div><span>补齐格数</span><b id="dwFilled"></b></div>
+        <div><span>空白格数</span><b id="dwLeft"></b></div>
+      </div>
+      <p id="dwHint" role="status"></p>
+      <div id="dwSource" class="dwPanel">
+        <h3>配准与识别</h3>
+        <div id="dwAlign"></div>
         <div class="row"><label for="daBlank">空白底色</label><i id="daBlankChip" hidden></i><select id="daBlank"><option value="">仅透明区域</option></select></div>
         <p id="daBackgroundTip">白底或海色被当成国家时，请从上方选择该底色。仅在相连陆地上补齐。</p>
         <button type="button" id="daSeaGuess" hidden></button>
+        <div id="daExclude"></div>
       </div>
-      <div id="daPreview" aria-label="分区预览"></div>
-      <p id="daPatchInfo" role="status"></p>
-      <label class="daShield" hidden><input type="checkbox" id="daShowPatch" checked>用黄色标出补齐区域</label>
-      <p id="daReport"></p><div id="daExclude"></div><label hidden class="daShield" id="daRetainRow"><input type="checkbox" id="daRetain" checked>保留同色国家名称和备注</label><button id="daEnlarge" class="action">放大预览</button><div class="row buttons"><button id="daAccept">替换政区</button><button id="daReject">取消</button></div></div>
+      <div id="dwLand" class="dwPanel">
+        <h3>拆分与补齐</h3>
+        <button type="button" id="daSplit">同色地块拆分</button>
+        <p id="daSplitInfo" role="status"></p>
+        <div id="daAutoPanel">
+          <label class="daShield"><input type="checkbox" id="daExtend" checked>自动补齐空白陆地</label>
+          <div class="row"><label for="daReach">补齐距离</label><select id="daReach">
+            <option value="0">整片相连陆地</option><option value="4">最多 4 格</option><option value="12">最多 12 格</option><option value="32">最多 32 格</option><option value="64">最多 64 格</option>
+          </select></div>
+          <p id="daPatchInfo" role="status"></p>
+          <label class="daShield" hidden><input type="checkbox" id="daShowPatch" checked>用黄色标出补齐区域</label>
+        </div>
+      </div>
+      <div id="dwBorders" class="dwPanel">
+        <h3>国家对应与国界</h3>
+        <button type="button" id="daMatch">国家对应表</button>
+        <p id="daMatchInfo" role="status"></p>
+        <button type="button" id="daCheckImport">国界差异核查</button>
+        <p id="daDecisions" hidden></p>
+      </div>
+      <div id="dwFinal" class="dwPanel">
+        <h3>替换前确认</h3>
+        <p id="dwChanges"></p>
+        <button type="button" id="dwRecheck" hidden>返回核对国家</button>
+        <label hidden class="daShield" id="daRetainRow"><input type="checkbox" id="daRetain" checked>保留已对应国家的名称和备注</label>
+        <div id="daProvincePanel" hidden>
+          <label class="daShield"><input id="daInherit" title="按国家对应表继承省州。取消后仅导入国家。" type="checkbox" checked>保留原国家内的省州</label>
+          <p id="daProvinceSummary" role="status"></p>
+          <label class="daShield"><input id="daGrow" title="只分配有省州国家的新领土，保留原有直辖地，不跨国界和水域。" type="checkbox">就近划入相邻省州</label>
+          <p id="daProvinceWarn" hidden></p>
+          <button id="daProvinceOpen" type="button">省州继承预览</button>
+        </div>
+        <p id="daReport"></p>
+      </div>
+      <div id="dwActions">
+        <button id="daReject">取消</button>
+        <button type="button" id="dwBack">上一步</button>
+        <button type="button" id="dwNext"></button>
+        <button id="daAccept">替换政区</button>
+      </div>
+    </div>
   </section>
   <button id="daOutput" class="action">地图图式 →</button>
 </div>

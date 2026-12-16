@@ -1,0 +1,64 @@
+#districts #daSplit{width:100%;margin-top:9px;border-color:var(--tint-edge);background:var(--tint);color:var(--link)}
+#districts #daSplitInfo{font-size:12px;line-height:1.55;margin:5px 0;color:var(--soft)}
+#daSplitDialog{width:min(1480px,96vw);height:min(940px,94dvh);max-height:97dvh;max-width:98vw;overflow:hidden;background:var(--bar);padding:0;font-size:13px;line-height:1.45;color:var(--ink)}
+#daSplitDialog[open]{display:flex;flex-direction:column}
+#daSplitDialog header,#daSplitDialog header div,#daSplitDialog footer,.spRow,#spTools,#spKey,#spFilter,#spList button,#spList>div{display:flex;align-items:center;gap:8px}
+#daSplitDialog header div,#spTools,#spKey{flex-wrap:wrap}
+#daSplitDialog header,#daSplitDialog footer,#spTools,#spFilter,#spKey,#spCard .spRow,#spPages{justify-content:space-between}
+#daSplitDialog :is(header,footer){position:static;flex:none;height:auto;min-height:54px;padding:9px 16px;background:var(--bar);white-space:normal;border-bottom:1px solid var(--line)}
+#daSplitDialog footer{border:0;border-top:1px solid var(--line)}
+#daSplitDialog footer .spRow{flex:none}
+#daSplitDialog h2{line-height:1.35;font-size:17px;margin:0 8px 0 0;color:var(--ink)}
+#daSplitDialog :is(select,button){line-height:1.35;font-size:13px;min-height:32px;color:var(--ink);font-weight:500;border:1px solid var(--edge);padding:5px 9px}
+#daSplitDialog select{padding-right:25px;min-width:0;text-overflow:ellipsis}
+#daSplitDialog button:disabled{opacity:.5;cursor:default}
+#daSplitDialog button:not(:disabled):hover{border-color:var(--accent)}
+#daSplitDialog #spClose{border:0;font-size:22px;line-height:1}
+#daSplitDialog #spApply,#daSplitDialog #spAssign{background:var(--accent);color:var(--on);font-weight:650;border-color:transparent}
+#daSplitDialog :is(#spSummary,#spHint,#spStatus,small,#spKey,#spPages){font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+#daSplitDialog [data-alert=true]#spStatus{color:var(--gold-text)}
+#spMain{display:grid;min-height:0;flex:1;grid-template-columns:minmax(0,1fr) 354px}
+#spLeft,#spSide{display:flex;flex-direction:column;min-height:0;min-width:0}
+#spSide{border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+#spTools,#spKey,#spFilter,#spPages{padding:9px 13px}
+#spTools .spRow{gap:4px}
+#daSplitDialog #spSource{width:230px;max-width:none}
+#daSplitDialog #spScope{width:182px}
+#spTools #spFit{min-width:66px;font-variant-numeric:tabular-nums}
+#daSplitDialog i{display:inline-block;width:18px;height:18px;flex:none;border-radius:5px;box-shadow:inset 0 0 0 1px #18324740}
+#spMap{background:#193d51;overflow:hidden;flex:1;min-width:0;min-height:0;position:relative}
+#spMap svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;max-width:none}
+#spMap path[data-area]{stroke:#143349;stroke-width:.65;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+#spMap path[data-area]:hover{stroke:#ffe085;stroke-width:2}
+#spMap path[data-area].picked{stroke:white;stroke-width:2.6;fill-opacity:1}
+#spCard{padding:12px 14px;background:linear-gradient(120deg,var(--tint),transparent);border-bottom:1px solid var(--line)}
+#spCard .spRow:first-child{margin-bottom:10px}
+#spGoal,#spAuto{flex:1;max-width:none}
+#spColour{height:32px;width:48px;cursor:pointer}
+#spRelated{width:100%;margin-top:6px}
+#spAssign{width:100%;margin-top:9px}
+#spHint{margin:8px 0;line-height:1.5}
+#daSplitDialog #spAuto:enabled{color:var(--link);background:var(--tint);border-color:var(--tint-edge)}
+#spScope{max-width:58%}
+#spList{flex:1;min-height:140px;overflow:auto;padding:5px 10px;border-block:1px solid var(--line)}
+#spList>div{margin-bottom:4px;gap:4px}
+#spList button:first-child{flex:1;min-width:0;text-align:left;background:transparent;border-color:transparent}
+#spList button[aria-pressed=true]{background:var(--tint);color:var(--link);border-color:var(--accent)}
+#spList span{display:block;flex:1;min-width:0}
+#spList b,#spList small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1020px){#spMain{grid-template-columns:minmax(0,1fr) 312px}#daSplitDialog :is(button,select){font-size:12px}#spKey{gap:2px}}
+@media(max-width:740px){
+ #spMain{grid-template-columns:minmax(0,1fr);grid-template-rows:43% 57%}
+ #spSide{display:block;border:none}
+ #spKey{display:none}
+ #spTools{gap:5px;flex-wrap:nowrap}
+ #spTools .spRow:first-child{min-width:0;flex:1}
+ #daSplitDialog #spSource{width:100%}
+ #spTools .spRow:last-child{flex:none}
+ #spTools #spFit{min-width:49px}
+ #daSplitDialog :is(header,footer,#spTools,#spCard,#spFilter){min-height:40px;padding:6px 9px}
+ #daSplitDialog footer .spRow{gap:4px;max-width:51%}
+ #daSplitDialog footer button{padding-inline:5px;white-space:normal}
+ #spStatus{line-height:1.35}
+ #spList{overflow:visible}
+}

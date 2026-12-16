@@ -1,0 +1,24 @@
+<dialog id="daInheritance" aria-labelledby="ihTitle">
+  <header><div><h2 id="ihTitle">省州继承预览</h2><span id="ihSummary"></span></div><button id="ihClose" aria-label="关闭">×</button></header>
+  <div id="ihMain">
+    <div id="ihLeft">
+      <div class="ihBar"><div class="ihGroup"><button id="ihBefore">原有省界</button><button id="ihAfter">继承结果</button></div>
+        <div class="ihGroup" id="ihZoom"><button id="ihOut" aria-label="缩小">−</button><button id="ihFit" title="适应窗口">100%</button><button id="ihIn" aria-label="放大">+</button></div>
+      </div>
+      <div id="ihMap"></div>
+      <div class="ihBar"><label><input type="checkbox" id="ihHighlight">标出新增领土</label><span id="ihLocate"></span></div>
+    </div>
+    <div id="ihSide">
+      <div id="ihTop"><div id="ihStats"></div>
+        <label><input type="checkbox" id="ihGrow" title="只分配有省州国家的新领土，保留原有直辖地，不跨国界和水域。">就近划入相邻省州</label>
+        <p id="ihAreas"></p>
+        <div class="ihGroup"><input id="ihSearch" type="search" maxlength="80" placeholder="搜索国家或省州" aria-label="搜索国家或省州"><select id="ihFilter" aria-label="省州状态">
+          <option value="">全部省州</option>
+          <option value="adjusted">边界调整</option><option value="intact">原样保留</option><option value="empty">暂无辖地</option><option value="missing">国家未匹配</option>
+        </select></div>
+      </div>
+      <div id="ihList"></div>
+    </div>
+  </div>
+  <footer><span id="ihNote" role="status"></span><div class="ihGroup"><button id="ihCancel">取消</button><button id="ihApply">应用到预览</button></div></footer>
+</dialog>

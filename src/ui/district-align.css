@@ -1,0 +1,105 @@
+#districts #daAlign{border:1px solid var(--tint-edge);background:var(--tint);color:var(--link);margin:0 0 8px}
+#districts #daAligned{color:var(--link);line-height:1.6}
+#districts #daReview{scroll-margin-top:136px}
+#daRegister{width:min(1500px,96vw);height:min(1020px,94dvh);max-height:96dvh;max-width:98vw;padding:0;overflow:hidden;line-height:1.45;font-size:13px}
+#daRegister[open]{display:flex;flex-direction:column}
+#daRegister :is(header,footer),#rgTools,#rgBlend,.rgLine,.rgZoom,#rgLegend{display:flex;align-items:center;gap:8px}
+#daRegister :is(header,footer){flex:none;min-height:58px;padding:10px 18px;justify-content:space-between;background:var(--bar)}
+#daRegister header{border-bottom:1px solid var(--line)}
+#daRegister footer{border-top:1px solid var(--line)}
+#daRegister header>div{display:flex;align-items:baseline;gap:18px}
+#daRegister :is(h2,h3){color:var(--ink);line-height:1.35;margin:0;font-weight:650}
+#daRegister h3{font-size:14px}
+#daRegister :is(header,footer){height:auto;position:static;white-space:normal}
+#daRegister input[type=number]{max-width:none}
+#daRegister #rgResults:empty{display:none}
+#rgPairs{position:relative}
+#daRegister button{min-height:32px;min-width:32px;font-size:13px;padding:5px 11px;border:1px solid var(--edge);white-space:normal;color:var(--ink);font-weight:500}
+#daRegister #rgClose{font-size:22px;line-height:1;padding:0;border:0}
+#daRegister button:is([aria-pressed=true],#rgSolve){background:var(--tint);border-color:var(--tint-edge);color:var(--link)}
+#daRegister #rgApply{background:var(--accent);color:var(--on);font-weight:650;border-color:transparent}
+#daRegister button:not(:disabled):hover{border-color:var(--accent)}
+#daRegister button:disabled{opacity:.43;cursor:default}
+#rgMain{display:grid;grid-template-columns:minmax(0,1fr) 304px;flex:1;min-height:0}
+#rgArt{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;background:var(--side)}
+#rgTools,#rgBlend{padding:11px 14px;flex-wrap:wrap}
+#rgTools .rgZoom{margin-left:auto;gap:3px;font-variant-numeric:tabular-nums}
+#daRegister .rgZoom button{padding-inline:6px}
+#rgFit{width:62px}
+#rgFrame{position:relative;overflow:hidden;background:#0e1c28}
+#rgCanvas{width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#rgCanvas:active{cursor:grabbing}
+#rgCanvas[data-mode=pick]{cursor:crosshair}
+#rgLegend,#rgBadge{position:absolute;pointer-events:none;font-size:12px;line-height:1.45;background:#091924dc;border-radius:7px;color:#f1faf9;padding:6px 10px;box-shadow:0 1px 5px #0002}
+#rgLegend{left:12px;bottom:12px;gap:13px}
+#rgBadge{top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center}
+#rgBadge:empty{display:none}
+#rgLegend span:before{content:"";display:inline-block;vertical-align:1px;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ffc36a}
+#rgLegend span+span:before{background:#67f0df}
+#rgBlend label,#rgSide label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px}
+#rgBlend label:last-child{margin-left:auto}
+#rgOpacity{width:min(220px,32%);flex:1;max-width:260px;min-width:68px}
+#rgPct{min-width:36px;color:var(--link);font-variant-numeric:tabular-nums}
+#rgSide{min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bar);border-left:1px solid var(--line)}
+#rgSide section{padding:15px 16px;border:0;background:transparent;border-radius:0;margin:0}
+#rgSide section+section{border-top:1px solid var(--edge)}
+.rgLine{justify-content:space-between;margin-bottom:10px}
+#daRegister .rgLine button,#daRegister #rgList button{font-size:12px;color:var(--link);padding:3px 5px;min-height:25px;border-color:transparent}
+.rgNums{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;color:var(--soft);font-size:12px}
+#daRegister .rgNums label{min-width:0;display:block;line-height:1.4;font-size:12px}
+#daRegister .rgNums label:has(input[type=checkbox]){display:flex}
+.rgNums label:has(input[type=checkbox]){align-self:end;min-height:32px;cursor:pointer}
+#daRegister input[type=number]{text-align:left;display:block;margin-top:4px;width:100%;padding:5px 9px;border:1px solid var(--edge);background:var(--field);color:var(--ink);font-size:14px;line-height:20px;border-radius:6px;font-variant-numeric:tabular-nums}
+#daRegister input:focus-visible{outline:1px solid var(--accent)}
+#daRegister p,#rgSize,#rgStatus{margin:0;color:var(--soft);font-size:12px;line-height:1.6}
+#daRegister p{margin-top:10px}
+#daRegister #rgSolve{width:100%;margin-top:12px}
+#rgList{max-height:188px;overflow:auto;margin-top:8px}
+#rgList>div{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+#rgList b{background:var(--gold);color:var(--gold-ink);border-radius:50%;line-height:21px;text-align:center}
+#rgList span{white-space:pre-line}
+#daRegister #rgList button:hover{color:var(--danger)}
+#rgStatus{margin-right:auto;max-height:68px;overflow:auto}
+#rgStatus[data-warn=true]{color:var(--danger)}
+#rgResults{font-size:12px;color:var(--link);margin-top:10px}
+#daRegister footer button{flex:none;min-height:35px}
+@media (max-height:810px) and (min-width:721px) {
+  #daRegister #rgSide section{padding-block:10px}
+  #daRegister .rgNums{row-gap:6px}
+  #daRegister .rgLine{margin-bottom:5px}
+  #daRegister p{margin-top:6px;line-height:1.45}
+  #daRegister #rgSolve{margin-top:7px}
+  #rgList{max-height:142px}
+}
+@media(max-width:930px){
+  #rgMain{grid-template-columns:minmax(0,1fr) 265px}
+  #rgTools,#rgBlend{padding:7px;gap:5px}
+  #daRegister #rgTools button{padding:4px 6px;font-size:12px}
+}
+@media(max-width:720px){
+  #rgMain{display:grid;grid-template-columns:1fr;grid-template-rows:54% 46%}
+  #daRegister{height:96dvh}
+  #daRegister :is(header,footer){padding:7px 10px;min-height:42px}
+  #daRegister footer button{padding:4px 7px;max-width:32%}
+  #rgSize{display:none}
+  #rgSide{border-top:1px solid var(--edge);border-left:none}
+  #rgBlend label:last-child{margin-left:0}
+  #rgTools .rgZoom{margin-left:0}
+  #rgBadge,#rgLegend{font-size:11px}
+  #rgLegend{bottom:5px;left:5px}
+  #rgBadge{top:5px}
+}
+
+#rgSide #rgAutoBox{background:linear-gradient(110deg,var(--tint),transparent 90%);padding:13px 16px}
+#daRegister #rgAuto{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650;min-height:36px;width:100%;background:var(--tint);border-color:var(--tint-edge);color:var(--link)}
+#daRegister #rgAuto:hover{border-color:var(--accent)}
+#rgAutoTip:empty{display:none}
+#daRegister #rgAutoTip[data-warn=true]{color:var(--gold-text)}
+#daRegister #rgKey{width:100%;font-size:12px;margin-top:8px;color:var(--gold-text)}
+#rgKey:before{content:"";width:11px;height:11px;display:inline-block;background:var(--sea-chip);border-radius:3px;box-shadow:0 0 0 1px var(--edge);margin-right:7px;vertical-align:-1px}
+.rgMeasure{font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;color:var(--soft);font-size:12px;margin:11px 0 8px;gap:4px}
+.rgMeasure strong{font-weight:650;color:var(--link);font-size:14px}
+.rgSwitch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#daRegister .rgSwitch button{font-size:12px;min-height:28px;padding:3px 7px}
+#daRegister #rgStop{color:var(--gold-text)}
+#daRegister #rgMain[inert]{opacity:.77}

@@ -53,18 +53,20 @@ const districtView=(()=>{
   }
   // Dialogs have their own independent SVG viewport, with no IDs shared
   // with the underlying map and no change to its camera or editable grid.
-  function preview(el,items,grid,diff,spots=[]){
+  function preview(el,items,grid,diff,spots=[],provinces=false){
     const s=D.style(),paths=[],colors=A.palette(items,s);
+    const changedAt=provinces?i=>!!diff[i]:i=>diff[i]!==grid[i];
+    if(provinces)s.sea="#193d51";
     let svg,changed="";
     try{
       const budget={edges:1600000},land=A.contours(mask,budget).get(1)||"";
       paths.push('<path fill="'+D.styles[s.skin][3]+'" d="'+land+'"/>');
       for(const [id,d] of A.contours(grid,budget)){
-        if(colors[id])paths.push('<path fill="rgb('+colors[id].join(",")+')" d="'+d+'"/>');
+        if(colors[id])paths.push('<path '+(provinces?'data-ih="'+id+'" ':'')+'fill="rgb('+colors[id].join(",")+')" d="'+d+'"/>');
       }
       if(diff){
         const delta=new Uint8Array(grid.length);
-        for(let i=0;i<delta.length;i++)delta[i]=+(mask[i]&&diff[i]!==grid[i]);
+        for(let i=0;i<delta.length;i++)delta[i]=+(mask[i]&&changedAt(i));
         changed=A.contours(delta,budget).get(1)||"";
       }
       el.innerHTML=A.svg('<rect width="'+w+'" height="'+h+'" fill="'+s.sea+'"/><g transform="scale(.5)" fill-rule="evenodd">'+paths.join("")+'</g>'+
@@ -80,7 +82,7 @@ const districtView=(()=>{
       if(diff){
         const base=g.getImageData(0,0,w,h),overlay=g.getImageData(0,0,w,h);
         const pixels=overlay.data;
-        for(let i=0;i<grid.length;i++)if(mask[i]&&diff[i]!==grid[i]){
+        for(let i=0;i<grid.length;i++)if(mask[i]&&changedAt(i)){
           pixels.set([255,200,44,255],4*i);
         }
         fallback.showChanges=on=>{
@@ -96,49 +98,72 @@ const districtView=(()=>{
     }
     return svg;
   }
-  function lens(el,svg,flag){
-    svg.style.maxWidth=(53*w/h)+"vh";
-    let zoom=1,x=0,y=0,grab=null;
+  function lens(el,svg,flag,camera=null,peer=null){
+    if(!camera)svg.style.maxWidth=(53*w/h)+"vh";
+    const prefix=camera?.prefix||(peer?"cm":camera?"ih":"da"),pick=!!peer||camera?.pick;
+    let zoom=camera?.zoom??1,x=camera?.x??0,y=camera?.y??0,grab=null;
     const view=()=>{
       const width=w/zoom,height=h/zoom;
       x=clamp(x,0,w-width);y=clamp(y,0,h-height);
-      svg.setAttribute("viewBox",[x,y,width,height].join(" "));
+      const bounds=[x,y,width,height].join(" ");
+      svg.setAttribute("viewBox",bounds);
+      peer?.setAttribute("viewBox",bounds);
       const changes=svg.querySelector("[data-changes]");
       if(changes){
         changes.style.display=flag.checked?"":"none";
         for(const c of changes.querySelectorAll("circle"))c.setAttribute("r",7*width/Math.max(1,svg.getBoundingClientRect().width));
       }
-      $("daFit").textContent=Math.round(zoom*100)+"%";
-      el.style.cursor=zoom>1?"grab":"zoom-in";
+      $(prefix+"Fit").textContent=Math.round(zoom*100)+"%";
+      if(camera)Object.assign(camera,{zoom,x,y});
+      el.style.cursor=zoom>1?"grab":pick?"default":"zoom-in";
+      if(peer)peer.parentElement.style.cursor=el.style.cursor;
     };
     function magnify(value,u=.5,v=.5){
       const z=clamp(value,1,48);
       x+=u*w*(1/zoom-1/z);y+=v*h*(1/zoom-1/z);zoom=z;view();
     }
-    const relative=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.x)/b.width,(e.clientY-b.y)/b.height]};
+    if(camera)camera.locate=b=>{
+      zoom=clamp(.72*Math.min(w/Math.max(.5,b.width/2),h/Math.max(.5,b.height/2)),1,48);
+      x=(b.x+b.width/2)/2-w/(2*zoom);y=(b.y+b.height/2)/2-h/(2*zoom);view();
+    };
+    const relative=e=>{
+      const b=e.currentTarget.getBoundingClientRect(),scale=Math.min(b.width/w,b.height/h);
+      return [.5+(e.clientX-b.x-b.width/2)/(scale*w),.5+(e.clientY-b.y-b.height/2)/(scale*h)];
+    };
     const controller=new AbortController(),signal=controller.signal;
     const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal,passive:false});
-    listen($("daFit"),"click",()=>magnify(1));
-    listen($("daOut"),"click",()=>magnify(zoom/1.6));
-    listen($("daIn"),"click",()=>magnify(zoom*1.6));
-    listen(flag,"change",view);
-    listen(svg,"wheel",e=>{e.preventDefault();magnify(zoom*(e.deltaY<0?1.22:1/1.22),...relative(e));});
-    listen(svg,"pointerdown",e=>{
-      if(e.button||grab)return;
-      grab={p:relative(e),x,y,id:e.pointerId,moved:false};svg.setPointerCapture(e.pointerId);
-    });
-    listen(svg,"pointermove",e=>{
-      if(grab?.id!==e.pointerId)return;
-      const [u,v]=relative(e),dx=grab.p[0]-u,dy=grab.p[1]-v;
-      if(!grab.moved&&Math.hypot(dx,dy)<.005)return;
-      grab.moved=true;x=grab.x+dx*w/zoom;y=grab.y+dy*h/zoom;view();el.style.cursor="grabbing";
-    });
-    listen(svg,"pointerup",e=>{
-      if(grab?.id!==e.pointerId)return;
-      if(!grab.moved)magnify(zoom===1?5:1,...grab.p);else view();
-      grab=null;
-    });
-    listen(svg,"lostpointercapture",()=>{grab=null;});
+    listen($(prefix+"Fit"),"click",()=>magnify(1));
+    listen($(prefix+"Out"),"click",()=>magnify(zoom/1.6));
+    listen($(prefix+"In"),"click",()=>magnify(zoom*1.6));
+    if(flag)listen(flag,"change",view);
+    // In picking mode a click is a selection. Keep both maps in one view
+    // and suppress the synthetic click generated at the end of a drag.
+    for(const pane of peer?[svg,peer]:[svg]){
+      let dragged=false;
+      if(pick)listen(pane,"click",e=>{if(dragged){e.stopPropagation();dragged=false;}});
+      listen(pane,"wheel",e=>{
+        e.preventDefault();magnify(zoom*(e.deltaY<0?1.22:1/1.22),...relative(e));
+      });
+      listen(pane,"pointerdown",e=>{
+        if(e.button||grab)return;
+        dragged=false;grab={p:relative(e),x,y,id:e.pointerId,moved:false};
+        (pick?e.target:pane).setPointerCapture(e.pointerId);
+      });
+      listen(pane,"pointermove",e=>{
+        if(grab?.id!==e.pointerId)return;
+        const [u,v]=relative(e),dx=grab.p[0]-u,dy=grab.p[1]-v;
+        if(!grab.moved&&Math.hypot(dx,dy)<.005)return;
+        grab.moved=true;x=grab.x+dx*w/zoom;y=grab.y+dy*h/zoom;view();
+        pane.parentElement.style.cursor="grabbing";
+      });
+      listen(pane,"pointerup",e=>{
+        if(grab?.id!==e.pointerId)return;
+        dragged=grab.moved;
+        if(!dragged&&!pick)magnify(zoom===1?5:1,...grab.p);else view();
+        grab=null;
+      });
+      listen(pane,"lostpointercapture",e=>{if(grab?.id===e.pointerId){grab=null;view();}});
+    }
     view();return ()=>controller.abort();
   }
   return {base,water,waterMarkup,paint,preview,lens};

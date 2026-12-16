@@ -1,0 +1,44 @@
+<dialog id="daCountries" aria-labelledby="cmTitle">
+  <header><div><h2 id="cmTitle">国家对应表</h2><span id="cmSummary"></span></div>
+    <div id="cmZoom" role="group" aria-label="同步缩放" title="滚轮同步缩放，拖动平移两图">
+      <button id="cmOut" aria-label="缩小">−</button><button id="cmFit" title="适应窗口">100%</button><button id="cmIn" aria-label="放大">+</button>
+    </div><button id="cmClose" aria-label="关闭">×</button></header>
+  <div id="cmMain">
+    <div id="cmMaps">
+      <div class="cmSheet">
+        <div class="cmCaption"><b>① 选导入色块</b><span id="cmSource"></span></div>
+        <div class="cmMap" id="cmNewMap"></div>
+      </div>
+      <div class="cmSheet">
+        <div class="cmCaption"><b>② 点选现有国家</b><span id="cmTarget"></span></div>
+        <div class="cmMap" id="cmOldMap"></div>
+      </div>
+    </div>
+    <div id="cmSide">
+      <div id="cmCard">
+        <div class="cmBar"><b id="cmColour"></b><span id="cmMethod"></span></div>
+        <label for="cmPick">对应工程中的国家</label>
+        <select id="cmPick"></select>
+        <div class="cmBar" id="cmScore"><span>领土重合率</span><strong></strong></div>
+        <button id="cmSuggest"></button>
+        <p id="cmHint"></p>
+      </div>
+      <div id="cmActions">
+        <button id="cmBatch"></button>
+        <button id="cmReset">重置对应</button>
+      </div>
+      <div id="cmFilter">
+        <input type="search" id="cmSearch" maxlength="80" placeholder="搜索国名或色值" aria-label="搜索国名或色值">
+        <select id="cmScope" aria-label="筛选对应状态">
+          <option value="">全部色块</option>
+          <option value="check">需要核对</option>
+          <option value="manual">手动对应</option>
+          <option value="auto">同色对应</option>
+          <option value="new">作为新国家</option>
+        </select>
+      </div>
+      <div id="cmList"></div>
+    </div>
+  </div>
+  <footer><span id="cmStatus" role="status"></span><div class="cmBar"><button id="cmCancel">取消</button><button id="cmApply">应用到预览</button></div></footer>
+</dialog>

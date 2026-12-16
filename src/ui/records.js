@@ -28,7 +28,7 @@ function collectProject(){
   const detail={routes:routes.settings(),districts:districts.settings(),places:studio.places,png:pngExport.settings(),geography:mapGuides.settings(),tools:workspaceTools(),pending:[...pendingEdits],climateView:climateUI.options(),circulation:circulation.settings(),ecology:ecoUiState(),annotations:markEdits,bands:studio.bands,layers:studio.layers,bar:$("barOn").checked,km:+$("mapKm").value,
     profile,modified,dirty:dirtyMap,tab:tab==="basin"?"relief":tab,localSeed:$("localSeed").value};
   // Keep the 4.2 snapshot byte layout readable by earlier clients.
-  return {type:"az-relief-4.2",version:"4.10.0",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
+  return {type:"az-relief-4.2",version:"4.11.0",heightSource:heightInput?.source,sim:simConfig(),topography:readTopo(),preferTopo,layers:projectLayers(),label,
     png:base.toDataURL(),cfg:settings(),sea,invert:$("invert").checked,streams:$("streams").checked,
     studio:structuredClone(detail)};
 }
@@ -80,7 +80,7 @@ async function exportProject(){
   if(branch.length)return hint("请先完成或取消未画完的河道。");
   try{
     const doc=await packProject();
-    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.10.0.json");
+    download(new Blob([JSON.stringify(doc)],{type:"application/json"}),"Shanchuan-Atlas-v4.11.0.json");
   }catch(e){console.error(e);hint("工程打包失败，建议检查可用内存。");}
 }
 async function floatPackage(){
