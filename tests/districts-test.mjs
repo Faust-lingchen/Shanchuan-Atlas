@@ -20,7 +20,7 @@ const drag=async(a,b)=>{
   await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(...b,{steps:4});await p.mouse.up();
 };
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));
@@ -85,13 +85,18 @@ try{
   const png=await file(()=>clickExport(p,"[data-file=view]"));assert.equal(png.readUInt32BE(16),await ev(()=>w*Number($("pngScale").value)));
   const buffer=await file(()=>clickExport(p,"[data-file=daMask]"));assert.equal(buffer.readUInt32BE(16),1514);
   await p.setInputFiles("#daFile",{name:"test.png",mimeType:"image/png",buffer});
+  await p.check("#daAllSteps");
   await p.waitForSelector("#daAccept",{timeout:5000});assert((await p.textContent("#daReport")).includes("2 个国家")); // two countries + one province
   assert.equal((await settings()).code,orig.code);
   // Preserve intentional blank territory for a lossless mask round trip.
   assert.equal(await p.isChecked("#daExtend"),true);
   await p.uncheck("#daExtend");
   await click("#daAccept");
-  const restored=await settings();assert(restored.items.every(o=>!o.parent));
+  const restored=await settings();
+  // The matching parent now keeps its province during a mask round trip.
+  assert.equal(restored.items.filter(o=>o.parent).length,1);
+  assert.deepEqual(restored.items.filter(o=>o.parent),orig.items.filter(o=>o.parent));
+  assert.equal(restored.code,orig.code);
   assert(await ev(old=>{
     const f=doc=>{
       const {items,grid}=districtData.read(doc),colors=new Map(items.map(o=>[o.id,o.color]));

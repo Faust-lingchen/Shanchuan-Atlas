@@ -21,7 +21,7 @@ const save=async(type,name)=>{
  await file.saveAs(name);
 };
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden&&previewMarks);
  await click("#markShortcut");
  const orig=await measure();

@@ -24,7 +24,7 @@ try{
     await p.mouse.up();
   };
   await p.context().setOffline(true);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0.html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:85000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("");});
   const orig=await ev(()=>districts.settings()),raw=await file("daMask");

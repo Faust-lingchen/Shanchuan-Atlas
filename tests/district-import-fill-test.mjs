@@ -7,7 +7,7 @@ try{
   const errors=[];p.on("pageerror",e=>{errors.push(e.message);console.log(e.stack)});
   p.setDefaultTimeout(18000);await p.context().setOffline(true);
   const ev=(f,a)=>p.evaluate(f,a),click=k=>p.click(k);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.10.0"+lang+".html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+lang+".html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:90000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
   await click("[data-dview=edit]");
@@ -27,6 +27,7 @@ try{
   },solid);
   const upload=async solid=>{
    await p.setInputFiles("#daFile",{name:"offset.png",mimeType:"image/png",buffer:Buffer.from(await fixture(solid),"base64")});
+   await p.check("#daAllSteps");
    await p.waitForSelector("#daAccept");
   };
   const counts=async()=>await ev(()=>$("daPatchInfo").textContent.replace(/[, ]/g,"").match(/[0-9]+/g).map(Number));
