@@ -65,6 +65,23 @@ const bioColors = [
 const landColors = ["#81af80","#a9bf84","#cac58d","#d8b985","#bb956e","#9b785f","#846453","#9a8675","#b6a89c"];
 const waterColors = ["#24516c","#306881","#417e92","#629daa","#8bbac0","#b0d5d2"];
 const rainColors = ["#e6cd98", "#d6dcad", "#96c4bc", "#5a9dbc", "#356096", "#45436b"];
+// Keep the absolute colour scale fixed across projects and comparison views.
+// Precompute all 256 byte indices once, outside the pixel painting loops.
+const rainKnots = [0,4,8,13,20,43];
+const rainIndex = Uint8Array.from({length:256},(_,v)=>{
+  let k=0;
+  while(k<rainKnots.length-2&&v>rainKnots[k+1])k++;
+  const t=Math.min(1,(v-rainKnots[k])/(rainKnots[k+1]-rainKnots[k]));
+  return Math.round(255*(k+t)/(rainKnots.length-1));
+});
+function rainSource(i){
+  return (model.rainEstimated?.[i>>3] & (1<<(i&7)))?" · 海岛估算":"";
+}
+function rainLegend(title="降水指数"){
+  const ticks=rainKnots.map((v,i)=>"<i>"+v+(i===rainKnots.length-1?"+":"")+"</i>").join("");
+  return '<span class="rainKey">'+title+'<span class="rainScale"><em style="background:linear-gradient(to right,'+
+    rainColors.join(",")+')"></em><span>'+ticks+'</span></span></span>';
+}
 function rgb(s) {
   return s
     .slice(1)
@@ -102,7 +119,7 @@ function resetResult() {
   clearVectorSheet();
   resetModelTools();
   model = null;
-  mapGuides.clear();placeSheet.clear();districts.clear();routes.clear();
+  mapGuides.clear();placeSheet.clear();districts.clear();population.clear();routes.clear();
   circulation.invalidate();climateUI.update();
   $("scaleBar").hidden=true;
   topoCache = null;
@@ -267,7 +284,7 @@ function setMode() {
   }
   classify();
 }
-const launchReview=location.hash==="#transport",launchLayers=location.hash==="#districts";
+const launchNation=location.hash==="#national",launchTrunk=location.hash==="#trunk",launchRail=location.hash==="#rail"||launchTrunk,launchReview=location.hash==="#transport"||launchRail||launchNation,launchSites=location.hash==="#settlements",launchPeople=location.hash==="#population"||launchSites,launchLayers=location.hash==="#districts"||launchPeople;
 function loadImage(url, name, project = null, autostart = false) {
   const id = ++readID,
     im = new Image();
@@ -285,6 +302,9 @@ function loadImage(url, name, project = null, autostart = false) {
       return;
     }
     if(project?.height&&(project.height.source.w!==W||project.height.source.h!==H))return hint("浮点高程与底图的尺寸不一致。");
+    // Retire the previous raster before changing dimensions. Otherwise leaving
+    // the population view paints old data with the incoming grid dimensions.
+    if(model)resetResult();
     heightInput=project?.height||null;
     w = W;
     h = H;
@@ -310,8 +330,8 @@ function loadImage(url, name, project = null, autostart = false) {
     $("streams").checked = true;
     try {
       await setupLayers(project, id);
-    } catch {
-      hint("工程中的约束图层无法解码。");
+    } catch (e) {
+      console.error(e);hint("工程中的约束图层无法解码。");
       return;
     }
     if (id !== readID) return;
@@ -443,9 +463,13 @@ function run(job="full",region=null) {
       $("autoSave").checked=false;
       try{
         switchPane("districts");
-        if(launchLayers)$("daLayerExample").click();
+        if(launchNation&&!studio.places.items.length){
+          $("daExample").click();routeNation.example();switchPane("routes");placeSheet.refresh();
+          $("rbOpen").click();$("rbNational").click();hint("");
+        }else if(launchLayers){$("daLayerExample").click();if(launchPeople)switchPane("population");if(launchSites)$("stOpen").click();}
         else {
-          $("daExample").click();routeReview.open();switchPane("routes");$("rtExample").click();hint("");
+          $("daExample").click();if(!launchRail)routeReview.open();switchPane("routes");$("rtExample").click();hint("");
+          if(launchRail){$("rbOpen").click();$("rbRail").click();if(!launchTrunk)$("rbRegional").click();$("rbSample").click();}
         }
         $("panelScroll").scrollTop=0;
       }finally{$("autoSave").checked=autosave;}
@@ -483,6 +507,7 @@ function paint(c, type) {
     b.drawImage(base, 0, 0);
     return;
   }
+  const flat=type==="relief"&&studio?.display?.terrain===false;
   const data = b.createImageData(w, h),
     a = data.data;
   for (let i = 0, p = 0; i < w * h; i++, p += 4) {
@@ -494,21 +519,22 @@ function paint(c, type) {
       a[p + 3] = 255;
       continue;
     }
-    if (!mask[i]) {
+    if(flat)color=mask[i]?[239,235,220]:[184,214,229];
+    else if (!mask[i]) {
       color = water[model.depth[i]];
       if (type === "rain") color = [212, 228, 234];
     } else {
       let z = model.elevation[i];
       color =
         type === "rain"
-            ? wet[Math.min(255, model.rainfall[i] * 6)]
+            ? wet[rainIndex[model.rainfall[i]]]
             : lands[z];
-      if (type === "relief") light = (model.shade[i] - 128) * 0.82;
+      if(type==="relief"?studio?.display?.shade!==false:["elev","rain"].includes(type)&&studio?.display?.[type+"Shade"])light=(model.shade[i]-128)*.82;
       if(type==="relief"){
         const snow=clamp((-3-model.temperature[i]+(z-190)*.16)/13,0,1)*clamp((z-125)/83,0,1);
         if(snow>0)color=color.map((v,j)=>v+([248,247,242][j]-v)*snow);
       }
-      if (type === "relief" && z < 96) {
+      if (type === "relief" && studio?.display?.shade!==false && z < 96) {
         let density = Math.min(1, model.rainfall[i] / 18) * (1 - z / 96);
         light -= density * 10;
       }
@@ -532,7 +558,9 @@ function showBase(t) {
   }
   hideVectorSheet();
   tab = t;
+  manageTopoCache(t);
   if(t!=="political")districts.clear();
+  if(t!=="population")population.clear();
   mapGuides.refresh();
   circulation.sync();
   stage.classList.toggle("eco-view",t==="biome");
@@ -542,6 +570,7 @@ function showBase(t) {
   else if (["relief", "elev", "rain", "biome", "temp"].includes(t)) preferTopo = false;
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
   if(t==="political"){districts.refresh();drawLines();return;}
+  if(t==="population"){population.render();drawLines();return;}
   if(t==="climate"){
     climateUI.paintComparison(canvas);drawLines();$("legend").innerHTML=climateUI.legend();return;
   }
@@ -549,7 +578,7 @@ function showBase(t) {
     if ($("topoMode").value === "vector") {
       drawLines();
     } else {
-      const d = topoData();
+      const d = topoData(false,true);
       renderTopo(ctx(canvas), d);
       topoLegend(d);
       drawLines();
@@ -562,6 +591,7 @@ function showBase(t) {
   const bar = (a, b, colors) =>
     a + '<em style="background:linear-gradient(to right,' + colors.join(",") + ')"></em>' + b;
   $("legend").innerHTML =
+    t==="relief"&&studio?.display?.terrain===false?'<span><u style="background:#b8d6e5"></u>水域</span><span><u style="background:#efebdc"></u>陆地</span>':
     t === "temp" ? mapGuides.legend() : t === "source"
       ? "原始底图"
       : t === "mask"
@@ -573,6 +603,6 @@ function showBase(t) {
               .map((i) => '<span><u style="background:' + bioColors[i] + '"></u>' + bioNames[i] + "</span>")
               .join("")
           : t === "rain"
-            ? bar("干燥", "湿润", rainColors)
+            ? rainLegend()
             : bar("低地", "高山", landColors);
 }

@@ -1,0 +1,92 @@
+import {clickExport,openExports} from "./helpers/exports.mjs";
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const b=await chromium.launch({channel:"chrome",headless:true});
+try{
+for(const lang of ["",".en"]){
+const p=await b.newPage({viewport:{width:1580,height:920},acceptDownloads:true});
+const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:6000}),press=k=>p.keyboard.press(k);
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
+const ready=()=>p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:65000});
+const screen=xy=>ev(([x,y])=>{const r=canvas.getBoundingClientRect();return [r.x+x*r.width/w,r.y+y*r.height/h]},xy);
+const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
+const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
+const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
+ await p.context().setOffline(true);
+ await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0'+lang+'.html#transport',import.meta.url).href);
+ await ready();
+ await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
+ const check=await ev(()=>{
+   const Q=routePath,A=routeArt,Auto=routeAutoWorks;
+   const ok=(x,msg)=>{if(!x)throw Error(msg);};
+   const line=(id,kind,points,grade=kind)=>({...A.fresh(kind,id),points,grade,smooth:false});
+   const a=[2,20],b=[10,20],c=[140,20],d=[150,20];
+   const road=line(1,"road",[a,b,[75,110],c,d]),rail=line(2,"rail",[b,[75,68],c],"fast"),sea=line(3,"sea",[b,c]);
+   const items=[road,rail,sea],before=JSON.stringify(items);
+   const run=(policy,lines=items)=>Q.shortest(lines,"mixed",{id:1,pos:0},{id:1,pos:4},{policy});
+   const x=run("fast"),y=run("short"),z=run("few");
+   ok(x.changes===2&&x.legs[2].o===rail&&x.minutes<z.minutes,"fast uses train");
+   ok(y.changes===2&&y.legs[2].o===sea&&y.length===148,"short uses ship");
+   ok(z.changes===0&&z.legs.length===1&&z.legs[0].o===road,"direct road");
+   ok(run("fast",[road,{...rail,on:false}]).changes===0,"invisible rail");
+   ok(JSON.stringify(items)===before,"no edits");
+   const connect=(r,options={})=>Q.shortest([road,r],"mixed",{id:1,pos:0},{id:r.id,pos:r.points.length-1},options);
+   const cross=line(4,"rail",[[10,0],b,[10,55]]);
+   ok(!connect(cross),"rail bend alone");
+   ok(connect({...cross,stationNodes:[1]}).changes===1,"station");
+   ok(!connect({...cross,stationNodes:[1],works:[{kind:"bridge",from:.8,to:1.2}]}),"bridge excluded");
+   ok(!connect({...cross,kind:"sea"}),"no mid-sailing boarding");
+   const W=160,H=120,land=new Uint8Array(W*H).fill(1),meters=new Float32Array(W*H);
+   land[W*20+11]=0;
+   const ship=line(5,"sea",[[11.5,20.5],[40,21]]);
+   const ctx=Q.interchanges([road,ship],[{x:10,y:20,kind:"city",symbol:"port"}],{W,H,land});
+   ok(!connect(ship),"unmatched berth");
+   const trip=connect(ship,{ctx});
+   ok(trip.changes===1&&trip.legs[1].length>1&&trip.legs[1].minutes>40,"shore access costs");
+   ok(trip.legs.at(-1).cumulative===trip.length,"total");
+   const o={...line(6,"road",[[4,20],[30,20],[70,20]]),works:[{kind:"bridge",from:.2,to:.4,auto:true},{kind:"tunnel",from:1.1,to:1.4}]};
+   const flat={field:{W,H,land:new Uint8Array(W*H).fill(1),meters},step:1,rivers:routeSurvey.riverIndex([],W,H)};
+   const saved=A.read({items:[o]}).items[0];
+   ok(saved.works[0].auto&&!saved.works[1].auto,"work sources");
+   const redo=Auto.renew(saved,flat,new Set());
+   ok(redo.removed===1&&redo.line.works.length===1&&!redo.line.works[0].auto,"renew manual protected");
+   ok(Auto.renew(saved,flat,new Set(),"tunnel").line===saved,"mode protected");
+   ok(routeSegments.insert(saved,1,[15,20]).works[0].auto,"insert provenance");
+   ok(!A.draw(o,1,{stage:0,k:.5}).includes("data-structure")&&A.draw(o,1,{stage:0,k:.5,print:true}).includes("data-structure"),"detail");
+   const g={kind:"road",pins:[{place:{kind:"capital",popTarget:900000}},{place:{kind:"city",popTarget:650000}}],
+     edges:[{on:true,grade:"road",i:0,j:1,choice:0,options:[{stats:{km:190}}]}]};
+   roadGrowth.grades(g,true);ok(g.edges[0].grade==="express","high demand");
+   roadGrowth.grades(g,false);ok(g.edges[0].grade==="road","manual toggle");
+   g.edges[0].pickedGrade="local";roadGrowth.grades(g,true);ok(g.edges[0].grade==="local","manual priority");
+   const field={...flat.field},rivers=routeSurvey.riverIndex([{id:1,path:[[35,0],[35,65]]}],W,H);
+   const base=routePlanner.summary(o,field,1,flat.rivers),crossing=routePlanner.summary(o,field,1,rivers);
+   ok(base.cost===base.km&&crossing.cost>base.cost&&crossing.bridgesKm>0,"bridge cost");
+   return [x,y,z].map(r=>[r.legs.map(t=>t.o.kind),r.minutes,r.length,r.changes]);
+ });
+ console.log("policy outcomes",JSON.stringify(check));
+ const original=await ev(()=>routes.settings().items);
+ await click('#rqOpen');
+ assert.equal(await p.getAttribute('[data-travel=mixed]','aria-pressed'),'true');
+ await click('#rqExample');
+ const modes=()=>ev(()=>[...$("rqSteps").children].map(e=>e.dataset.mode));
+ assert.deepEqual(await modes(),['road','transfer','rail','transfer','sea']);
+ console.log(await p.innerText('#rqExtra'));
+ const total=await p.innerText('#rqTotal');
+ await click('[data-leg="1"]');await click('#rqFit');await click('#rqSwap');
+ assert.deepEqual(await modes(),['sea','transfer','rail','transfer','road']);
+ assert.equal(await p.innerText('#rqTotal'),total);
+ for(const policy of ['short','few','fast'])await p.selectOption('#rqPolicy',policy);
+ assert.equal((await grab('[data-file=rqCSV]')).toString().trim().split(/\r?\n/).length,6);
+ const svg=(await grab('[data-file=rqSVG]')).toString();
+ assert.equal((svg.match(/data-mode="transfer"/g)||[]).length,2);
+ for(const width of [360,820,1580]){
+   await p.setViewportSize({width,height:940});await p.waitForTimeout(160);
+   assert(await ev(()=>["rqDesk","panelScroll"].every(id=>$(id).clientWidth+1>=$(id).scrollWidth)));
+ }
+ await click('[data-travel=road]');assert(await p.isHidden('#rqMixed'));
+ await click('[data-travel=mixed]');assert.equal((await modes()).length,5);
+ await click('#rqExit');assert.deepEqual(await ev(()=>routes.settings().items),original);
+ assert.deepEqual(errors,[]);await p.close();
+}
+}finally{await b.close();}

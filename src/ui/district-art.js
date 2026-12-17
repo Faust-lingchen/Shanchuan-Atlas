@@ -8,7 +8,7 @@ const districtArt=(()=>{
     const g=ctx.createImageData(x1-x0,y1-y0),a=g.data,{root}=districtData.graph(items);
     const water=rgb(style.sea),colors=raw?[]:palette(items,style);
     if(raw)for(const o of items)colors[o.id]=rgb(o.color);
-    const terrain=!raw&&style.skin==="relief";
+    const terrain=!raw&&(style.shading??style.skin==="relief");
     for(let y=y0,p=0;y<y1;y++)for(let i=y*w+x0,end=y*w+x1;i<end;i++,p+=4){
       const id=grid?.[i]||0;
       if(raw&&(!id||!mask[i]))continue;

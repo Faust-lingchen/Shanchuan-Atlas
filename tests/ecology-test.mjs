@@ -8,7 +8,7 @@ try{
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  p.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,200));});
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
  const open=()=>p.click('[data-tab="biome"]');
  const run=async id=>{await p.click(id);await p.waitForFunction(()=>!worker);assert.deepEqual(errors,[]);};

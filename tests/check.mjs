@@ -5,7 +5,7 @@ const browser=await chromium.launch({channel:"chrome",headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1512,height:924}});
  page.on("pageerror",e=>console.error(e));page.on('console',m=>{if(m.type()==='error') console.error(m.text())});
- await page.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
+ await page.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);
  const wait=()=>page.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:18000});
  await wait();
  const report=()=>page.evaluate(()=>{

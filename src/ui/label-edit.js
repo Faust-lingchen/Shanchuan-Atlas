@@ -24,9 +24,11 @@ function markControls(){
   if(!model)$("markReport").textContent="生成地形后可在地图上标注。";
 }
 function reportMarks(d){
+  if(!d.cfg.topoLabels||!d.cfg.topoLines)markCache=null;
   const paths=d.paths.filter(l=>!d.cfg.topoOnly||!(l.iso%d.major));
   clearContourProbe();
   const geo=previewMarks=markLayout(d,paths);
+  geo.owner=model.elevation;geo.vector=!!d.byLevel;
   const enabled=d.cfg.topoLabels&&d.cfg.topoLines;
   if(!enabled&&d.cfg.topoLines&&d.cfg.markProbe)geo.room=contourIndex(d,paths);
   const invisible=!!d.byLevel&&!labelLayerOn();

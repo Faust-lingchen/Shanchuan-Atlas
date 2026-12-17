@@ -11,10 +11,11 @@ const placeSheet=(()=>{
   const enabled=l=>l.on&&l.opacity>0;
   const visible=o=>state().visible&&o.on&&o.min<=zoom&&enabled(layer(group(o)));
   const active=()=>!!model&&!["mask","source"].includes(tab);
-  let boxes=[],lastZoom=1;
+  let boxes=[],lastZoom=1,lastScale=0,lastPins="";
+  const scale=()=>canvas.getBoundingClientRect().width/w||1;
   function load(data){
     const list=Array.isArray(data?.items)?data.items.slice(0,1500):[];
-    studio.places={visible:data?.visible!==false,stack:A.newStack(data?.stack),presets:placeFiles.presets(data?.presets),items:list.filter(o=>
+    studio.places={visible:data?.visible!==false,smart:data?.smart!==false,routeSnap:data?.routeSnap!==false,stack:A.newStack(data?.stack),presets:placeFiles.presets(data?.presets),items:list.filter(o=>
       Number.isFinite(o?.x)&&Number.isFinite(o?.y)&&typeof o.name==="string"&&o.name.trim()).map(A.make)};
     keys.forEach(id=>{
       if(overlay(id))return;
@@ -36,7 +37,7 @@ const placeSheet=(()=>{
     });
   }
   function clear(){
-    boxes=[];
+    boxes=[];$("pnOmitted").hidden=true;
     for(const id of keys)overlay(id)?.replaceChildren();
     $("pnHandles").replaceChildren();
   }
@@ -63,20 +64,12 @@ const placeSheet=(()=>{
   }
   function layout(mode,geo,print=false,include=null){
     if(!state().visible||!state().items.length)return [];
-    const {taken,visit}=obstacles(mode,geo),positions=[];
+    const {taken,visit}=obstacles(mode,geo);
+    taken.push(...routes.labelBarriers(mode,print));
     const items=state().items;
     const sorted=items.map((o,i)=>({o,i})).filter(({o})=>visible(o)&&o.name.trim()&&
       (mode!=="political"||!print&&pane==="places"||districts.showPlace(o))&&(!include||include(o)));
-    sorted.sort((a,b)=>Number(b.o.manual)-Number(a.o.manual)||b.o.size-a.o.size);
-    for(const {o} of sorted)if(A.point(o.kind)&&o.symbol!=="none"){
-      const r=o.size*A.unit()*.4;taken.push({cx:o.x,cy:o.y,rx:r,ry:r});
-    }
-    for(const {o,i} of sorted){
-      const m=A.place(A.measure(o),taken,visit);
-      m.id=i;positions.push(m);taken.push(m);
-      if(A.point(o.kind))taken.push({cx:o.x,cy:o.y,rx:m.size*.45,ry:m.size*.45});
-    }
-    return positions.sort((a,b)=>a.id-b.id);
+    return placeRoom.arrange(sorted,{taken,visit,k:scale(),print,smart:state().smart,focus:print?-1:places.focused()});
   }
   function layerCode(l,positions){
     return positions.filter(m=>group(m.o)===l.id).map(m=>A.art(m,m.id)).join("");
@@ -92,18 +85,40 @@ const placeSheet=(()=>{
   }
   function atlas(geo,d){
     if(d.cfg.topoLines&&!geo.room)geo.room=contourIndex(d,geo.paths);
-    return markup(layout("topo",{...geo,vector:true}));
+    return markup(layout("topo",{...geo,vector:true},true));
   }
-  function refresh(){
-    if(!studio?.places)return;
-    if(!active()||!state().items.length||!state().visible){clear();return;}
+  function fullLayout(print){
     let geo;
     if(tab==="topo"){
-      const vector=!svgBox.hidden,d=vector?fittedData():topoData();
+      const vector=!svgBox.hidden;
+      if(previewMarks&&previewMarks.owner===model.elevation&&previewMarks.vector===vector&&
+          (previewMarks.room||!$("topoLines").checked))return layout(tab,previewMarks,print);
+      const d=vector?fittedData():topoData();
       geo={...isoDrawing(d,true),vector};
       if(d.cfg.topoLines&&!geo.room)geo.room=previewMarks?.room||contourIndex(d,geo.paths);
     }
-    boxes=layout(tab,geo);lastZoom=zoom;
+    return layout(tab,geo,print);
+  }
+  function pinKey(){
+    return placeRoom.pinBoxes().map(b=>[b.cx,b.cy,b.rx,b.o.kind,b.o.symbol].join(",")).join("|")+
+      (routes.has()?JSON.stringify([state().visible,state().smart,state().items.map(o=>
+        [o.x,o.y,o.symbol,visible(o),o.manual&&[o.dx,o.dy,o.name,o.size,o.angle,o.alias]])]):"");
+  }
+  function refresh(){
+    if(!studio?.places)return;
+    if(active()&&(tab==="political"||routes.has())){
+      const key=pinKey();
+      if(key!==lastPins){
+        lastPins=key;
+        if(tab==="political")districts.reflowCaptions();
+        if(routes.has()&&(tab==="political"||!routes.pinsDrawn(key)))routes.paint();
+      }
+    }
+    if(!active()||!state().items.length||!state().visible){clear();return;}
+    boxes=fullLayout(false);lastZoom=zoom;lastScale=scale();
+    const hidden=boxes.filter(m=>m.hidden).length;
+    $("pnOmitted").hidden=!hidden;
+    $("pnOmitted").textContent="暂时只显示标记的城市"+" · "+hidden+"　"+"放大地图或在名录中选择城市查看。";
     for(const id of keys){
       const code=layerCode(layer(id),boxes);
       overlay(id).innerHTML=code?wrap(code):"";
@@ -112,28 +127,29 @@ const placeSheet=(()=>{
   }
   function rescale(){
     if(!studio?.places||!model||!state().items.length)return;
-    if(state().items.some(o=>(o.min<=zoom)!==(o.min<=lastZoom))){
-      refresh();if(pane==="places")places.instruction();
+    if(Math.abs(lastScale-scale())>1e-6||state().items.some(o=>(o.min<=zoom)!==(o.min<=lastZoom))){
+      refresh();if(pane==="places"||places.editingTowns())places.instruction();
     }
     else places.handles();
   }
-  function pick(p){
+  function pick(p,include){
     for(const l of stack()){
       if(l.locked||!keys.includes(l.id))continue;
       for(let j=boxes.length-1;j>=0;j--){
         const m=boxes[j],o=m.o;
-        if(group(o)!==l.id)continue;
+        if(group(o)!==l.id||include&&!include(o))continue;
         if(A.point(o.kind)&&Math.hypot(p.x-o.x,p.y-o.y)<Math.max(m.size*.42,6*p.k))return {m,part:"anchor"};
-        if(Math.abs(p.x-m.cx)<m.rx+3*p.k&&Math.abs(p.y-m.cy)<m.ry+3*p.k)return {m,part:"label"};
+        if(!m.hidden&&Math.abs(p.x-m.cx)<m.rx+3*p.k&&Math.abs(p.y-m.cy)<m.ry+3*p.k)return {m,part:"label"};
       }
     }
   }
   function svg(){
     if(!boxes.length)return hint("当前视图没有可见地名。请检查图层和显示层级。");
-    download(new Blob([wrap(markup(boxes))],{type:"image/svg+xml;charset=utf-8"}),"names.svg");
+    download(new Blob([wrap(markup(fullLayout(true)))],{type:"image/svg+xml;charset=utf-8"}),"names.svg");
   }
   function capture(guides,flowCode,mode=tab){
-    const labels=mode==="political"?layout(mode,null,true):mode===tab?boxes:layout(mode);
+    if(mode==="mask"||mode==="source")return [];
+    const labels=mode==="political"?layout(mode,null,true):mode===tab?fullLayout(true):layout(mode,null,true);
     const result=[];
     const lines=routes.svg(mode==="political");
     if(lines)result.push({svg:lines,blend:"normal",clip:false,opacity:1});
@@ -146,5 +162,5 @@ const placeSheet=(()=>{
     }
     return result;
   }
-  return {allowed,load,clear,refresh,rescale,svg,atlas,applyStack,active,pick,capture,layer,group,visible,political:include=>markup(layout("political",null,true,include)),markup:()=>markup(boxes),boxes:()=>boxes};
+  return {allowed,load,clear,refresh,rescale,svg,atlas,pinKey,applyStack,active,pick,capture,layer,group,visible,political:include=>markup(layout("political",null,true,include)),markup:()=>markup(fullLayout(true)),boxes:()=>boxes};
 })();

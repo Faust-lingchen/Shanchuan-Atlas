@@ -4,9 +4,9 @@
 function strokeIndex(paths,width,cell){
   const cols=Math.ceil(width/cell)+4,bins=new Map();
   for(const line of paths){
-    const p=line.points,n=p.length;
+    const n=isoCount(line);
     for(let i=0;i<n-1+Number(line.closed);i++){
-      const a=p[i],b=p[(i+1)%n];
+      const a=isoPoint(line,i),b=isoPoint(line,(i+1)%n);
       const x0=Math.floor(Math.min(a[0],b[0])/cell),x1=Math.floor(Math.max(a[0],b[0])/cell);
       const y0=Math.floor(Math.min(a[1],b[1])/cell),y1=Math.floor(Math.max(a[1],b[1])/cell);
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -23,12 +23,33 @@ function strokeIndex(paths,width,cell){
       const list=bins.get(col+row*cols);
       if(!list)continue;
       for(let k=0;k<list.length;k+=2){
-        const line=list[k],i=list[k+1],p=line.points;
-        if(hit(line,i,p[i],p[(i+1)%p.length]))return true;
+        const line=list[k],i=list[k+1];
+        if(hit(line,i,isoPoint(line,i),isoPoint(line,(i+1)%isoCount(line))))return true;
       }
     }
     return false;
   }
+  // Label placement can ask tens of thousands of yes/no questions. Keep
+  // this hot path scalar, without per-segment point pairs or callbacks.
+  visit.touches=(x,y,r)=>{
+    const col0=Math.floor((x-r)/cell),col1=Math.floor((x+r)/cell);
+    const row0=Math.floor((y-r)/cell),row1=Math.floor((y+r)/cell);
+    for(let row=row0;row<=row1;row++)for(let col=col0;col<=col1;col++){
+      const list=bins.get(col+row*cols);
+      if(!list)continue;
+      for(let j=0;j<list.length;j+=2){
+        const line=list[j],i=list[j+1],xy=line.xy;
+        const end=(i+1)%isoCount(line);
+        const ax=xy?xy[i*2]:line.points[i][0],bx=xy?xy[2*end]:line.points[end][0];
+        if(x+r<=Math.min(ax,bx)||x-r>=Math.max(ax,bx))continue;
+        const ay=xy?xy[i*2+1]:line.points[i][1],by=xy?xy[2*end+1]:line.points[end][1];
+        if(y+r<=Math.min(ay,by)||y-r>=Math.max(ay,by))continue;
+        const vx=bx-ax,vy=by-ay,t=clamp(((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1),0,1);
+        if(Math.hypot(x-ax-vx*t,y-ay-vy*t)<r)return true;
+      }
+    }
+    return false;
+  };
   return visit;
 }
 function contourIndex(d,paths){
@@ -112,18 +133,20 @@ function openCallout(anchors,size,room,water,chosen,maxRange){
 // Read the line level, independent of the local DEM value or label density.
 // Vector corners use the midpoint quadratics of fitRing. Subdivide only the
 // handful of candidates under the pointer, never the full map.
-function nearestContour(room,x,y,radius){
+function nearestContour(room,x,y,radius,hit=null){
   let best=radius*radius,iso=null;
+  let candidate;
   function test(level,ax,ay,bx,by){
     const dx=bx-ax,dy=by-ay;
     const t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
     const d=(ax+dx*t-x)**2+(ay+dy*t-y)**2;
-    if(d<best){best=d;iso=level;}
+    if(d<best){best=d;iso=level;if(hit)hit.line=candidate;}
   }
   room.visit(x,y,radius+(room.fit?1:0),(line,i,b,c)=>{
-    const p=line.points,n=p.length;
+    candidate=line;
+    const n=isoCount(line);
     if(!room.fit||!line.closed||n<3){test(line.iso,b[0],b[1],c[0],c[1]);return;}
-    const a=p[(i+n-1)%n],pull=room.fit===2?.12:0;
+    const a=isoPoint(line,(i+n-1)%n),pull=room.fit===2?.12:0;
     const sx=(a[0]+b[0])/2,sy=(a[1]+b[1])/2,ex=(b[0]+c[0])/2,ey=(b[1]+c[1])/2;
     const qx=b[0]+pull*(a[0]+c[0]-2*b[0]),qy=b[1]+pull*(a[1]+c[1]-2*b[1]);
     let px=sx,py=sy;
@@ -138,6 +161,7 @@ function nearestContour(room,x,y,radius){
 let probePath=null;
 function clearContourProbe(){
   probePath?.classList.remove("reading");
+  terrainView.highlight(null,null);
   probePath=null;
 }
 function highlightContour(node){
@@ -150,8 +174,8 @@ function contourReadout(e){
     clearContourProbe();return null;
   }
   const {x,y,k}=markMouse(e);
-  const iso=nearestContour(room,x,y,Math.min(5,3*k));
+  const hit={},iso=nearestContour(room,x,y,Math.min(5,3*k),hit);
   const node=iso!=null&&!svgBox.hidden?$("line-"+iso):null;
-  highlightContour(node);
+  highlightContour(node);terrainView.highlight(hit.line,node);
   return iso;
 }

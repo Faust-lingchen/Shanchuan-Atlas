@@ -52,7 +52,33 @@
   #rbDesk p{margin:3px 0}
 }
 
-#rbModes{display:flex;gap:3px;padding:3px;border-radius:8px;background:var(--field);margin-bottom:10px}
+#rbNationBox{padding:2px 10px 9px;border-radius:8px;background:var(--tint);border:1px solid var(--edge)}
+#rbNationBox select{width:64%;margin-left:auto;min-width:0;padding:5px}
+#rbAutoBox{border-top:1px solid var(--edge);margin-top:10px;padding-top:2px}
+#rbAutoBox label{justify-content:space-between;margin:6px 0 3px;line-height:1.45}
+#rbChanceValue{color:var(--link);font-weight:700;font-variant-numeric:tabular-nums}
+#rbAutoBox input{width:100%;margin:3px 0 5px;display:block;cursor:pointer;accent-color:var(--accent)}
+#rbChanceHint,#rbAutoResult{line-height:1.55;font-size:11.5px;color:var(--link);overflow-wrap:anywhere}
+#rbAutoResult{padding:7px 9px;margin:7px 0 10px;border-radius:6px;background:var(--tint)}
+#rbRows .rbAutoLine{border-left:3px solid #037d72;background:var(--tint)}
+#rbRows .rbAutoLine input:disabled{opacity:.45}
+#rbNationDetail,#rbMethod,#rbAttempts{font-size:11.5px;line-height:1.6;color:var(--link);margin:4px 0 8px;overflow-wrap:anywhere}
+#rbPins,#rbVia,#rbItinerary{max-height:118px;overflow:auto;align-content:flex-start}
+#rbTiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#rbTiers button{display:grid;align-content:start;gap:3px;line-height:1.25;text-align:left;min-width:0;border-top:3px solid var(--tier);font-size:11px;padding:7px 5px;white-space:normal}
+#rbTiers strong{font-size:16px;font-variant-numeric:tabular-nums}
+#rbTiers small{font-size:10.5px;overflow-wrap:anywhere}
+#rbTiers button:disabled{opacity:.55}
+#rbRows .rbRow[data-tier]{border-left:3px solid var(--tier)}
+#rbNotice{max-height:105px;overflow:auto}
+#rbModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border-radius:8px;background:var(--field);margin-bottom:10px}
+#rbModes:not(:has(#rbRegional[hidden])) #rbBorder{grid-column:1/-1}
+#rbBorderBox{background:var(--tint);border:1px solid var(--edge);border-radius:8px;padding:5px 10px 11px;margin:8px 0}
+#rbBorderBox label{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:12px}
+#rbBorderBox select{width:68%;margin-left:auto;min-width:0;text-overflow:ellipsis;padding:5px}
+#rbBorderInfo{color:var(--link);border-top:1px solid var(--line);padding-top:9px;font-size:12px;overflow-wrap:anywhere}
+#rbBorderBox p{margin:6px 0 0}
+#rbBorderBox[hidden],#rbStandard[hidden]{display:none}
 #rbModes button{flex:1;border:1px solid transparent}
 #rbModes button[aria-pressed=true]{border-color:var(--accent);color:var(--link);background:var(--tint)}
 #rbDesk #rbRadius,#rbBackup,#rbGates select{margin-left:auto;font-size:12px;width:54%;min-width:0;padding:5px}
@@ -65,3 +91,50 @@
 #rbDesk #rbGrade{min-width:0}
 #rbDesk [hidden]{display:none!important}
 
+
+#rbSeaBox .rsSettings{background:var(--tint);padding:2px 10px;border-radius:8px;border:1px solid var(--edge)}
+#rbSeaBox select{width:63%;min-width:0;margin-left:auto;padding:5px}
+#rbSeaBox label{line-height:1.4}
+#rbSeaPins{display:flex;gap:5px;flex-wrap:wrap;max-height:178px;overflow:auto}
+#rbSeaPins button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbDesk #rbSeaNote{color:var(--link)}
+#rbPortSetup,#rbPortPreview{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--tint);border:1px solid var(--edge);font-size:12px;line-height:1.55}
+#rbPortSetup>div{display:flex;justify-content:space-between;gap:6px}
+#rbDesk #rbPortSetup label{margin:2px 0}
+#rbPortSetup>label,#rbPortTotal{color:var(--link);font-weight:650}
+#rbDesk #rbPortSetup p,#rbDesk #rbPortDetails p{margin:4px 0 0}
+#rbPortDetails summary{cursor:pointer;color:var(--link);margin-top:3px}
+#rbPortNote{color:var(--soft);font-size:11.5px}
+#rbPortList{max-height:162px;overflow:auto}
+#rbPortList>div{display:flex;align-items:center;gap:6px;border-top:1px solid var(--edge);padding:4px 0}
+#rbDesk #rbPortList label{margin:0;cursor:pointer;flex:1;min-width:0}
+#rbDesk #rbPortList button{min-height:22px;min-width:0;font-size:11px;padding:1px 4px;color:var(--link)}
+#rbPortList span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbPortList small{font-variant-numeric:tabular-nums;font-size:11px;color:var(--soft)}
+#rbKinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:3px 0 10px}
+#rbKinds button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:32px}
+#rbKinds button[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--link)}
+#rbKinds svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#rbModes button{padding:6px 3px;min-width:0;white-space:normal;line-height:1.25}
+#rbDesk .rbBar{flex-wrap:wrap}
+#rbClass select{margin-left:auto;width:55%;min-width:0;padding:5px}
+#rbItinerary{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;line-height:1.55;color:var(--ink);margin:6px 0 11px}
+#rbItinerary span{display:inline-flex;align-items:center;gap:5px;overflow-wrap:anywhere;max-width:100%}
+#rbItinerary b{flex:none;background:var(--tint);color:var(--link);border-radius:50%;font-size:11px;width:18px;height:18px;line-height:18px;text-align:center}
+#rbItinerary i{color:var(--soft);font-style:normal}
+#rbNotice,#rbGroups,#rbTip,#rbInfo{overflow-wrap:anywhere}
+#rbDesk #rbNearby{font-size:11.5px;color:var(--link)}
+#rbDesk #rbCities button{overflow-wrap:anywhere;white-space:normal}
+#rbDesk #rbEdit select{min-width:0}
+#rbLayout select,#rbEndpoints select{width:64%;margin-left:auto;min-width:0;padding:5px}
+#rbEndpoints{font-size:12px;color:var(--link);border-top:1px solid var(--edge);padding:8px 0}
+#rbEndpoints summary{cursor:pointer}
+#rbVia{display:flex;flex-wrap:wrap;gap:5px}
+#rbVia button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rbVia button[aria-pressed=true]{border-color:var(--accent)}
+#rbSpine{font-size:12px;font-weight:700;color:var(--link);margin-top:10px}
+#rbRows .rbMainline span{font-weight:700}
+#rbRows .rbMainline{border-left:3px solid #b03850}
+#rbRows .rbMainline:not(.rbActive){background:var(--tint)}
+#rbItinerary span{min-width:0}
+#rbSpine.rbOff,#rbItinerary.rbOff{opacity:.6;text-decoration:line-through}

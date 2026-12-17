@@ -20,7 +20,7 @@ const drag=async(a,b)=>{
   await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(...b,{steps:4});await p.mouse.up();
 };
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));
@@ -115,11 +115,12 @@ try{
   await ev(d=>{delete d.studio.districts;d.version="4.4.1";model=null;return openDocument(d,"legacy.json");},doc);await ready();
   assert.equal((await settings()).items.length,0);
   await click("[data-tab=political]");await click("#daExample");
-  await click("[data-pane=places]");await click("#pnDemo");
+  await click("[data-pane=population]");await click("#stOpen");await click("#stManual");await click("#pnDemo");
+  await click("[data-pane=places]");await click("#pnDemo");await click("[data-tab=political]");
   const overlaps=()=>ev(()=>placeSheet.boxes().filter(m=>districts.boxes().some(t=>
     Math.abs(m.cx-t.cx)<m.rx+t.rx&&Math.abs(m.cy-t.cy)<m.ry+t.ry)).map(m=>m.o.name));
   assert.deepEqual(await overlaps(),[]);
-  await click("[data-pane=districts]");await click("[data-dview=style]");await click("#daSubs");
+  await click("[data-dview=style]");await click("#daSubs");
   assert.deepEqual(await overlaps(),[]);
   assert.deepEqual(await terrain(),before);assert.deepEqual(errors,[]);
 }finally{await browser.close();}

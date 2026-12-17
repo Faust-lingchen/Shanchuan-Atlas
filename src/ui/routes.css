@@ -24,6 +24,12 @@
 #routes p {line-height:1.6;font-size:11.5px;margin:8px 0 0;color:var(--muted)}
 #routes #rtHint {padding:8px 9px;background:var(--field);border-radius:7px;color:var(--soft)}
 #rtKinds {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#rtSeaAssist{display:grid;gap:8px;padding:10px 11px;background:var(--tint);border-radius:8px;border:1px solid var(--edge)}
+#rtSeaAssist label{display:flex;align-items:center;gap:6px;color:var(--link);font-weight:650}
+#rtSeaPair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;line-height:1.4;overflow-wrap:anywhere}
+#rtSeaPair b{color:var(--link)}
+#rtToSea{text-align:right}
+#rtBerths{width:100%;min-width:0;max-width:none;text-overflow:ellipsis}
 #rtKinds button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px 2px 9px;border:1px solid var(--edge);background:var(--field);font-size:12px}
 #rtKinds i,#rtList i {display:block;width:33px;height:4px;flex:none}
 #rtKinds .rt-road,#rtList .rt-road {background:var(--rt,#dc8641);outline:1px solid #ffefcc;border-radius:4px}
@@ -81,6 +87,15 @@
 #rtActions svg{width:21px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #rtActions button:is([aria-pressed=true],:hover):not(:disabled){background:var(--tint);border-color:var(--accent);color:var(--link)}
 #routes #rtJoinChoice{margin-top:8px;width:100%;max-width:100%;font-size:12px}
+#routes .rtStructureBox {font-size:12px;padding:8px 10px;background:var(--field);border:1px solid var(--edge);border-radius:7px;margin:8px 0;line-height:1.5}
+#routes .rtStructureBox summary {font-weight:600;color:var(--link);cursor:pointer}
+#routes .rtStructureBox label {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;font-size:12px}
+#routes .rtStructureBox summary+label {margin-top:9px}
+#routes .rtStructureBox select {font-size:12px;flex:1;min-width:90px;max-width:70%;margin-left:auto}
+#routes .rtStructureBox b {display:block;color:var(--link);font-size:12px;margin-top:6px}
+#routes .rtStructureBox .row {margin:6px 0 0}
+#routes .rtStructureBox button {font-size:12px;white-space:normal;min-width:0;border:1px solid var(--tint-edge);color:var(--link);background:var(--tint);padding:6px}
+#routes .rtStructureBox p {font-size:11.5px;line-height:1.6;color:var(--soft);margin:6px 0}
 #rtChange{padding:8px 9px;background:var(--tint);color:var(--ink);border-radius:7px;margin-top:8px}
 #rtCompare{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 #rtChange .row{display:flex}

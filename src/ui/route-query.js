@@ -4,6 +4,11 @@
   const tripLine=id=>data.items.find(r=>r.id===id);
   const tripName=o=>[o.ref,o.name].filter(Boolean).join(" · ");
   const tripLength=n=>A.distance(n*kmStep());
+  const modeInk={road:"#af591e",rail:"#394e84",sea:"#097975",transfer:"#945226"};
+  const travelTime=n=>{
+    const m=Math.round(n);
+    return (m>=60?Math.floor(m/60)+" h ":"")+(m%60)+" min";
+  };
   function closeTrip(){
     trip.job?.terminate();trip=null;
     $("routes").classList.remove("rtQuerying");
@@ -12,30 +17,34 @@
   }
   function openTrip(request=null){
     if(!editing()||tool||pen||moving||data.draft||!data.visible)return;
-    const visible=data.items.filter(t=>t.on&&t.kind!=="sea");
-    if(!visible.length)return hint("请先显示至少一条公路或铁路。");
+    const visible=data.items.filter(t=>t.on);
+    if(!visible.length)return hint("请先显示一条公路、铁路或航线。");
     mode="edit";hover=null;node=-1;tool="query";
     routeReview.close();
-    const kind=request?.kind||current()?.kind;
-    trip={items:data.items,kind:visible.some(o=>o.kind===kind)?kind:visible[0].kind,
+    const kind=request?.kind||(new Set(visible.map(o=>o.kind)).size>1?"mixed":visible[0].kind);
+    trip={items:data.items,kind:kind==="mixed"||visible.some(o=>o.kind===kind)?kind:visible[0].kind,
       visible,pins:[null,null],active:0,leg:-1};
+    $("rqPolicy").value=request?.policy||"fast";
     $("routes").classList.add("rtQuerying");$("rqDesk").hidden=false;
     $("panelScroll").scrollTop=0;$("rqSearch").value="";
-    if(request)trip.pins=request.pins.map(p=>makePin(p.xy,p.name,p.id));
-    trip.active=trip.pins[0]?null:0;
+    if(request)trip.pins=request.pins.map(p=>makePin(p.xy,p.name,p.id,p.locked));
+    trip.active=trip.pins.includes(null)?trip.pins.indexOf(null):null;
     updateTrip();
     if(request)fitTrip();
   }
-  function makePin(xy,name,prefer){
-    const choices=Q.candidates(trip.visible.filter(o=>o.kind===trip.kind),xy);
+  function makePin(xy,name,prefer,locked=false){
+    const mixed=trip.kind==="mixed";
+    if(mixed)trip.ctx??=Q.interchanges(trip.visible,studio.places.items,{W:w,H:h,land:mask});
+    const choices=mixed?Q.access(trip.visible,xy,trip.ctx):Q.candidates(trip.visible.filter(o=>o.kind===trip.kind),xy);
     const hit=choices.find(o=>o.id===prefer)||choices[0];
-    return hit?{xy,name,choices,hit}:null;
+    return hit?{xy,name,choices,hit,locked:locked&&hit.id===prefer}:null;
   }
   function pickTrip(xy,name=""){
     if(!trip)return;
     const s=trip;
     if(s.active===null)return hint("先点击面板中的 A 或 B，选择要更换的地点。");
     s.pins[s.active]=makePin(xy,name);
+    if(!s.pins[s.active])return hint("当前没有可接入的车站或码头。请检查终点与车站设置。");
     s.active=s.pins.indexOf(null);if(s.active<0)s.active=null;
     $("rqPlaces").open=false;$("rqSearch").value="";
     updateTrip();
@@ -58,7 +67,7 @@
     const el=$("rqCities");el.replaceChildren();
     if(!trip||!$("rqPlaces").open)return;
     const filter=$("rqSearch").value.trim().toLowerCase();
-    const places=studio.places.items.filter(o=>o.on&&(o.kind==="city"||o.kind==="capital"||o.symbol==="port")&&
+    const places=studio.places.items.filter(o=>o.on&&(o.kind==="city"||o.kind==="capital"||(o.kind==="port"||o.symbol==="port"))&&
       (o.name+" "+(o.alias||"")).toLowerCase().includes(filter));
     if(!places.length)el.textContent=filter?"没有匹配的地点。":"暂无城市或港口，可直接点击地图选点。";
     for(const o of places.slice(0,100)){
@@ -73,8 +82,15 @@
     const s=trip,[a,b]=s.pins;
     s.job?.terminate();s.job=null;s.leg=-1;s.result=null;s.suggestions=[];s.scanError=false;
     if(a&&b){
-      s.result=Q.shortest(s.visible,s.kind,a.hit,b.hit);
-      if(!s.result){
+      const mixed=s.kind==="mixed";
+      const gates=p=>p.locked?[p.hit]:p.choices.filter(c=>Math.abs(c.d-p.choices[0].d)<1e-6);
+      if(mixed){
+        const starts=gates(a),ends=gates(b);
+        a.hit=starts[0];b.hit=ends[0];
+        s.result=Q.shortest(s.visible,s.kind,a.hit,b.hit,{ctx:s.ctx,starts,ends,step:kmStep(),policy:$("rqPolicy").value});
+        if(s.result){a.hit=s.result.origin;b.hit=s.result.destination;}
+      }else s.result=Q.shortest(s.visible,s.kind,a.hit,b.hit);
+      if(!s.result&&!mixed&&s.kind!=="sea"){
         let job;
         try{
           job=N.scan(s.visible.filter(o=>o.kind===s.kind),4,rows=>{
@@ -91,10 +107,14 @@
   }
   function tripPanel(){
     const s=trip,[a,b]=s.pins,r=s.result;
+    const mixed=s.kind==="mixed";
+    $("rqMixed").hidden=!mixed;
+    $("rqMetric").textContent=mixed?"行程里程":"最短里程";
+    $("rqHelp").textContent=mixed?"起终点默认就近接入。公路可沿线选点，铁路和航线仅在车站和码头上下。彩色圆环表示换乘，虚线表示接驳。":"仅沿可见的同类线路双向通行。距路网的直线距离单列，里程只计入实际走过的路段。";
     $("rtStrip").hidden=true;
     for(const button of $("rqMode").children){
       button.setAttribute("aria-pressed",s.kind===button.dataset.travel);
-      button.disabled=!s.visible.some(o=>o.kind===button.dataset.travel);
+      button.disabled=button.dataset.travel!=="mixed"&&!s.visible.some(o=>o.kind===button.dataset.travel);
     }
     s.pins.forEach((pin,i)=>{
       const key=i?"B":"A",button=$("rq"+key),select=$("rqLine"+key);
@@ -103,27 +123,29 @@
       button.lastElementChild.textContent=name;button.title=name+" · 点击重新选择";
       select.hidden=!pin;select.replaceChildren();
       if(!pin)return;
+      if(mixed)select.add(new Option("自动接入 · "+tripName(tripLine(pin.hit.id)),"auto"));
       for(const c of pin.choices){
         const o=tripLine(c.id);
-        const option=new Option(tripName(o)+" · "+(c.d<.001?"在线上":tripLength(c.d)),c.id);
+        const option=new Option((mixed?A.kinds[o.kind][0]+" · ":"")+tripName(o)+" · "+(c.d<.001?"在线上":tripLength(c.d)),c.id);
         option.title=option.text;select.add(option);
       }
-      select.value=pin.hit.id;select.title=select.selectedOptions[0]?.text||"";
+      select.value=mixed&&!pin.locked?"auto":pin.hit.id;select.title=select.selectedOptions[0]?.text||"";
     });
     $("rqSwap").disabled=!a&&!b;
     $("rqFit").disabled=$("rqClear").disabled=!a&&!b;
-    $("rqExample").hidden=exampleLines!==data.items||!!a||!!b;
+    $("rqExample").hidden=s.kind==="sea"||exampleLines!==data.items||!!a||!!b;
     const bad=a&&b&&!r;
     $("rqHint").textContent=s.active!==null?"点击地图或选择城市，设置"+(s.active?"终点 B":"起点 A")+"。":
       r?.length===0?"两点接入路网的位置相同，可换一个接入点。":
       "下拉可更换接入线路。点击 A 或 B 可重新选点。";
     $("rqResult").hidden=!r;$("rqBad").hidden=!bad;
+    $("rqInspect").hidden=s.kind==="sea"||mixed&&!s.visible.some(o=>o.kind!=="sea");
     if(!bad)$("rqReason").textContent="";
     if(!r)for(const id of ["rqTotal","rqExtra","rqCount"])$(id).textContent="";
     $("rqSteps").replaceChildren();
     if(bad){
       const suggestion=s.suggestions[0],n=s.suggestions.length;
-      $("rqReason").textContent=s.job?"正在查找两侧路网之间的缺口和交点…":
+      $("rqReason").textContent=mixed?"两地之间没有可换乘的通路。请检查车站是否与公路共用节点、航线端点是否接入港口，或更换接入线路。":s.kind==="sea"?"两处停靠点之间没有可用航线。只有端点重合的航线可以换乘。":s.job?"正在查找两侧路网之间的缺口和交点…":
         s.scanError?"当前路网过密，建议缩小检查范围。":
         suggestion?"可复查 "+n+" 处连接。先看 "+netName(suggestion.r.a.id)+" 与 "+netName(suggestion.r.b.id)+" 的"+
           (suggestion.type==="gap"?"端点缺口（"+tripLength(suggestion.r.d)+"）。":"交点。确认前请核对是否为立交。"):
@@ -135,12 +157,24 @@
       $("rqTotal").textContent=tripLength(r.length);
       const off=(a.hit.d>.001||b.hit.d>.001)?"距路网　A "+tripLength(a.hit.d)+"　B "+tripLength(b.hit.d):"起终点均在路网上";
       $("rqExtra").textContent=off+"\n两地直线距离 "+tripLength(Math.hypot(a.xy[0]-b.xy[0],a.xy[1]-b.xy[1]));
-      $("rqCount").textContent=r.legs.length+" 段 · "+new Set(r.legs.map(t=>t.o.id)).size+" 条线路";
+      if(mixed)$("rqExtra").textContent="预计 "+travelTime(r.minutes)+" · 换乘 "+r.changes+" 次\n"+$("rqExtra").textContent;
+      const rides=r.legs.filter(t=>!t.transfer);
+      $("rqCount").textContent=rides.length+" 段 · "+new Set(rides.map(t=>t.o.id)).size+" 条线路";
       r.legs.forEach((leg,i)=>{
         const el=document.createElement("button");el.type="button";el.dataset.leg=i;
         const number=document.createElement("i"),name=document.createElement("b"),len=document.createElement("span"),note=document.createElement("small");
         number.textContent=i+1;name.textContent=tripName(leg.o);len.textContent=tripLength(leg.length);
         note.textContent=(leg.end>leg.from?"正向":"反向")+"　累计 "+tripLength(leg.cumulative);
+        if(mixed){
+          el.dataset.mode=leg.o.kind;el.style.setProperty("--trip-ink",modeInk[leg.o.kind]);
+          note.textContent=travelTime(leg.minutes)+" · "+note.textContent;
+          name.textContent=leg.transfer?A.kinds[leg.fromKind][0]+" → "+A.kinds[leg.toKind][0]:
+            A.kinds[leg.o.kind][0]+" · "+tripName(leg.o);
+          if(leg.transfer){
+            number.textContent="⇄";len.textContent=travelTime(leg.minutes);
+            note.textContent=(leg.name||leg.p.map(Math.round).join(", "))+" · "+(leg.length?"接驳 "+tripLength(leg.length):"同点换乘");
+          }else number.textContent=rides.indexOf(leg)+1;
+        }
         el.setAttribute("aria-pressed",s.leg===i);el.title=name.textContent+" · 点击定位";
         el.append(number,name,len,note);
         el.onclick=()=>fitTrip(s.leg===i?-1:i);
@@ -174,11 +208,16 @@
     const active=output?-1:leg,stroke=(d,color,width,extra="")=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width/k+'" fill="none" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
     const circle=(p,c,r,edge="#fffffa",line=2)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r/k+'" fill="'+c+'" stroke="'+edge+'" stroke-width="'+line/k+'"/>';
     let body=behind||output?'<g id="route-itinerary">':'<g id="route-stops">';
-    const theme=i=>active<0||active===i?"#096285":"#7799a8";
+    const theme=i=>active<0||active===i?result?.mixed?modeInk[legs[i].o.kind]:"#096285":"#7799a8";
     for(const l of legs)body+=stroke(l.d,"#fffdf2",10);
-    legs.forEach((l,i)=>{body+=stroke(l.d,theme(i),6.4,'data-itinerary-leg="'+(i+1)+'" data-route-id="'+l.o.id+'"');});
+    legs.forEach((l,i)=>{body+=stroke(l.d,theme(i),l.transfer?3.5:6.4,
+      'data-itinerary-leg="'+(i+1)+'" data-route-id="'+l.o.id+'" data-mode="'+l.o.kind+'"'+(l.transfer?' stroke-dasharray="'+5/k+' '+4/k+'"':""));});
     legs.forEach((l,i)=>{
-      if(i)body+=circle(l.p,"#fffbe7",4,theme(i),2.4);
+      if(l.transfer){
+        for(const pt of l.length?[l.p,l.q]:[l.p])body+=circle(pt,"#fffbea",6,theme(i),2.5)+circle(pt,theme(i),2,"none",0);
+        return;
+      }
+      if(i&&!legs[i-1].transfer)body+=circle(l.p,"#fffbe7",4,theme(i),2.4);
       if(l.length*k<44)return;
       const n=output?1:Math.min(12,Math.max(1,Math.floor(l.length*k/130)));
       for(let j=0;j<n;j++){
@@ -188,6 +227,15 @@
       }
     });
     if(behind)return body+"</g>";
+    if(!output&&result?.mixed){
+      result.legs.forEach((l,i)=>{
+        if(!l.transfer)return;
+        for(const pt of l.length>22/k?[l.p,l.q]:[l.p]){
+          const color=active<0||active===i?modeInk.transfer:"#7799a8";
+          body+=circle(pt,"none",9.5,"#fffffa",4)+circle(pt,"none",9.5,color,2);
+        }
+      });
+    }
     if(!output&&suggestions.length){
       const {r}=suggestions[0];
       body+=circle(r.pt,"#f6bd4a",7,"#7b3b06")+circle(r.pt,"none",11);
@@ -213,11 +261,13 @@
   const tripCSV=()=>{if(hasTrip())Q.csv(trip,kmStep());};
   function inspectTrip(){
     if(!trip||trip.job||!trip.pins.every(Boolean))return;
-    const request={kind:trip.kind,pins:trip.pins.map(p=>({xy:p.xy,name:p.name,id:p.hit.id})),suggestion:trip.suggestions[0]};
+    const request={kind:trip.kind,policy:$("rqPolicy").value,pins:trip.pins.map(p=>({xy:p.xy,name:p.name,id:p.hit.id,locked:p.locked})),suggestion:trip.suggestions[0]};
     stopTool();openNetwork(request);
   }
   function bindTrip(){
     $("rqOpen").onclick=()=>openTrip();
+    $("rqPolicy").onchange=e=>{e.target.blur();updateTrip();};
+    $("rqSpeeds").textContent=Object.values(F.grades).flatMap(group=>Object.entries(group).map(([k,[name]])=>name+" "+Q.speeds[k])).join(" · ")+" km/h";
     $("rqExit").onclick=()=>{stopTool();refresh();};
     $("rqClear").onclick=()=>{trip.pins=[null,null];trip.active=0;$("rqPlaces").open=false;updateTrip();};
     $("rqSwap").onclick=()=>{trip.pins.reverse();trip.active=trip.pins.includes(null)?trip.pins.indexOf(null):null;updateTrip();};
@@ -231,19 +281,22 @@
     $("rqExample").onclick=()=>{
       if(!trip||exampleLines!==data.items)return;
       const rail=trip.kind==="rail",o=data.items[rail?1:0],end=data.items[rail?1:3];
-      trip.pins=[makePin(o.points[rail?1:2],"",o.id),makePin(end.points[9],"",end.id)];
+      trip.pins=trip.kind==="mixed"?[makePin(o.points[2],"",o.id),makePin(data.items[2].points.at(-1),"",data.items[2].id)]:
+        [makePin(o.points[rail?1:2],"",o.id),makePin(end.points[9],"",end.id)];
       trip.active=null;updateTrip();fitTrip();
     };
     for(const button of $("rqMode").children)button.onclick=()=>{
       if(trip.kind===button.dataset.travel)return;
       trip.kind=button.dataset.travel;
       trip.pins=trip.pins.map(p=>p&&makePin(p.xy,p.name));
+      if(trip.pins.includes(null))trip.active=trip.pins.indexOf(null);
       updateTrip();
     };
     for(const [i,letter] of ["A","B"].entries()){
       $("rq"+letter).onclick=()=>{trip.active=i;tripPanel();};
       $("rqLine"+letter).onchange=e=>{
-        const p=trip.pins[i];p.hit=p.choices.find(c=>c.id===+e.target.value);
+        const p=trip.pins[i];p.locked=e.target.value!=="auto";
+        p.hit=p.locked?p.choices.find(c=>c.id===+e.target.value):p.choices[0];
         trip.active=trip.pins.includes(null)?trip.pins.indexOf(null):null;
         e.target.blur();updateTrip();
       };

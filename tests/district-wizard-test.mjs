@@ -7,7 +7,7 @@ try{
   const p=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];p.on("pageerror",e=>errors.push(e.message));
   await p.context().setOffline(true);p.setDefaultTimeout(18000);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+lang+".html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0"+lang+".html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:90000});
   await p.evaluate(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
   await p.click("[data-dview=edit]");

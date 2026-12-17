@@ -5,7 +5,8 @@
   const netTypes={
     gap:["端点缺口","#ce660a"],cross:["待确认交点","#c43a63"],end:["自由端点","#627698"],
     shared:["共用路口","#087e72"],structure:["桥隧跨越","#8457be"],mixed:["公铁交会","#2874b2"],
-    group:["独立路网","#12878b"]
+    repeat:["疑似重复","#a04a43"],isolated:["孤立车站","#955283"],
+    water:["未标跨水","#15728a"],dense:["密集交点","#986321"],group:["独立路网","#12878b"]
   };
   const netRows=()=>check?.rows?.[check.type]||[];
   const netItem=()=>netRows()[check?.index];
@@ -27,7 +28,7 @@
     routeReview.close();
     check={type:"",index:0,request};
     $("rnReturn").hidden=!request;
-    if(request){$("rnKind").value=request.kind;$("rnRadius").value="4";}
+    if(request){$("rnKind").value=request.kind==="mixed"?"all":request.kind;$("rnRadius").value="4";}
     $("routes").classList.add("rtChecking");
     $("rnDesk").hidden=false;
     $("panelScroll").scrollTop=0;
@@ -49,13 +50,13 @@
         s.message=rows.error==="density"?"当前可见线路过密，请按类型筛选或隐藏部分线路后重试。":"检查未完成，请重新选择检查范围。";
       }else{
         s.rows=rows;
-        s.type=[prefer,"gap","cross","shared","end","structure","mixed","group"].find(k=>rows[k]?.length)||"group";
+        s.type=[prefer,"gap","cross","repeat","water","isolated","dense","shared","end","structure","mixed","group"].find(k=>rows[k]?.length)||"group";
         if(target&&s.type===prefer)s.index=Math.max(0,rows[s.type].findIndex(r=>r.pt&&A.same(r.pt,target)));
       }
       refresh();
       if(target&&s.type===prefer&&prefer!=="shared"&&s.rows)focusNetwork();
     }
-    try{job=N.scan(s.lines,s.radius,done);s.job=job;refresh();}
+    try{job=N.scan(s.lines,s.radius,done,true);s.job=job;refresh();}
     catch(e){job=null;done({error:e.message});}
   }
   function networkSelect(type,index,focus=false){
@@ -98,7 +99,11 @@
       case "cross":return "两线相交，尚无共用节点。确认是平交路口后可接通。若有立交，请在编辑中标记桥隧。";
       case "end":return loc+"没有接到其他同类线路。城镇或港口的终点可保留。";
       case "structure":return "交点位于"+W.title[r.work]+"区间，按分层通行处理，保留现状。";
-      case "mixed":return "公路和铁路在此相遇，分别计入各自路网。";
+      case "mixed":return "公铁分别计入各自路网。综合寻路只在共用的车站节点换乘。";
+      case "repeat":return "同类线路重合约 "+netDistance(r.d)+"，占较短线路的 65% 以上。请核对是否为共线运营。";
+      case "water":return "约 "+netDistance(r.d)+" 的水面路段没有桥隧标记。可在编辑线路中补标或调整走向。";
+      case "isolated":return r.work?"车站位于桥隧内部，无法换乘。请检查站点或桥隧的位置。":"这组铁路只识别到一处车站，请核对线路端点和接入情况。";
+      case "dense":return "半径 6 格内有 "+r.count+" 处同类路口或交点，请检查短接线和立交关系。";
       case "shared":return ids.length+" 条"+A.kinds[o.kind][0]+"共用这一节点。编辑时可联动拖动，按 Alt 可分开。";
       case "group":return ids.length+" 条"+A.kinds[r.kind][0]+"，总长 "+A.distance(ids.reduce((sum,id)=>sum+A.km(netLine(id)),0))+"。地图高亮显示这一组线路。";
     }
@@ -117,7 +122,7 @@
     $("rnAll").disabled=!s.lines.length;
     $("rnExit").textContent=proposal?"放弃并返回":"返回编辑";
     $("rnSummary").textContent=!s.rows?s.message||"正在检查可见线路…":
-      "可见 "+s.lines.length+" 条 · "+s.rows.group.length+" 个独立路网 · 范围 "+netDistance(s.radius);
+      "可见 "+s.lines.length+" 条 · "+s.rows.group.length+" 个独立路网 · 范围 "+netDistance(s.radius)+(dirtyMap?" · 地形待更新，跳过跨水检查":"");
     $("rnCard").hidden=!r;
     $("rnEmpty").hidden=!s.rows||!!r;
     $("rnEmpty").textContent=s.lines.length?"没有发现"+(netTypes[type]?.[0]||"匹配项")+"。":"没有可检查的可见线路。";

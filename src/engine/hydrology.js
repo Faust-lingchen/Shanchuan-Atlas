@@ -29,8 +29,12 @@ function applyFaults(fields,cfg,noise) {
 // Transport atmospheric moisture beyond the first coast. A spatially
 // smoothed secondary supply comes from recycled continental moisture.
 function regionalRain(cfg,fields,pix,sea,scale,noise){
-  const c=grid.cells,values=Float32Array.from(c.prec);
-  for(const i of c.i)if(c.h[i]>=20){
+  const c=grid.cells,values=c.prec;
+  // Read all neighbours from the same unrounded seasonal field. The final
+  // grid is also consumed by the lake, erosion and river solvers.
+  const result=new Uint8Array(values.length);
+  for(const i of c.i){
+    if(c.h[i]<20){result[i]=minmax(Math.round(values[i]),0,255);continue;}
     const [x,y]=grid.points[i], d=sea[pix[i]]*scale;
     const dry=1-.97*(fields.dry?.[i]||0);
     const wet=1+.7*(fields.wet?.[i]||0);
@@ -38,10 +42,13 @@ function regionalRain(cfg,fields,pix,sea,scale,noise){
       (cfg.rain/100)*(.35+.65*ease3((c.temp[i]+15)/24));
     const inland=1-Math.exp(-d/43);
     const avg=c.c[i].reduce((s,j)=>s+(c.h[j]<20?values[i]:values[j]),0)/Math.max(1,c.c[i].length);
-    const recycle=moisture*(2+inland*5.8)*(cfg.runoff/100)*dry*wet;
-    const supply=(values[i]*.84+avg*.16)*(.46+.38*inland)+recycle;
-    c.prec[i]=minmax(Math.round(supply),0,255);
+    // Keep a partial continental source, with less recycling in the rain shadow.
+    const available=.85+.15*values[i]/(values[i]+4);
+    const recycle=moisture*(1.65+inland*5.7)*available*(cfg.runoff/100)*dry*wet;
+    const supply=(values[i]*.84+avg*.16)*(.69+.16*inland)+recycle;
+    result[i]=minmax(Math.round(supply),0,255);
   }
+  c.prec=result;
 }
 // Accumulation uses the floating-point runoff in the packed graph. A
 // saturating response avoids oversized lowland canyons. Draw banks around

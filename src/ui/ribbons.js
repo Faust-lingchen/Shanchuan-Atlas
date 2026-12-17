@@ -97,6 +97,10 @@ function riverColor() {
   return tab === "rain" ? "#16486b" : "#146698";
 }
 function drawLines() {
+  if(model&&tab==="topo" && $("topoMode").value==="vector"){
+    previewVector();
+    if(!svgBox.hidden)return;
+  }
   const c = ctx(lines);
   c.clearRect(0, 0, w, h);
   lines.hidden = !$("streams").checked || tab === "mask";
@@ -107,7 +111,7 @@ function drawLines() {
   c.globalCompositeOperation = "destination-in";
   c.drawImage(overlay, 0, 0);
   c.globalCompositeOperation = "source-over";
-  if(tab==="topo" && $("topoMode").value==="vector") previewVector();
+
 }
 function riverSVG() {
   const paths = model.rivers

@@ -1,5 +1,6 @@
 #rtAssistBar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:9px 0}
 #routes #rtAssistBar label{font-size:11.5px;gap:4px;white-space:nowrap}
+.rtFinishOptions {display:grid;gap:6px;min-width:0}
 #rtPlanOpen{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;font-size:12px;flex:1;max-width:52%;background:var(--tint);color:var(--link);border:1px solid var(--accent);font-weight:600}
 #rtPlanOpen:disabled{border-color:var(--edge);color:var(--soft)}
 #rtPlanOpen svg{width:18px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

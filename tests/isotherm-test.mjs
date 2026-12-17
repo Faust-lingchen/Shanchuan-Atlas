@@ -25,7 +25,7 @@ try{
     await p.setInputFiles("#file",{name:"grids.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(doc))});
     await p.waitForFunction(()=>!!model&&!worker&&model!==window.previous);
   };
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);
   await idle();
   const synthetic=await evaluate(()=>{
     $("autoSave").checked=false;
@@ -124,13 +124,13 @@ try{
     reference.height===model.meters&&JSON.stringify(model.rivers)===reference.channels));
   await click('[data-tab="temp"]');
   const saved=await evaluate(()=>packProject());
-  assert.equal(saved.version,"4.11.0");
+  assert.equal(saved.version,"4.12.0");
   const after=await levels();
   await click("#gridToggle");await p.selectOption("#isoInterval","2");
   await open(saved);
   assert.deepEqual(await evaluate(()=>mapGuides.settings()),saved.studio.geography);
   assert.deepEqual(await levels(),after);
-  assert.match(await p.textContent("#projectOrigin"),/4\.11\.0/);
+  assert.match(await p.textContent("#projectOrigin"),/4\.12\.0/);
   assert(await evaluate(()=>!!$("graticule")&&tab==="temp"));
   delete saved.studio.geography; delete saved.version;
   await open(saved);

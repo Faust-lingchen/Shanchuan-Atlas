@@ -10,7 +10,7 @@ function routeLandCell([x,y],{W,H,land}){
 }
 // Self-contained for the offline Blob worker. Each search stays near the
 // drawn centreline. Raster costs propose paths, never replace saved routes.
-function searchTerrainRoutes({W,H,land,meters,step,legs,radius,wet,grade,kind,growth=false}){
+function searchTerrainRoutes({W,H,land,domain,meters,step,legs,radius,wet,grade,kind,growth=false,corridor=false}){
   const rail=kind==="rail",fast=grade==="fast"||grade==="express";
   const profiles=[
     {key:"trace",lateral:24,grade:.52,relief:.28,water:13},
@@ -61,6 +61,7 @@ function searchTerrainRoutes({W,H,land,meters,step,legs,radius,wet,grade,kind,gr
       if(f>1)continue;
       band[i]=f*f;
       const [x,y]=point(i),j=cell(x,y);
+      if(domain&&!domain[j])continue;
       if(!land[j]){if(wet)state[i]=2;continue;}
       state[i]=1;height[i]=meters[j];
       const gap=Math.max(2,stride);
@@ -93,7 +94,7 @@ function searchTerrainRoutes({W,H,land,meters,step,legs,radius,wet,grade,kind,gr
     for(let j=0;j<n;j++){
       const t=(j+.5)/n,x=a[0]+dx*t,y=a[1]+dy*t;
       for(const k of [cell(x,y),cell(x-1,y),cell(x+1,y),cell(x,y-1),cell(x,y+1)]){
-        if(!land[k])return false;
+        if(!land[k]||domain&&!domain[k])return false;
         low=Math.min(low,meters[k]);high=Math.max(high,meters[k]);
         if(high-low>eps)return false;
       }
@@ -152,12 +153,13 @@ function searchTerrainRoutes({W,H,land,meters,step,legs,radius,wet,grade,kind,gr
           if(Math.abs(dx)===2?(!state[k]||!state[j-Math.sign(dx)]):
             Math.abs(dy)===2?(!state[l]||!state[j-Math.sign(dy)*nx]):(!state[k]||!state[l]))continue;
         }
-        if(stride>1&&!wet){
+        if(stride>1&&(!wet||domain)){
           const [ax,ay]=point(i),[bx,by]=point(j);
           let clear=true;
           for(let t=1;t<stride*d*2;t++){
             const v=t/(stride*d*2);
-            if(!land[cell(ax+(bx-ax)*v,ay+(by-ay)*v)]){clear=false;break;}
+            const id=cell(ax+(bx-ax)*v,ay+(by-ay)*v);
+            if(!wet&&!land[id]||domain&&!domain[id]){clear=false;break;}
           }
           if(!clear)continue;
         }
@@ -168,7 +170,7 @@ function searchTerrainRoutes({W,H,land,meters,step,legs,radius,wet,grade,kind,gr
           const g=Math.abs(height[j]-height[i])/(norm*d*stride);
           effort+=profile.grade*(Math.min(6,g)*Math.min(6,g)+.22*g)+profile.relief*(side[i]+side[j])*.5;
         }
-        const next=cost[i]+d*effort+turn*(fast?4.8:rail?3.8:1.55);
+        const next=cost[i]+d*effort+turn*(corridor?(fast?15:11):fast?4.8:rail?3.8:1.55);
         if(next>=cost[j])continue;
         parent[j]=i;cost[j]=next;
         push(j,next+Math.hypot(gx-xx,gy-yy));

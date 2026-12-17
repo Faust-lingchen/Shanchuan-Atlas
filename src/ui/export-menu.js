@@ -70,6 +70,8 @@ const exportMenu=(()=>{
     ["daSVG","政区图","SVG",()=>districts.exportSVG(),"政区填色、界线、政区名和可见交通线路。",()=>noDistrict()||dense()],
     ["daCountry","聚焦国家","SVG",districts.exportCountry,"单国透明底图，按国土裁切河流、交通与政区，保留境内地名。",()=>!districts.focused()?"请先聚焦一个国家":dense()],
     ["daMask","纯色分区","PNG",districts.exportMask,"按原尺寸、按国家合并省州，不含边界线和标注。",noDistrict],
+    ["popCitiesCsv","城市人口表","CSV",population.cityCsv,"列出首都、城市和其他城镇的人口与所属政区。"],
+    ["popCsv","人口统计表","CSV",population.csv,"分列省州、国家直辖地和未分配陆地。各行人口可直接相加。"],
     ["daCsv","政区统计表","CSV",districts.csv,"国家及省州的面积、海拔、相邻政区等统计。",noDistrict],
     ["rtSheet","政区交通图","SVG",()=>districts.exportSVG(true),"合成政区、可见河流、地名和交通线路，省略晕渲。",()=>dense()||(!districts.has()&&noLines()?"请先绘制政区或线路":"")],
     ["rtSVG","交通线路","SVG",()=>svg(routes.svg(),"transport"),"含可见线路、图式、桥隧、线路名称与已开启的号牌。",noLines],

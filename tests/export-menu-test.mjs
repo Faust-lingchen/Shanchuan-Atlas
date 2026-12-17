@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
 const ev=(f,a)=>p.evaluate(f,a),click=s=>p.click(s,{timeout:6000}),press=k=>p.keyboard.press(k);
 const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html#transport',import.meta.url).href);
   await p.waitForFunction(()=>!!model&&!dirtyMap&&!worker,null,{timeout:60000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
@@ -39,10 +39,12 @@ const at=xy=>ev(([x,y])=>{const r=canvas.getBoundingClientRect();return [r.x+x*r
 
 const listed=()=>ev(()=>[...$("menu").querySelectorAll("[data-file]")].filter(b=>b.offsetWidth>0).map(b=>b.dataset.file));
 await open();
-assert.equal((await listed()).length,37);
+assert.equal((await listed()).length,39);
 assert.equal(await p.locator('button[data-file]:not(#menu *)').count(),0);
-assert.equal(await p.locator('aside button:not(#pnImportFile):not(#pick), #rsPanel button').filter({hasText:/下载|导出|PNG|SVG|CSV|JSON/}).count(),0);
-for(const [fmt,n] of [['PNG',14],['SVG',14],['CSV',6],['JSON',3]]){
+// The display inspector has two shortcuts into the central menu. Editing
+// panes should never offer competing export paths.
+assert.deepEqual(await p.locator('aside button:not(#pnImportFile):not(#pick), #rsPanel button').filter({hasText:/下载|导出|PNG|SVG|CSV|JSON/}).evaluateAll(list=>list.map(b=>b.id)),["dpPNG","dpExport"]);
+for(const [fmt,n] of [['PNG',14],['SVG',14],['CSV',8],['JSON',3]]){
   await p.selectOption('#exportFormat',fmt);
   assert.equal((await listed()).length,n);
 }
@@ -55,7 +57,7 @@ await p.fill('#exportQuery','透明等温');
 await press('ArrowDown');assert.equal(await ev(()=>document.activeElement.dataset.file),'isothermSvg');
 await press('Escape');assert(await p.isHidden("#menu"));
 assert.equal(await ev(()=>document.activeElement.id),'save');
-await open();assert.equal((await listed()).length,37);
+await open();assert.equal((await listed()).length,39);
 for(const [width,height] of [[320,568],[390,844],[568,320],[820,570],[1366,768]]){
   await p.setViewportSize({width,height});
   await p.waitForTimeout(190);
@@ -77,7 +79,7 @@ const rail=await ev(()=>routes.settings().items.find(o=>o.kind==="rail").id);
 const ra=await exportOne("rsCSV",["#exportRoute",String(rail)]);
 assert(ra.toString().startsWith("\uFEFF里程_km"));
 
-await click('[data-pane=places]');
+await click('[data-pane=population]');await click("#stOpen");await click("#stManual");
 await p.fill("#pnName","海岬港");await click("#pnPlace");await p.mouse.click(...await at([310,433]));await click("#pnSave");
 await click('[data-pane=simulation]');await click('#climateLink');await p.waitForFunction(()=>!!model.link&&!worker&&!dirtyMap,null,{timeout:45000});
 await click('[data-tab=relief]');await click('[data-pane=survey]');await click("#trace");

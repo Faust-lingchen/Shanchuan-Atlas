@@ -1,0 +1,52 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const browser=await chromium.launch({channel:"chrome",headless:true});
+try{
+ const p=await browser.newPage({viewport:{width:1500,height:920}}),errors=[];
+ p.on("pageerror",e=>errors.push(e.message));await p.context().setOffline(true);
+ const ev=f=>p.evaluate(f),click=id=>p.click("#"+id,{timeout:9500});
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html#national",import.meta.url).href);
+ await p.waitForSelector("#rbStart",{timeout:85000});await click("rbExit");
+ const score=await ev(()=>{
+   $("autoSave").checked=false;clearTimeout(saveTimer);
+   const rail={...routeArt.fresh("rail",1),points:[[50,70],[100,70],[100,135],[142,135]],stationNodes:[0,2,3]};
+   const field={W:w,H:h,land:new Uint8Array(w*h).fill(1),meters:new Float32Array(w*h)};
+   const test={field,step:1,rivers:routeSurvey.riverIndex([],w,h),wet:false};
+   const pins=routePlanner.anchors(rail,[],[]);
+   const fit=railCurves.improve(rail,test,pins);
+   if(!fit)throw Error("Unchanged free bend");
+   const o=fit.line;
+   for(const i of [0,2,3])if(!routeArt.same(rail.points[i],o.points[i]))throw Error("Moved stop");
+   const cut=routeSegments.split(o,1,9),back=routeSegments.join(cut[0],{t:cut[1],i:1,j:0});
+   if(String(back.stationNodes)!=="0,2,3")throw Error("Dropped stops on split/join");
+   const domain=field.land.slice();
+   for(let y=0;y<70;y++)domain.fill(0,y*w,(y+1)*w);
+   const coast=railCurves.improve(rail,{...test,field:{...field,domain}},pins);
+   if(coast&&!routePlanner.safe(coast.line,{...field,land:domain}))throw Error("Border");
+   return [railCurves.measure(rail,2).peak,railCurves.measure(o,2).peak];
+ });
+ assert(score[1]<score[0]);
+ const result=await ev(()=>{
+   const r=(kind,id,points)=>({...routeArt.fresh(kind,id),points});
+   const a={...r("rail",1,[[120,200],[220,200],[310,200],[400,200],[580,200]]),stationNodes:[0,2,4],ref:"R8",refPos:50};
+   const b=r("rail",2,[[310,200],[310,362]]);
+   const c=r("road",3,[[180,362],[310,362],[520,362]]);
+   const d={...r("road",4,[[120,232],[580,232]]),ref:"G4",refPos:50};
+   const lines=[a,b,c,d];
+   studio.places.items=[];studio.places.visible=false;
+   routes.reset({items:lines});routes.refresh();
+   const boxes=[{cx:350,cy:217,rx:54,ry:42}];
+   const shields=[];routes.markup(true,shields,boxes);
+   const refs=shields.filter(t=>t.label.includes("data-route-ref"));
+   const free=refs.every(r=>boxes.every(b=>Math.abs(r.x-b.cx)>=r.w+b.rx||Math.abs(r.y-b.cy)>=r.h+b.ry));
+   return [free,refs.length,refs.map(t=>t.anchor),shields.length];
+ });
+ assert(result[0]&&result[1]===2);
+ assert.equal(await p.locator("#rtLayer [data-transport-stop=junction]").count(),1);
+ assert.equal(await p.locator("#rtLayer [data-transport-stop=terminal]").count(),3);
+ assert.equal(await p.locator("#rtLayer [data-transport-stop=road]").count(),4);
+ await p.uncheck("#rtStations");assert.equal(await p.locator("#rtLayer [data-transport-stop]").count(),4);
+ await p.uncheck("#rtRoadEnds");assert.equal(await p.locator("#rtLayer [data-transport-stop]").count(),0);
+ assert(await ev(()=>{const r=routeArt.read(collectProject().studio.routes);return !r.stations&&!r.roadEnds}));
+ assert.deepEqual(errors,[]);console.log({score,result});
+}finally{await browser.close()}

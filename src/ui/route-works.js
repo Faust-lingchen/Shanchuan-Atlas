@@ -11,8 +11,8 @@ const routeWorks=(()=>{
     for(const r of list.sort((a,b)=>a.from-b.from)){
       const prev=out.at(-1),from=Math.max(round(r.from),prev?.to??0),to=round(r.to);
       if(!(to>from))continue;
-      if(prev&&prev.to===from&&prev.kind===r.kind)prev.to=to;
-      else out.push({kind:r.kind,from,to});
+      if(prev&&prev.to===from&&prev.kind===r.kind&&!!prev.auto===(r.auto===true))prev.to=to;
+      else out.push(r.auto===true?{kind:r.kind,from,to,auto:true}:{kind:r.kind,from,to});
     }
     return out;
   }
@@ -23,9 +23,9 @@ const routeWorks=(()=>{
   }
   function clip(list,a,b,offset=0){
     const out=[];
-    for(const {kind,from,to} of list){
+    for(const {kind,from,to,auto} of list){
       if(to<=a||from>=b)continue;
-      out.push({kind,from:Math.max(from,a)+offset,to:Math.min(to,b)+offset});
+      out.push({kind,auto,from:Math.max(from,a)+offset,to:Math.min(to,b)+offset});
     }
     return out;
   }
@@ -41,7 +41,7 @@ const routeWorks=(()=>{
     return [normalize(clip(o.works,0,i)),normalize(clip(o.works,i,Infinity,-i))];
   }
   function join(o,t,i,j){
-    const n=t.points.length-1,other=!!i===!!j?t.works.map(r=>({kind:r.kind,from:n-r.to,to:n-r.from})):t.works;
+    const n=t.points.length-1,other=!!i===!!j?t.works.map(r=>({...r,from:n-r.to,to:n-r.from})):t.works;
     return normalize(i?[...o.works,...clip(other,0,n,i)]:[...other,...clip(o.works,0,Infinity,n)]);
   }
   function insert(o,i,p,station){
@@ -53,7 +53,7 @@ const routeWorks=(()=>{
       const t=v-i+1;
       return t<cut?i-1+t/cut:i+(t-cut)/(1-cut);
     };
-    return normalize(o.works.map(r=>({kind:r.kind,from:adjust(r.from),to:adjust(r.to)})));
+    return normalize(o.works.map(r=>({...r,from:adjust(r.from),to:adjust(r.to)})));
   }
   function remove(o,set){
     if(!o.works.length)return [];
@@ -64,7 +64,7 @@ const routeWorks=(()=>{
       const j=lower(keep,v),a=keep[j-1],b=keep[j];
       return j-1+(offsetAt(v)-offset[a])/(offset[b]-offset[a]||1);
     };
-    return normalize(clip(o.works,keep[0],keep.at(-1)).map(r=>({kind:r.kind,from:adjust(r.from),to:adjust(r.to)})));
+    return normalize(clip(o.works,keep[0],keep.at(-1)).map(r=>({...r,from:adjust(r.from),to:adjust(r.to)})));
   }
   // Cumulative distances are in map units. kmStep is applied only for display.
   function lower(list,value){

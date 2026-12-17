@@ -12,7 +12,7 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html#transport',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
@@ -85,7 +85,7 @@ const nextNet=async sel=>{await click(sel);await waitNet();};
  const open=()=>click("#rqOpen"),example=()=>click("#rqExample"),road=()=>click('[data-travel=road]'),rail=()=>click('[data-travel=rail]');
  const pathFile=()=>grab("[data-file=rqSVG]");
  const stepInfo=()=>p.locator("#rqSteps button").allInnerTexts();
- await open();
+ await open();await road();
  assert(await p.isHidden("#rsPanel"));assert(!await onRoute());
  await example();assert(await onRoute());
  const forward=await stepInfo();assert.equal(forward.length,2);assert.match(forward[0],/G12/);assert.match(forward[1],/S6/);
@@ -122,7 +122,7 @@ const nextNet=async sel=>{await click(sel);await waitNet();};
  assert(places.includes('"西岬,主城"')&&places.includes("\"'=TEST(\"\"1\"\")\""));
  await ev(()=>{studio.places.items.splice(-2);});await press("Escape");assert(await p.isHidden("#rqDesk"));
  assert.deepEqual(await network(),original);
- await nextNet("#rnOpen");await nextNet("#rnExample");await click("#rnExit");await open();
+ await nextNet("#rnOpen");await nextNet("#rnExample");await click("#rnExit");await open();await road();
  const unchanged=await network();
  await point([568,174]);await point([303,498]);await waitScan();
  assert(!await onRoute());assert.match((await inspect())[4],/T8.*S6/);
@@ -135,7 +135,7 @@ const nextNet=async sel=>{await click(sel);await waitNet();};
  assert(await ev(()=>$("panelScroll").scrollWidth<=$("panelScroll").clientWidth+1&&stage.clientHeight>=130));
  await p.setViewportSize({width:1580,height:920});await p.waitForTimeout(260);
  await click("#rqExit");await press("Control+z");assert.deepEqual(await network(),unchanged);
- await open();await ev(()=>fit());await point([568,174]);await point([303,498]);await click("#rqClear");
+ await open();await road();await ev(()=>fit());await point([568,174]);await point([303,498]);await click("#rqClear");
  await p.waitForTimeout(220);assert(await p.isHidden("#rqBad"));assert(!await onRoute());
  await click("#rqExit");assert.deepEqual(errors,[]);console.log("OK interactive routing, access, projection, swap, repair, history, SVG, CSV, JSON, mobile");
 }finally{await b.close();}

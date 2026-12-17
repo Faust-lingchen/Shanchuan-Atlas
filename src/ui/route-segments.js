@@ -6,12 +6,14 @@ const routeSegments=(()=>{
   function nodes(o){
     const list=o.points.map(entry);
     for(const i of o.corners)list[i].corner=true;
+    for(const i of o.stationNodes||[])if(list[i])list[i].station=true;
     for(const [i,left,right,corner] of o.guides||[])Object.assign(list[i],{left,right,corner});
     return list;
   }
   function pack(o,list){
     const result={...o,points:list.map(n=>n.p),corners:[]},guides=[];
-    delete result.guides;
+    delete result.guides;delete result.stationNodes;
+    if(o.kind==="rail")list.forEach((n,i)=>{if(n.station)(result.stationNodes??=[]).push(i);});
     list.forEach((n,i)=>{
       if(i&&i<list.length-1&&n.corner)result.corners.push(i);
       const a=i?n.left:null,b=i<list.length-1?n.right:null;
@@ -43,7 +45,7 @@ const routeSegments=(()=>{
   const third=(p,q)=>A.point(p[0]+(q[0]-p[0])/3,p[1]+(q[1]-p[1])/3);
   function cut(o,i){
     const n=entry(o.points[i]);
-    n.corner=o.corners.includes(i);
+    n.corner=o.corners.includes(i);n.station=o.stationNodes?.includes(i);
     if(o.smooth){
       const c=A.track(o).controls;
       if(i)n.left=c[i]?.[1]||third(n.p,o.points[i-1]);
@@ -129,7 +131,7 @@ const routeSegments=(()=>{
     const primary=rows(o),other=rows(t),extra=!!i===!!j?reverse(other):other;
     const [left,right]=i?[primary,extra]:[extra,primary];
     const a=left.pop(),b=right.shift();
-    const seam={...a,corner:a.corner||b.corner,right:b.right};
+    const seam={...a,station:a.station||b.station,corner:a.corner||b.corner,right:b.right};
     if(!seam.corner){
       if(seam.left&&!seam.right)seam.right=reflect(seam.p,seam.left,right[0].p);
       if(seam.right&&!seam.left)seam.left=reflect(seam.p,seam.right,left.at(-1).p);
@@ -157,7 +159,7 @@ const routeSegments=(()=>{
     }
     // A marked span is copied verbatim, including its fractional station.
     const adjust=v=>+(map[Math.floor(v)]+(v-Math.floor(v))).toFixed(7);
-    const works=o.works.map(r=>({kind:r.kind,from:adjust(r.from),to:adjust(r.to)}));
+    const works=o.works.map(r=>({...r,from:adjust(r.from),to:adjust(r.to)}));
     return pack({...o,works},list);
   }
   const valid=o=>o.works.length<=W.limit&&o.points.length>=2&&o.points.length<=A.nodes&&!o.points.some((p,i)=>i&&A.same(o.points[i-1],p));

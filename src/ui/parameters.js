@@ -68,7 +68,7 @@
 })();
 
 ;(() => {
-  const stages = {generate:"生成全图",live:"实时预览",weather:"重算气候与生态",rain:"重算降水",water:"重算水系",eco:"重算生态",flow:"更新联动",paint:"绘制时",area:"局部生成",bounds:"应用范围",edit:"调整时",importMap:"导入预览",plan:"线路比选",inspect:"路网检查"};
+  const stages = {site:"预览选址",generate:"生成全图",live:"实时预览",weather:"重算气候与生态",rain:"重算降水",water:"重算水系",eco:"重算生态",flow:"更新联动",paint:"绘制时",area:"局部生成",bounds:"应用范围",edit:"调整时",importMap:"导入预览",plan:"线路比选",inspect:"路网检查"};
   const tip = document.createElement("div");
   tip.id = "paramTip";
   tip.setAttribute("role","tooltip");

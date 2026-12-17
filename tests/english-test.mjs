@@ -2,7 +2,7 @@ import {chromium} from "playwright";
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 import {clickExport} from "./helpers/exports.mjs";
-const app=en=>new URL("../dist/Shanchuan-Atlas-v4.11.0"+(en?".en":"")+".html",import.meta.url);
+const app=en=>new URL("../dist/Shanchuan-Atlas-v4.12.0"+(en?".en":"")+".html",import.meta.url);
 const b=await chromium.launch({channel:"chrome",headless:true});
 try {
  const p=await b.newPage({viewport:{width:1420,height:890},acceptDownloads:true});

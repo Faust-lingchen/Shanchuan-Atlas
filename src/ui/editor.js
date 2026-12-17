@@ -54,9 +54,10 @@ function applyMask(source) {
 function switchPane(next) {
   const prev=pane;
   leaveStudio(next);
+  displayPanel.transition(prev,next);
   pane = next;
   mapGuides.place(next);
-  if(next==="districts"||next==="routes"){picking=false;hint("");}
+  if(next==="districts"||next==="routes"||next==="population"){picking=false;hint("");}
   if(next==="ecology"&&model){picking=false;hint("");show("biome");}
   if (next === "atlas") {
     preferTopo = true;
@@ -64,7 +65,7 @@ function switchPane(next) {
     hint("");
     refreshTopo();
   }
-  for (let k of ["setup", "terrain", "design", "simulation", "atlas","ecology","sculpt","channels","survey","places","districts","routes","organize"]) $(k).hidden = k !== next;
+  for (let k of ["setup", "terrain", "design", "simulation", "atlas","ecology","sculpt","channels","survey","places","districts","population","routes","organize","display"]) $(k).hidden = k !== next;
   document.querySelectorAll("[data-pane]").forEach((b) => b.classList.toggle("selected", b.dataset.pane === next));
   $("panelScroll").scrollTop = 0;
   cursorRing.hidden = true;

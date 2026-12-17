@@ -37,7 +37,7 @@ function oceanSVG(d){
       grid.set(z.subarray(a,a+w),p);
       grid[p-1]=z[a];grid[p+w]=z[a+w-1];
     }
-    for(const ring of marching(grid,stride,h+4,1,cuts,2)){
+    for(const ring of marching(grid,stride,h+4,1,cuts,2,true)){
       if(!ring.closed)throw Error("open-ocean-contour");
       rings[cuts.indexOf(ring.iso)].push(fitRing(ring,+d.cfg.topoFit));
     }

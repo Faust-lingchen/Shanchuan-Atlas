@@ -1,0 +1,42 @@
+<div id="settlements" hidden>
+  <section>
+    <h2>自动生成城市<button type="button" id="stReset">恢复默认</button></h2>
+    <div class="row"><label for="stScope">选址范围</label><select id="stScope"></select></div>
+    <div class="row"><label for="stMode">生成方式</label><select id="stMode">
+      <option value="fill">保留并补充</option><option value="replace">重新生成</option><option value="repair">仅修正临水城市</option>
+    </select></div>
+    <div id="stGeneration">
+    <div class="row"><label for="stSystem">城市体系</label><select id="stSystem">
+      <option value="poly">多中心</option><option value="mono">单中心</option><option value="even">均衡</option>
+    </select></div>
+    <div class="row"><label for="stCount">目标总数</label><input type="number" id="stCount" min="1" max="1500" step="1" placeholder="自动"></div>
+    <label class="slider">密集度<output id="stDensityVal"></output><input type="range" id="stDensity" min="0" max="100" value="50"></label>
+    <details id="stOptions"><summary>首都、省会与随机种子</summary>
+      <div class="stChecks"><label><input type="checkbox" id="stCap" checked>自动首都</label><label><input type="checkbox" id="stRegional" checked>优先补省会</label></div>
+      <label class="slider" id="stFocusRow">首都集中度<output id="stFocusVal"></output><input type="range" id="stFocus" min="0" max="100" value="35"></label>
+      <div class="row"><label for="stSeed">种子</label><input id="stSeed" type="text" maxlength="45" placeholder="跟随地图"><button type="button" id="stRoll">换一组</button></div>
+    </details>
+    </div>
+    <p id="stRule"></p>
+    <button class="action" id="stPreview" type="button">预览选址</button>
+    <div id="stResult" hidden>
+      <div id="stTotals"><div><strong id="stAdded"></strong><span id="stAddLabel">新增</span></div><div><strong id="stKept"></strong><span id="stKeepLabel">保留</span></div><div><strong id="stRemoved"></strong><span id="stRemoveLabel">移除</span></div></div>
+      <div id="stActions"><button type="button" id="stCancel">取消</button><button class="action" id="stApply" type="button">应用方案</button></div>
+    </div>
+    <p id="stStatus" role="status"></p>
+    <button id="stUndo" type="button" hidden>撤销上次选址</button>
+  </section>
+  <section>
+    <h2>城市适宜度<label><input type="checkbox" id="stHeat" checked>热力图</label></h2>
+    <div id="stKey"><span><i>★</i>首都</span><span><i>◉</i>省会</span><span><i>●</i>城市</span><span><i>◆</i>保留</span></div>
+    <div id="stInspect">
+      <div id="stName"></div>
+      <div id="stReason"></div>
+      <div id="stFactors"></div>
+      <button type="button" id="stEditCity" hidden>编辑城市</button>
+      <button type="button" id="stLock" hidden></button>
+    </div>
+    <p id="stWater">选址会按标记大小避开河道、海岸和湖岸。浅蓝色表示需要留空的岸边。</p>
+    <p id="stTip">点击任意陆地查看评分。点击自动生成的城市可锁定位置。预览点不会写入工程或导出图。</p>
+  </section>
+</div>

@@ -21,7 +21,7 @@ const save=async(type,name)=>{
  await file.saveAs(name);
 };
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden&&previewMarks);
  await click("#markShortcut");
  const orig=await measure();
@@ -57,9 +57,13 @@ try {
  await click("#markRedo");assert.equal((await measure()).hidden.length,1);
  await tool("line");await mouse(x,y);
  assert.equal((await measure()).pins[0].iso,1500);
- const [px,py]=await coord("peak",5210);
+ // Erosion follows the new runoff field. Read the actual summit so this
+ // checks whether dragging keeps its altitude, independent of the seed map.
+ const summit=Math.max(...orig.labels.filter(a=>a[0]==="peak").map(a=>a[1]));
+ assert(summit>=5200);
+ const [px,py]=await coord("peak",summit);
  await tool("move");await p.mouse.move(...point(px,py));await p.mouse.down();await p.mouse.move(...point(px+52,py-33),{steps:7});await p.mouse.up();
- assert.equal((await measure()).pins[1].iso,5210);assert((await measure()).pins[1].tx>px+47);
+ assert.equal((await measure()).pins[1].iso,summit);assert((await measure()).pins[1].tx>px+47);
  await tool("spot");await mouse(2,2);assert.equal((await measure()).pins.length,2);
  await mouse(355,280);
  const a=await measure();assert.equal(a.pins.length,3);assert.equal(a.pins[2].type,"spot");

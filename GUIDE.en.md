@@ -2,17 +2,18 @@
 
 [Back to home](README.en.md) · [简体中文](GUIDE.md) · [Changelog](CHANGELOG.md)
 
-This guide follows the natural map-making workflow—from **importing a coastline** through **terrain, climate, political borders, transport, and labels**, down to **exporting artwork and building from source**.
+This guide follows the natural map-making workflow—from **importing a coastline** through **terrain, climate, borders, population, transport, and labels**, down to **exporting artwork and building from source**.
 
 ## Contents
 
 - **Part 1: Getting Started & Base Maps**: [Choose an edition](#choose-an-edition) · [Import a base map](#import-a-base-map) · [Set geographic bounds](#set-geographic-bounds)
-- **Part 2: Terrain, Climate & Contours**: [Terrain and parameter help](#terrain-and-parameter-help) · [Compare terrain presets](#compare-terrain-presets) · [Edit terrain and measure routes](#edit-terrain-and-measure-routes) · [Map temperature and circulation](#map-temperature-and-circulation) · [Read crowded lines](#read-crowded-lines)
+- **Part 2: Terrain, Climate & Contours**: [Terrain and parameter help](#terrain-and-parameter-help) · [Compare terrain presets](#compare-terrain-presets) · [Edit terrain and measure routes](#edit-terrain-and-measure-routes) · [Rainfall and monsoons](#rainfall-and-monsoons) · [Map temperature and circulation](#map-temperature-and-circulation) · [Read crowded lines](#read-crowded-lines) · [Faster contour navigation](#faster-contour-navigation)
 - **Part 3: Political Maps, Labels & Region Import**: [Draw a political map](#draw-a-political-map) · [Political layers and single-country maps](#political-layers-and-single-country-maps) · [Position country and province names](#position-country-and-province-names) · [Give each map its own label layout](#give-each-map-its-own-label-layout) · [Check country and province labels](#check-country-and-province-labels)
-- **Part 4: Transport Networks & Terrain Routing**: [Draw transport on the vector map](#draw-transport-on-the-vector-map) · [Style routes and mark structures](#style-routes-and-mark-structures) · [Edit an existing route](#edit-an-existing-route) · [Try the terrain profile](#try-the-terrain-profile) · [Compare routes over terrain](#compare-routes-over-terrain) · [Generate a road network](#generate-a-road-network) · [Check network connectivity](#check-network-connectivity) · [Find the shortest path on existing routes](#find-the-shortest-path-on-existing-routes)
-- **Part 5: Place Names & Styles**: [Place names and styles](#place-names-and-styles)
-- **Part 6: Projects, Exports & Older Maps**: [Save a project or export artwork](#save-a-project-or-export-artwork) · [Restore an older map](#restore-an-older-map)
-- **Part 7: Build & Development**: [Testing and packaging](#testing-and-packaging)
+- **Part 4: Population & Settlements**: [Population map](#population-map) · [Settlements](#settlements) · [Shoreline clearance](#shoreline-clearance) · [Settlements and landmarks](#settlements-and-landmarks) · [Declutter dense areas](#declutter-dense-areas)
+- **Part 5: Transport, Ports & Sea Routes**: [Draw transport on the vector map](#draw-transport-on-the-vector-map) · [Style routes and mark structures](#style-routes-and-mark-structures) · [Automatic bridges and tunnels](#automatic-bridges-and-tunnels) · [Edit an existing route](#edit-an-existing-route) · [Try the terrain profile](#try-the-terrain-profile) · [Compare routes over terrain](#compare-routes-over-terrain) · [Generate a road network](#generate-a-road-network) · [Rail networks and loops](#rail-networks-and-loops) · [Trunks and town snapping](#trunks-and-town-snapping) · [Parallel roads and railways](#parallel-roads-and-railways) · [Railway curves and stops](#railway-curves-and-stops) · [National networks and larger plans](#national-networks-and-larger-plans) · [Cross-border links](#cross-border-links) · [Automatic links to neighbors](#automatic-links-to-neighbors) · [Ports and land connections](#ports-and-land-connections) · [Smart berthing for sea routes](#smart-berthing-for-sea-routes) · [Ports and sea routes](#ports-and-sea-routes) · [Automatic ports and network links](#automatic-ports-and-network-links) · [Check network connectivity](#check-network-connectivity) · [Find the shortest path on existing routes](#find-the-shortest-path-on-existing-routes) · [Mixed journeys and network checks](#mixed-journeys-and-network-checks)
+- **Part 6: Place Names, Display & Performance**: [Place names and styles](#place-names-and-styles) · [Display and export](#display-and-export) · [Faster terrain maps and large networks](#faster-terrain-maps-and-large-networks)
+- **Part 7: Projects, Exports & Older Maps**: [Save a project or export artwork](#save-a-project-or-export-artwork) · [Restore an older map](#restore-an-older-map)
+- **Part 8: Build & Development**: [Testing and packaging](#testing-and-packaging)
 
 ---
 
@@ -20,7 +21,7 @@ This guide follows the natural map-making workflow—from **importing a coastlin
 
 ## Choose an edition
 
-Open [English](dist/Shanchuan-Atlas-v4.11.0.en.html) or [简体中文](dist/Shanchuan-Atlas-v4.11.0.html). Each file runs independently in a browser without an internet connection. To change languages, use **Export map → Save project** and load the JSON from **Base** in the other edition. Browser history may be separate. A saved map keeps its original names and notes.
+Open [English](dist/Shanchuan-Atlas-v4.12.0.en.html) or [简体中文](dist/Shanchuan-Atlas-v4.12.0.html). Each file runs independently in a browser without an internet connection. To change languages, use **Export map → Save project** and load the JSON from **Base** in the other edition. Browser history may be separate. A saved map keeps its original names and notes.
 
 ## Import a base map
 
@@ -53,7 +54,7 @@ Project JSON and floating-point elevation files store the bounds. When importing
 
 ---
 
-> **Part 2: Terrain, Climate & Contours** — Tune terrain presets, compare landforms side by side, sculpt rivers, and style isotherms and contours.
+> **Part 2: Terrain, Climate & Contours** — Tune terrain presets and rainfall physics, compare landforms side by side, sculpt rivers, and speed up dense contour previews.
 
 ## Terrain and parameter help
 
@@ -92,6 +93,18 @@ Use **Sculpt** to adjust elevations or lock an area. In **Water**, move nodes or
 
 In **Survey**, set **Map width** to the east–west distance across your map. Select **Measure path**, then click points along a route to see its elevation profile. Distances use a flat map scale.
 
+## Rainfall and monsoons
+
+Opening a project with a saved snapshot keeps its rainfall data. Choose Climate → Recalculate rainfall to use the current elevation while preserving temperature, rivers and transport. Rebuild climate and biomes also updates temperature and ecological regions. With Link circulation enabled, a rainfall update refreshes both reference and linked biomes.
+
+Rainfall uses a relative index with no fixed conversion to millimetres per year. The legend marks 0, 4, 8, 13, 20 and 43. Values above 43 retain their readings and share the darkest colour. Rainfall and the absolute climate comparisons share a scale. The change map stays centred on zero.
+
+Rainfall, marine recharge and monsoons use map distance. Windward slopes capture moisture gradually, leaving some for the far side of the ridge. Cold air reduces the supply. Below 100% rainfall, the slider also reduces the moisture carried by monsoons.
+
+An Island estimate label means that no land sample fell on that island. The model uses local marine conditions and painted wet or dry constraints. Recalculating on a finer grid usually reduces the number of estimates. Gaps on a sampled coastline use the nearest reading along connected land, including genuine zeros.
+
+To change river courses, save a copy before choosing Water → Rebuild drainage from elevation. This replaces existing rivers, including hand-drawn channels.
+
 ## Map temperature and circulation
 
 Choose **Isotherms** on the top bar. In **Climate**, choose **Annual**, **January** or **July**. Click **Apply season，Rebuild climate and biomes** to apply the season while keeping elevations and rivers.
@@ -113,6 +126,12 @@ For temperature labels, open **Climate → Isotherms**. For elevation labels, op
 | Move label · Move text | Drag a manually placed elevation label away from a busy slope. Its leader points back to the original position. |
 
 The layout accounts for the full label, including its outline, minus sign and unit. A temperature label may sit offshore to make space. Follow its leader to the land location it describes. PNG and SVG exports retain label positions and leaders. Hover highlights appear only in the preview.
+
+## Faster contour navigation
+
+Dense terrain maps render in the background. Panning and zooming reuse a terrain preview while names, routes and shields remain separate. After zooming in, pause briefly to see the current view sharpen.
+
+With contour readings enabled, the accelerated preview highlights the continuous line under the pointer. Caches are released two seconds after leaving the view. SVG and high-resolution PNG exports keep the full geometry. Browsers without background drawing use the original SVG preview.
 
 ---
 
@@ -367,7 +386,71 @@ Checks use estimated glyph bounds including the outline. Fonts, rotation and cur
 
 ---
 
-> **Part 4: Transport Networks & Terrain Routing** — Sketch roads, railways, and sea lanes, compare terrain-routed paths, build road networks, and find shortest routes.
+> **Part 4: Population & Settlements** — Distribute national populations, place towns with suitability heatmaps, keep cities clear of shorelines, and declutter dense areas.
+
+## Population map
+
+Open Population and enter the total number of people. Press Enter to apply. Start with Balanced, River valleys, Coastal or Urban centres and adjust individual weights. Only city and capital markers on land count towards the urban effect.
+
+This is a fictional scenario. Terrain, temperature, rainfall and biomes shape settlement. Rivers, coasts, lakes and urban markers attract people to nearby land. The middle of the colour ramp is the mean land density. The darkest shade starts at four times that mean. Survey sets the map width used for planar areas.
+
+Choose a country, then select a province to highlight it. Click water to return to the whole map. Under Export map, use Current view for a PNG or Population table for a CSV. Its rows cover provinces, directly ruled land and unassigned land without double counting. Projects save the settings and reproduce the distribution when opened.
+
+Choose Set country and city populations and pick a country. Fixed populations are reserved first. Other countries and unassigned land share the remainder by geographic weight. Zero fixes a count at zero. Clear a field to restore automatic allocation. If all land is assigned to countries with fixed counts, the total must equal their sum.
+
+Leave the urban share blank to count only manually entered city populations as urban. With a share set, fixed cities are reserved first. Each remaining capital takes two parts and each other city takes one. Any surplus without an eligible marker counts as Other towns. For example, a country of 12 million at 62.5% has 7.5 million urban residents. After fixing one city at 1.5 million, one capital and one other city receive 4 and 2 million respectively. The other 4.5 million residents are rural.
+
+Markers follow their location. City counts are included in province and country totals. Use Export map → City populations to check the urban count separately. A conflict after moving a marker or border triggers a geographic preview. Resolve the conflict to export tables again.
+
+**Check the total.** Enter a whole number between zero and 100 billion. If any land exists, all people are assigned to it. Without fixed counts the app rounds the running total by cell. When counts are fixed, moving borders can redistribute people. Countries plus unassigned land sum to the whole map. Provinces plus directly ruled land sum to their country.
+
+**Read the colours.** The ramp follows mean land density. With no fixed counts, changing the total updates the legend and statistics while preserving relative colours. A small province can round to zero people even when continuous density is positive. Changing the width in Survey affects area and density only.
+
+**Existing projects.** Older maps open with defaults. Projects save the total and weights. Selected regions and highlights are temporary. Save a copy before editing an older map.
+
+## Settlements
+
+Open Population → Settlements → Generate. Choose the full map, a country or unassigned land. Maps without regions can still generate ordinary cities. The target includes retained cities. Leave it blank to use population, land coverage and density.
+
+Select Preview sites and click land to inspect the six scores. Orange stars are capitals, violet rings are regional seats, blue dots are cities and dark diamonds are retained sites. Turn off the heat map to compare with population density. Escape cancels the preview. Apply option commits the changes.
+
+Terrain contributes 25 points, fresh water 20, underlying population 20, transport 15, coast 10 and climate and biomes 10. Estuaries, confluences, narrow channels and passes earn approximate bonuses up to a combined score of 100. With no routes, transport contributes zero. Water and extreme conditions are excluded. Existing urban attraction is omitted when computing the base population.
+
+Missing capitals come first, followed by centres in provinces with no cities. Remaining sites depend on population and area. Monocentric placement favours the capital, polycentric placement serves several regions and balanced placement favours separation and area. Existing neighbours influence spacing across borders. Leave the seed blank to follow the map seed. Identical maps, settings, retained cities and seeds produce the same sites.
+
+Keep and add only fills gaps. Regenerate replaces unlocked generated cities in scope. Manual labels, legacy cities and cities with fixed populations are protected. Select an applied site to lock it. Renaming or moving a generated site also protects it. Unlock the city layer before applying. Spacing and the limit of 1,500 labels can reduce the final count.
+
+Undo last placement restores the batch. Use the City list to undo, redo or edit numbered names. Project JSON stores sites, locks and settings. Preview markers stay out of projects and exports. The existing urban share applies after placement. Regional seats count as ordinary cities. With no urban share, only fixed city populations count towards the urban total.
+
+## Shoreline clearance
+
+Open Population → Settlements → Generate. New and regenerated cities leave room for their symbols along rendered rivers, coasts and lakes. Pale blue on the heat map shows the minimum shoreline clearance. Capitals and regional seats need more space than ordinary cities. Click a point to inspect exclusions.
+
+Opening an older project preserves its coordinates. Choose Adjust sites near water and click Preview adjustments. Dashed lines link the original and proposed positions. Apply the changes, cancel the preview or undo the last placement.
+
+Adjustments look for nearby land in the same district, preferring the same bank. An opposite river bank is possible only if necessary. The search cannot cross seas, lakes or district borders. Manual cities, locked sites and cities with fixed populations stay put. Sites without an alternative remain in place and appear in the shortfall count. On narrow islands a new layout may fall short of the target.
+
+## Settlements and landmarks
+
+Open Population → Settlements and choose Generate or Add manually. To add a city or capital, select its type, enter a name, choose Place on map and click the map. Choose Save city or press Ctrl+S to return to the City list. Select a name in the list to locate, rename or move it.
+
+In Generate, click an existing city to edit it. Regeneration preserves manually placed cities and generated cities you have renamed or moved. Apply a preview before editing its new sites.
+
+Open Places → Labels for landmarks, ports, airports, ruins and natural features. Facilities receive no city population. Standalone ports can serve sea routes. For a populated port, choose Anchor · Port in the city editor. Existing port cities keep their type and population settings.
+
+The two lists have independent search, bulk actions, undo and redo. Use Places → Layers to control the two layers separately. Place table exports cover both lists. Imports use kind to choose the list. A missing kind defaults to city in Settlements and landmark in Places.
+
+## Declutter dense areas
+
+Open Places → All labels to toggle Declutter dense areas, enabled by default. City and capital labels stop growing at the chosen font size. The compact transport view uses the smaller of that size and 13 px.
+
+City labels avoid symbols, region names and route numbers. When space runs out, the preview keeps the marker. Zoom in or select a city in Population → Settlements → City list to read its name. The regular view preserves manual label offsets.
+
+SVG and PNG exports use the saved sizes for all names allowed by the active layers and zoom thresholds. In crowded areas, turn off decluttering and adjust any remaining overlaps by hand before export.
+
+---
+
+> **Part 5: Transport, Ports & Sea Routes** — Sketch roads, railways, ports, and sea routes, compare terrain-routed paths, plan national/cross-border grids, and find mixed journeys.
 
 ## Draw transport on the vector map
 
@@ -400,6 +483,16 @@ Select a route in **Routes**. Under **Current route**, choose a road class (expr
 - Extending retains the original structures. Redrawing clears only the replaced interval. Splitting clips structures at the cut and both parts inherit the same reference. Joining uses the selected route's reference and styling while keeping structures from both lines. Check crossings after moving the route as the symbols follow the route, not the river.
 - Export via **Export map**. Route and political SVG exports and the current view PNG include visible markings. Store editable data in the project JSON and use 4.9.0 or a compatible later release to keep the new properties.
 
+## Automatic bridges and tunnels
+
+Choose a road or railway in Routes → Build network. Auto structures defaults to bridges and tunnels. You can select just one type or turn it off. Totals reflect checked routes. Select a route for its count. Moving a node or changing alignment or grade updates the preview. Apply the selection to save the routes and markings together.
+
+To update an existing map, select a road or railway and expand Suggest bridges and tunnels. Choose This route or All visible routes, review the result and choose Apply edits. Esc cancels the preview. Ctrl+Z undoes the batch. Existing markings and geometry stay intact. Hidden routes and shipping lanes are skipped.
+
+For point and brush drawing, enable Mark on finish. If Compare after drawing is active, use the checkbox on the Terrain routing alternatives instead. Expand the current route’s structure list to locate and remove marks. Check old marks after editing a river or route.
+
+The survey follows the curve and looks for distinct river crossings and short stretches of open water with two banks. It skips tangencies, overlaps and long sea crossings. Open water still requires Allow water crossings. Tunnels require a relatively straight ridge crossing with sufficient relief and slope on both sides. Rail and road criteria differ. Stations and shared nodes are protected. Map scale, river width and raster resolution affect these fictional map annotations.
+
 ## Edit an existing route
 
 Select a visible route in **Routes**. The five tools appear just below the selection and undo buttons.
@@ -416,7 +509,7 @@ Extend and redraw support changing node density before committing. With terrain 
 
 ## Try the terrain profile
 
-Open [the English edition](dist/Shanchuan-Atlas-v4.11.0.en.html) for an instant tour of the Cape Islands. Use Try the Cape Islands network to load the sample roads. Select a visible road or railway in **Routes** and click **Terrain profile**.
+Open [the English edition](dist/Shanchuan-Atlas-v4.12.0.en.html) for an instant tour of the Cape Islands. Use Try the Cape Islands network to load the sample roads. Select a visible road or railway in **Routes** and click **Terrain profile**.
 
 - Move over the profile to read distance, elevation and signed terrain grade. Click the chart or an event to zoom to that position. Use **Fit route** to return. Click the same event category twice to clear its filter.
 - Select **Steep** and inspect the descent near km 695 on the example road. Change the grade threshold, switch to **Relief** or **Contours** and move a road node. The analysis updates on release. Ctrl+Z restores the route.
@@ -442,7 +535,7 @@ Open **Routes → Build network**. On the initial map use **Routes → Try the C
 
 ![Four proposed roads and the existing roads they reuse](assets/route-growth.png)
 
-**Choose sites.** Click 2–8 locations on the map or search cities, capitals and ports by name or alias. Click again or use × to remove a site. Drag to pan. Temporary sites become road geometry only. They do not create permanent labels.
+**Choose sites.** Click 2–64 locations (32 for Trunk first) on the map or search cities, capitals and ports by name or alias. Click again or use × to remove a site. Drag to pan. Temporary sites become road geometry only. They do not create permanent labels.
 
 **Reuse roads.** Each site can compare up to three nearby connections to a visible road. Bridge and tunnel interiors are excluded. Crossing lines still need shared junctions. Turn off reuse to plan a separate network. If the closest access point is unsuitable, try hiding that road or adding a site at a better junction.
 
@@ -450,7 +543,7 @@ Open **Routes → Build network**. On the initial map use **Routes → Try the C
 
 **Apply and export.** Apply selected commits checked links and the required junctions in one undo step. Use Ctrl+Z to undo, Ctrl+Y to redo, or Esc to discard the preview. Inspect intersections in Inspect network and check distances in Find a route. Save project JSON or export SVG and PNG maps from Export map.
 
-**Limits.** The terrain search considers distance, grade, elevation changes, river crossings and open water within bounded corridors. It can miss detours and does not guarantee a global optimum. New roads avoid raster water by default. Rivers are counted separately. Mark bridges manually and consider intermediate sites if groups remain disconnected.
+**Limits.** The terrain search considers distance, grade, elevation changes, river crossings and open water within bounded corridors. It can miss detours and does not guarantee a global optimum. New roads avoid raster water by default. Rivers are counted separately. Check proposed bridges and consider intermediate sites if groups remain disconnected.
 
 ### Access points and alternate links
 
@@ -465,6 +558,132 @@ Backup links adds up to one or two extra links. The existing trip must be at lea
 In Build network choose Ring road. Pick a centre and enter a target radius in kilometres. The minimum radius spans four grid cells. The maximum depends on distance to the map edge. The planner uses sampled road intersections and terrain waypoints to create a closed curve. Existing road connections are optional. Teal junctions are fixed. Drag white handles to adjust the alignment without crossing the ring or its centre.
 
 Up to 16 spaced junctions are retained. Inspect other crossings after applying. A ring can be independent of other roads. A radial link to the centre is not created automatically. Check bridges manually if water crossings are enabled. Undo the whole operation with Ctrl+Z.
+
+## Rail networks and loops
+
+[Try the Cape Islands railway example](dist/Shanchuan-Atlas-v4.12.0.en.html#rail)
+
+Open Routes → Build network → Rail. Choose conventional or high-speed rail. The search considers slope, turns, distance and water. High-speed rail puts more weight on tight turns. Click the map or select named cities and ports.
+
+Intercity. Choose 2 to 32 places for Trunk first or 2 to 64 for Lowest cost. Enable Prefer existing visible railways to use existing connections. Open Compare junctions to choose where to join. Request up to two additional links to reduce detours. Check the preview for separate groups.
+
+City loop. Pick a centre and a target radius in kilometres. The dashed circle is a guide. The final route follows the terrain. Choose whether to join visible rail lines along the loop. Teal dots mark fixed junctions. Without a suitable junction the loop can stand alone.
+
+Regional loop. Pick 3 to 24 places in any order. The first stop is also the terminus. Add nearby fills from the first stop, starting with a capital if available when no stop is selected. The planner compares orders and tries to close one line through all stops without crossing itself. If it finds no suitable loop, adjust the stops or check water crossings.
+
+Compare alternatives, drag white handles or double-click to insert a point. Numbers in the itinerary match the map pins. Rail style changes the appearance. Return to stop selection to recalculate with another rail class. Apply the proposal, then use Ctrl+Z to undo the batch.
+
+New lines avoid open water by default. If you allow water crossings, review the proposed bridges. A regional loop is saved as one new line. Rail transfers require a shared, accessible node. A visual crossing alone does not create a junction. Rail and road paths are separate.
+
+## Trunks and town snapping
+
+[Try a trunk through the Cape Islands](dist/Shanchuan-Atlas-v4.12.0.en.html#trunk)
+
+Open Routes → Build network and select Intercity. Rail defaults to Trunk first and roads default to Lowest cost. Select up to 64 places for Lowest cost or 32 for Trunk first. Add nearby selects a batch. Trunks and regional loops compare orders exactly through eight stops and use heuristics above that.
+
+Trunk first compares geographic reach, population, administrative role, ports and existing connections, terrain and detours. Places without population data are eligible. Open Endpoints and required stops to set one or both ends. Select other places to require a visit. The planner chooses the order.
+
+Navy pins and the itinerary show the trunk stops. Brown pins indicate other places. Branches can join these stops, other branches, existing routes of the same type or the middle of the trunk. Teal dots mark fixed junctions. Include the trunk when applying branches that join its interior. Road and rail paths stay separate. Review disconnected groups and adjust stops or water crossings if needed.
+
+Each new trunk is saved as one editable line with a single name, reference, class and width. New links receive available references such as R1, R11 and R12. Existing names and references stay intact. Press Ctrl+Z to undo the batch.
+
+In Population → Settlements → Add manually, enable Snap to roads and railways. Drag a city or capital marker to within about ten screen pixels of a visible line. A green ring and route details show the target. Release to place the town. This also works when adding or repositioning towns. Hold Alt to move freely. Dragging text moves only the label.
+
+Snapping skips hidden lines, sea routes, bridge and tunnel interiors and points with insufficient shoreline clearance. Without a green ring the town follows the pointer. Snapping leaves the route geometry untouched. Towns stay put if the line moves later. The preference is saved with the project and defaults to on in older files.
+
+## Parallel roads and railways
+
+In Routes, enable Separate parallel roads and rails. Build both links between the same two towns in either order. Where the lines run close together, the railway shifts to one side and eases back at stations and rail junctions. Spacing adjusts to stroke width, zoom and available land near the shore.
+
+New and older projects default to on. Saving a project remembers your choice. Previews, maps and exports all show the separation. Click the displayed railway to select it. Dragging nodes, editing structures, inspecting the network or querying paths shows the survey lines. Terrain planning, distances, connectivity and town snapping use the original coordinates.
+
+## Railway curves and stops
+
+National, intercity and circular rail plans compare bends by sampling equal lengths of track. The preview retains station coordinates, junctions, border and water constraints. Slope, ascent and river crossings limit adjustments. These are visual guidelines for mapping, not engineering design standards.
+
+Opening a saved project keeps the original track. In Routes, select a railway and choose Ease bends or Ease all railways. The batch affects enabled smooth railways and supports one-step undo with Ctrl+Z. Existing loops and polylines are excluded. Explicit corners, bridges and tunnels stay protected. In narrow terrain a route may stay unchanged.
+
+Rail stations and Road ends can be toggled separately. Both settings are saved with the project. Circles mark rail stops or terminals, dotted circles mark hubs and squares mark dead ends on roads. Existing town symbols take priority. Hiding place names leaves transport markers visible. Crossing lines alone do not create a station.
+
+Shields avoid district titles, pinned labels, town symbols, stations, route names and other shields. A leader can move a shield away from its anchor. A manual percentage fixes the anchor on the line. Zoom in or adjust the position manually in crowded areas.
+
+## National networks and larger plans
+
+[Open the 32-town example](dist/Shanchuan-Atlas-v4.12.0.en.html#national)
+
+Open Routes → Build network. Choose road or rail and select National network. A country includes its provinces, enabled towns and ports on land. Full map allows international links. In an empty region, generate towns in Population first.
+
+Set a cap of 24, 64 or 128 places. Capitals, regional centers, ports, population and geography influence the hubs. The planner links main corridors, then regional and local branches. Click a place to remove or restore it. Click a tier total to toggle the entire tier. Review the preview before applying. Ctrl+Z undoes the batch.
+
+Domestic lines stay within national borders. Review bridges after allowing water crossings. Look for separate components and outlying places in the preview. Larger plans test nearby links and try to reconnect gaps. They do not guarantee a global optimum.
+
+Roads add shortcuts where existing journeys are long. Select Balanced, Dense or Off. Click a shortcut for the original road distance divided by the straight-line distance, plus the old and proposed lengths. After each addition the planner recalculates the remaining benefits. The displayed ratio is a snapshot from planning time.
+
+For a saved project, choose Existing roads only. The planner tests towns already on the same road network. Existing routes and numbers stay in place. A junction may be inserted on an existing segment. A geometric crossing without a shared node is not a transfer.
+
+Rail prioritizes hubs using population, ports, administrative status, nearby towns and spacing. With more than five candidates the starting count is 40% rounded up plus one, with at least four stops and room for capitals. Choose All selected towns for full coverage. Click a town on the map to adjust stops. Changing mode, country, stop policy or coverage resets the selection.
+
+Clusters use nearby settlements with land between them. Short road links receive a bonus in clusters. Rail favors hubs that can serve multiple towns. The terrain planner still checks national borders and water on each new section. Zooming out dims branches and thins automatic shields. Disable Adapt national routes to zoom in Routes to retain detail. Exports retain all enabled shields.
+
+Try applying roads to all 32 places, then open National network again and select rail for a 14-stop network with the default hub policy. Roads and railways route separately. The offset is visual. A selected country can reuse visible lines of the same type that avoid foreign land.
+
+## Cross-border links
+
+Open Routes, choose the network generator and select road or rail. Click Cross-border, then select an origin and a land neighbor. Provinces count toward their parent country. Countries that only meet at a corner or are separated by sea are excluded.
+
+The default is one crossing. With a total of two and one active crossing of this type already in place, the plan can add one more. Roads and railways have separate totals. Enable the lines you want to include in the directory. The planner considers stations, line ends and junctions along existing segments. Allow town access if either side has no network of this type.
+
+In the preview, gold diamonds mark border crossings. Teal dots mark shared junctions. Review individual links, change their alignment or deselect them. Each route must cross the shared land border once and stay within both countries. Bridges and tunnels exclude interior junctions. Unrelated intersections do not form new connections. Geography may prevent reaching the requested total.
+
+Apply to insert shared nodes and add the links. Check connectivity using the route finder. Ctrl+Z undoes the batch in the route editor. Country-specific national plans keep their original scope.
+
+## Automatic links to neighbors
+
+Open Routes → Build network → National network. Select one country and set Connect to neighbors. The default is 40%. Set 0% to turn it off or 100% to try every eligible neighbor. This setting is saved with the project. Full map and the existing-road shortcut mode keep their own rules.
+
+After planning domestic lines, the planner checks land neighbors with active routes of the same type. The map seed gives each country pair a consistent draw, separately for road and rail. Existing crossings of the same type are skipped. Each selected neighbor can receive one new link. It must cross the shared land border once and avoid water, third countries and junctions inside bridges and tunnels. Towns alone do not qualify.
+
+Border links appear first in the preview. Deselect them individually. Yellow diamonds mark crossings. Removing or rerouting a domestic line disables any link that loses its junction. Apply creates shared nodes. Ctrl+Z undoes the batch. To choose a specific neighbor or add another crossing, use Cross-border.
+
+## Ports and land connections
+
+In Routes → Port facilities, choose a city, or click Build a port for this city in the city editor. Choose Suggest sites and click the letters on the map to compare up to three locations. Select Use selected site to place the port. You can also place an independent port near the shore.
+
+Scores out of 100 estimate shelter, the width of the open approach and the elevation of nearby land. Ranking also considers straight-line distance from the city. The model does not measure depth, wind or waves. Enable Lakes to include inland shores.
+
+Road and Rail open a preview from the city to the land entrance. Apply the selected line to add it to the network. Sea route starts at the berth. The dashed city guide is temporary. Mixed journeys require actual network connections.
+
+Drag the anchor or reposition the port to adjust connected routes together. A move that would put a ship on land or a road in water is cancelled. Legacy markers keep their original behaviour. Turn on Snap to shore and reposition a marker to give it a fixed berth.
+
+## Smart berthing for sea routes
+
+In Routes → Sea, select Points and leave Smart berthing on. Click a coastal city, a port or a blue dot, or choose a stop from the list. Check both names in the panel and press Enter to finish. Blue dots and dashed connectors appear only while editing.
+
+Each city uses the nearest ocean cell in range. If only inland water is available, the list marks the stop as a lake. Click open water to add waypoints. The app routes around land and Back removes a whole detour. Choose another stop if the waters are disconnected.
+
+The brush snaps at both ends. A stroke routes around land when at least one end snaps to a city berth. Hold Alt to bypass snapping, or switch off Smart berthing for free drawing.
+
+## Ports and sea routes
+
+Open Routes → Build network → Sea. By default the planner selects active ports and coastal towns across countries. Filter by country or select Port markers only. A batch accepts up to 64 stops. When there are more, port markers take priority and the remaining stops are spread along the shore.
+
+For a single crossing, clear the list and click two ports. Use Manual selection to click shores or open water. A berth snaps to a nearby water cell without moving the town. Click again to remove a stop.
+
+Main connections links stops within each body of water. More direct links adds shortcuts where they remove large detours. In selection order connects consecutive stops without skipping missing legs. Existing active routes on water count toward the network at matching berths.
+
+Clearance trades sailing distance for more space offshore. The sea includes water connected to the map edge. Choose Include lake ferries for enclosed lakes. Routing uses the mapped land and water cells. River lines alone do not count as water. Depth, draft and tides are not modeled.
+
+Deselect individual legs, choose smooth or straight segments, move nodes or change the style to Ferry. Edits in preview that cross land or the route itself are reverted. Apply and use Ctrl+Z to undo the whole batch. In Find a route → Sea, transfers between sea routes and ferries require a shared endpoint.
+
+## Automatic ports and network links
+
+In Routes → Build network → Sea, leave Build ports and connections checked and select Preview sea routes. The planner finds a reachable shore in the same country for each selected coastal town served by a sailing. It reuses existing ports and berths. Choose Port markers only to work with existing ports.
+
+Use Link roads and Link rail independently. The planner looks for nearby domestic routes and favors existing junctions at the parent town. A new link joins an actual node on the original line. If there is no suitable route, build the port now and add the link later.
+
+Expand Choose ports and inspect links and select Locate to see a port and its junctions. Green diamonds indicate new ports. Orange lines show road links and dark dashed lines show rail links. Uncheck a port to skip its construction and links while keeping the selected sailing.
+
+For existing sailings, preview and select Add missing ports and links. The planner keeps water endpoints fixed and reports towns without suitable shores. Exit to discard the preview, or undo the entire batch in Routes after applying it.
 
 ## Check network connectivity
 
@@ -481,30 +700,60 @@ Open **Routes → Inspect network**. In the untouched Cape Islands sample, click
 
 ## Find the shortest path on existing routes
 
-Open **Routes → Find a route**. In the initial sample, **Try sample trip** displays a trip from G12 to S6. It follows roughly 2,889 km of road. The straight-line distance between the two places is about 1,557.5 km.
+Open **Routes → Find a route → Road**. In the initial sample, **Try sample trip** displays a trip from G12 to S6. It follows roughly 2,889 km of road. The straight-line distance between the two places is about 1,557.5 km.
 
 ![Routing over parts of G12 and S6](assets/route-path.png)
 
-- Choose roads or railways. Click the map twice or search existing cities, capitals and ports by name or alias under **Pick a city or port**. Select A or B to replace a stop. The swap button reverses the query.
+- Choose Mixed, Road, Rail or Sea. Click the map twice or search existing cities, capitals and ports by name or alias under **Pick a city or port**. Select A or B to replace a stop. The swap button reverses the query.
 - Each stop connects to the nearest visible line of the selected mode. Check the offset, especially when the network is far away. The dropdown under each stop lets you pick another route. Dashed offsets are shown separately and excluded from the network distance.
 - Blue curves and arrows show the actual spans and direction of travel. Click a leg to zoom in. Use **Fit trip** to fit the whole path. Forward and reverse refer to the drawing direction. Distances follow sampled curves at the map scale. Rounding can affect displayed totals.
-- The graph treats each mode separately and allows both directions. Turns require shared nodes. An unconnected crossing or an interior bridge or tunnel node does not allow transfers. The search does not model travel time, traffic or one-way restrictions.
-- For disconnected components, the app checks for potential crossings and gaps up to four map cells wide. Use **Locate and review** to inspect the first suggestion. Confirm a connection only if intended. **Back to directions and recalculate** restores the stops and runs the query again. Confirmed changes can be undone.
+- Single-mode queries allow both directions. Turns require shared nodes. An unconnected crossing or an interior bridge or tunnel node does not allow transfers. Select Mixed for time estimates and intermodal transfers.
+- For disconnected road or rail components, the app checks for potential crossings and gaps up to four map cells wide. Use **Locate and review** to inspect the first suggestion. Confirm a connection only if intended. **Back to directions and recalculate** restores the stops and runs the query again. Confirmed changes can be undone.
 - While a nonzero trip is open, choose **Export map** and search for **Find a route** to export the transparent SVG or the CSV itinerary. The CSV lists route names, codes, segment and cumulative distances, map coordinates, stop names and access offsets. Projects store confirmed edits. Queries are temporary.
+
+## Mixed journeys and network checks
+
+Open Routes → Find a route → Mixed. This is the default when more than one transport mode is visible. Pick A and B on the map or search towns and ports. Compare Fastest, Shortest and Fewest transfers. Ties in transfer count favour the faster option.
+
+On the transport example, Try sample trip takes road G12, rail R7 and sailing F3. Brown, blue and teal show the three modes. Click a transfer to locate it. The itinerary SVG shows the route and transfers. The CSV lists distances, estimated minutes and connecting modes for each leg.
+
+Mixed journeys use visible lines. Access a road along its length, a railway at a station and a sailing at an endpoint. Road and rail must share a station node. A sailing connects at a shared land stop or via the coastal town matching its generated berth. Crossings, nearby lines, structure interiors and mid-sailing points do not create transfers. The search compares lines at the nearest access point. Use the dropdowns to override access when necessary.
+
+Only mode changes count as transfers. Estimates allow 15 minutes for road and rail connections and 40 minutes for water connections. Port access uses straight-line distance at 20 km/h and counts towards total distance and time. Origin and destination offsets are separate. Expand Transfers and estimates for speeds by grade. There are no timetables, traffic or dwell times. Single-mode searches still minimise distance.
+
+Network plans compare terrain, structure lengths and long water crossings as equivalent distance on flat ground, even with marks off. Road grades reflect population, administrative roles, towns served and branch connections. Manual choices take priority. Zooming out simplifies short structures and minor stops. Select the line or zoom in to see details. Export retains marks.
+
+Network checks flag overlapping lines, isolated stations, unmarked water crossings and dense junctions for review. After a change, use Recalculate automatic marks to preview the current line or all visible lines. Apply changes to update just the selected types. Hand-drawn and unclassified legacy marks are preserved.
 
 ---
 
-> **Part 5: Place Names & Styles** — Place bilingual map labels, adjust typography presets, and import/export place tables.
+> **Part 6: Place Names, Display & Performance** — Manage natural labels and landmarks, coordinate layer visibility in Display, and keep large maps responsive.
 
 ## Place names and styles
 
-In **Places**, select a category, enter a name and choose **Place on map** to place it. Click **Save place** to return to the index. Drag text to pin it. Click **Avoid overlaps** to resume automatic placement. Point symbols include capitals, settlements, ports, ruins and airports. Save reusable styles in **My style presets**. Local font names are saved with fallback fonts. Font files are not embedded.
+In **Places**, select a category, enter a name and choose **Place on map** to place it. Click **Save place** to return to the index. Drag text to pin it. Click **Avoid overlaps** to resume automatic placement. Ports, airports and ruins have dedicated markers. Save reusable styles in **My style presets**. Local font names are saved with fallback fonts. Font files are not embedded.
 
-Use **Place table** to import CSV or JSON and **Export map** to export either format. Use a UTF-8 CSV with at least three columns named `name`, `x`, and `y`. Coordinates are pixels from the top left, increasing right and down. Export a sample for additional columns. Source width and height (w, h) allow rescaling. Imports append entries in a single undoable step. Each project supports up to 1,500 names, 32 style presets and 512 districts.
+Use **Place table** to import CSV or JSON and **Export map** to export either format. Use a UTF-8 CSV with at least three columns named `name`, `x`, and `y`. Coordinates are pixels from the top left, increasing right and down. Export a sample for additional columns. Source width and height (w, h) allow rescaling. Each list can undo its imported entries separately. Each project supports up to 1,500 names, 32 style presets and 512 districts.
+
+## Display and export
+
+After generating or loading a map, open Display beside Export. On narrow screens look for the stacked layers icon. Choose a base in the drop-down or use the map tabs. The panel lists options available on the current base. Restore initial view returns to the settings captured when the panel opened.
+
+On the relief map, turn off terrain fill for plain land and water. Rivers, routes and names are independent. Political shading works with the current country palette. On a topographic map choose vector or raster rendering. The vector view has switches for elevation bands, coastlines, contours and spot labels. Changes leave elevations and river geometry intact.
+
+For a rail map, hide provincial fills, roads, sea routes and ordinary cities. Keep borders, capitals, railways and rail stations. Global route names and shields only show existing annotations. The political map keeps its own road, rail and sea filters. Other bases share separate filters. The route editor temporarily reveals editable lines. Unlock a locked layer in its layer list.
+
+Current PNG saves the full map at the chosen scale. Use Export options to change resolution or save a JSON project. Pan and zoom frame the preview. Print labels and line weights adjust to the output scale. Individual SVG files and data layers have their own scope. Use Current PNG for raster hillshading.
+
+## Faster terrain maps and large networks
+
+The map follows the wheel immediately. On busy maps, route numbers, stops and names settle about 110 ms after the last wheel event. Picking a point also triggers an immediate update. Dragging a node redraws only affected lines. Release it to update parallel routes and label spacing.
+
+Quick switches between map views reuse contour geometry. After two seconds away, the app releases preview caches and keeps elevations and manual labels. Returning rebuilds the preview. Exports retain the selected precision.
 
 ---
 
-> **Part 6: Projects, Exports & Older Maps** — Save JSON projects, export print-ready high-resolution PNGs and layered SVGs, and upgrade legacy maps.
+> **Part 7: Projects, Exports & Older Maps** — Save JSON projects, export high-resolution print PNGs and layered SVGs, and upgrade older maps.
 
 ## Save a project or export artwork
 
@@ -543,13 +792,13 @@ Under **Style → Ocean bands**, choose a single color or five or seven depth ba
 
 ---
 
-> **Part 7: Build & Development** — Build both offline HTML editions from source, run Playwright tests, and package source archives.
+> **Part 8: Build & Development** — Build both offline HTML editions from source, run Playwright tests, and package source archives.
 
 ## Testing and packaging
 
 After building and installing test dependencies, run `node tests/helpers/verify-legacy.mjs "old-map.json"` to open a project with a generated snapshot. You can pass more paths. The script uses an offline browser to save and reopen each project in memory, leaving inputs intact. For maps with regions, `peak` reports the largest temporary preview pixel buffer in bytes. The three drawing times in `ms` depend on the machine.
 
-With Node.js 24 or later, run the following from the repository root to build the [standalone HTML app](dist/Shanchuan-Atlas-v4.11.0.en.html) offline.
+With Node.js 24 or later, run the following from the repository root to build the [standalone HTML app](dist/Shanchuan-Atlas-v4.12.0.en.html) offline.
 
 ```sh
 node build.mjs

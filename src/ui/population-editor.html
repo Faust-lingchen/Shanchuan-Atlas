@@ -1,0 +1,33 @@
+<dialog id="censusDialog" aria-labelledby="ceHeading">
+  <div class="ceHead"><h2 id="ceHeading">国家与城市人口</h2>
+    <label for="ceTotal">总人口（人）</label><input id="ceTotal" type="number" min="0" max="100000000000" step="1" required>
+  </div>
+  <div class="ceMain">
+    <div class="ceNav">
+      <input id="ceSearch" type="search" placeholder="查找国家" aria-label="查找国家">
+      <div id="ceList"></div>
+      <select id="ceSelect" aria-label="切换国家"></select>
+    </div>
+    <div class="ceBody">
+      <div class="ceTitle"><strong id="ceName"></strong><button type="button" id="ceReset">清空本区设定</button></div>
+      <div class="ceFields">
+        <label>国家人口<input id="cePeople" type="number" min="0" max="100000000000" step="1" placeholder="自动"></label>
+        <label>城市化率（%）<input id="ceRate" type="number" min="0" max="100" step="0.01" placeholder="按已填城市计算"></label>
+      </div>
+      <div class="ceStats" aria-live="polite">
+        <div><span>本区人口</span><strong id="ceAllocated"></strong></div>
+        <div><span>城镇人口</span><strong id="ceUrban"></strong></div>
+        <div><span>乡村人口</span><strong id="ceRural"></strong></div>
+        <div id="ceBar"><i></i></div>
+      </div>
+      <p id="ceHelp">国家人口留空时按地理权重分配。城市化率留空时只统计手填的城市人口。设定比例后，剩余城镇人口按首都 2 份、普通城市 1 份分给留空的城市。</p>
+      <div class="ceRow ceCols"><span>城市 / 所属政区</span><span>指定人口</span><span>分配结果</span></div>
+      <div id="ceCities"></div>
+      <div id="ceOther" class="ceRow"><span>其他城镇</span><span></span><strong></strong></div>
+      <p id="ceEmpty">暂无陆地城市。可在「人口 → 聚落」中添加城市或首都，未分配给标注的城镇人口计入其他城镇。</p>
+    </div>
+  </div>
+  <div class="ceFoot"><div id="ceStatus" role="status"></div>
+    <button id="ceCancel" type="button">取消</button><button id="ceApply" type="button">应用设定</button>
+  </div>
+</dialog>

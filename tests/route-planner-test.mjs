@@ -12,7 +12,7 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html#transport',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
@@ -67,7 +67,19 @@ try{
  const selectedPlan=()=>p.locator('#rpChoices button[aria-pressed=true]').getAttribute("data-plan");
  await open();
  assert.equal(await selectedPlan(),"gentle");
- assert.match((await stats())[2],/最大地表坡度/);
+ // A change in erosion can turn the former warning into a real
+ // improvement. Match the notice to the two grades on the panel.
+ const [beforeGrade,afterGrade]=await ev(()=>["original","gentle"].map(key=>
+   parseFloat(document.querySelector('[data-plan="'+key+'"] span:nth-child(3)').textContent)));
+ assert(Number.isFinite(beforeGrade)&&Number.isFinite(afterGrade));
+ console.log("Max grade",beforeGrade,afterGrade);
+ if(afterGrade<beforeGrade){
+   assert.match((await stats())[2],/缓坡优先减少爬升/);
+   assert.equal(await p.getAttribute("#rpNote","data-alert"),"false");
+ }else{
+   assert.match((await stats())[2],/最大地表坡度未降低/);
+   assert.equal(await p.getAttribute("#rpNote","data-alert"),"true");
+ }
  assert.equal(await p.locator("#rpChoices button:enabled").count(),4);
  await pick("original");assert(await p.isDisabled("#rpApply"));
  await openExports(p);assert(await p.isDisabled('[data-file=project]'));await click("#save");
@@ -76,17 +88,33 @@ try{
  await point(home.points[6]);await settled();assert.match((await stats())[4],/自选 1 点/);
  await click("#rpClear");await settled();assert.match((await stats())[4],/自选 0 点/);
  await point(home.points[6]);await settled();
- await pick("gentle");await click("#rpApply");
+ await pick("gentle");assert(await p.isChecked("#rpWorks"));
+ const proposed=await p.locator("#rtLayer [data-route='1'] [data-structure]").count();
+ assert(proposed>original.length);
+ await click("#rpWorks");assert.equal(await p.locator("#rtLayer [data-route='1'] [data-structure]").count(),original.length);
+ await click("#rpWorks");await click("#rpApply");
  const first=await route();
  assert.notDeepEqual(first.points,home.points);
  for(const j of [0,3,4,6,8,9,10,14])assert(first.points.some(pt=>pt.join()===home.points[j].join()));
  for(const k of ["ref","grade","color","width","name","smooth","label"])assert.equal(first[k],home[k]);
- assert.deepEqual(await spans(first),original);assert.deepEqual((await network()).slice(1),all.slice(1));
+ const applied=await spans(first);assert.equal(applied.length,proposed);
+ for(const before of original)assert(applied.some(v=>JSON.stringify(v)===JSON.stringify(before)));assert.deepEqual((await network()).slice(1),all.slice(1));
  await undo();assert.deepEqual(await network(),all);await redo();assert.deepEqual(await route(),first);
 
  await click('[data-route-id="2"]');await open();assert.equal(await selectedPlan(),"gentle");
  assert.equal(await p.locator('[data-plan=gentle] span').last().textContent(),"0");
- await click("#rpWet");await settled();await pick("short");assert.match((await stats())[2],/跨水区间/);
+ // Permission to cross water does not guarantee the cheapest path does.
+ // Put a narrow test strait between the endpoints, then restore the map.
+ await ev(o=>{
+   const [x,y]=o.points[0],[u,v]=o.points.at(-1);
+   const vertical=Math.abs(x-u)>Math.abs(y-v),middle=vertical?(x+u)/2:(y+v)/2;
+   window.restoreLand=mask.slice();
+   for(let i=0;i<mask.length;i++)if(Math.abs((vertical?i%w:Math.floor(i/w))-middle)<1.5)mask[i]=0;
+ },all[1]);
+ await click("#rpWet");await settled();await pick("short");
+ assert(parseFloat(await p.locator('[data-plan=short] span').last().textContent())>0);
+ assert.match((await stats())[2],/跨水区间/);
+ await ev(()=>{mask.set(window.restoreLand);delete window.restoreLand;});
  await press("Escape");assert.deepEqual(await route(1),all[1]);
  await click('[data-route-id="3"]');assert(await p.isHidden('#rtAssistBar'));
  await click('[data-route-id="4"]');await open();assert(!await p.isChecked("#rpWet"));
@@ -114,7 +142,7 @@ try{
  assert.deepEqual(JSON.parse(doc.toString()).studio.routes.items,finalDraw);
  await p.reload();await ready();await p.setInputFiles("#file",{name:'network.json',mimeType:'application/json',buffer:doc});
  await p.waitForFunction(()=>!!model&&!worker&&routes.settings().items.length===6);
- assert.deepEqual(await network(),finalDraw);assert.deepEqual(await spans(await route()),original);
+ assert.deepEqual(await network(),finalDraw);assert.deepEqual(await spans(await route()),applied);
  assert.deepEqual(errors,[]);
  console.log("OK: search, coast, previews, pins, structures, drawing, history, export and reload");
 }finally{await b.close();}

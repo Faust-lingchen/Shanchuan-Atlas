@@ -9,7 +9,7 @@ for(const lang of ["",".en"]){
   p.setDefaultTimeout(16000);await p.context().setOffline(true);
   const ev=f=>p.evaluate(f),click=s=>p.click("#"+s),fill=(k,n)=>p.fill("#rg"+k,String(n));
   const get=k=>p.inputValue("#rg"+k).then(Number);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+lang+".html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0"+lang+".html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:90000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
   await p.click("[data-dview=edit]");

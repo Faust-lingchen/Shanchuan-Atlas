@@ -1,6 +1,7 @@
 <div id="places" class="studio" hidden>
+  <div id="pnWorkspace">
   <div class="pnNav" role="group" aria-label="地名与图层">
-    <button data-place-view="edit">地名标注</button><button data-place-view="index">名录 <span id="pnTotal">0</span></button><button data-place-view="stack">图层</button>
+    <button data-place-view="edit">标注</button><button data-place-view="index">名录 <span id="pnTotal">0</span></button><button data-place-view="stack">图层</button>
   </div>
   <div id="pnEditor">
     <section>
@@ -8,10 +9,28 @@
       <div id="pnKinds"></div>
       <label class="pnField">名称<input id="pnName" type="text" maxlength="48" placeholder="输入地名"></label>
       <label class="pnField">副名<input id="pnAlias" type="text" maxlength="60" placeholder="外文或别名（可选）"></label>
+      <label id="pnPinRow" hidden><input type="checkbox" id="pnPin">重新生成时保留此城</label>
+      <label id="pnRouteSnapRow" class="pnContrast"><input type="checkbox" id="pnRouteSnap" checked>吸附公路与铁路</label>
+      <button id="pnCreatePort" hidden>为这座城市建港</button>
+      <div id="pnPort" hidden>
+        <div class="hpHead"><strong>港口设施</strong><label><input id="hpSnap" type="checkbox" checked>吸附岸线</label></div>
+        <label class="pnField" id="hpListRow">切换港口<select id="hpList"></select></label>
+        <label class="pnField">所属城市<select id="hpOwner"></select></label>
+        <div class="hpSearch"><button id="hpFind">推荐港址</button><label><input id="hpLake" type="checkbox">含湖岸</label></div>
+        <div id="hpOptions" hidden>
+          <div id="hpChoices" role="group" aria-label="候选港址"></div>
+          <button id="hpApply">采用选中港址</button>
+        </div>
+        <div id="hpStatus" aria-live="polite"></div>
+        <div id="hpLinks" hidden>
+          <button id="hpRoad">接公路</button><button id="hpRail">接铁路</button><button id="hpSea">画航线</button>
+        </div>
+      </div>
       <div id="pnEditButtons" class="row buttons" hidden><button id="pnMove">重新定位</button><button id="pnCopy">复制</button><button id="pnDelete">删除</button></div>
       <button class="action" id="pnPlace">在图上放置</button>
       <p id="pnHint" role="status"></p>
       <div class="row buttons pnUtility"><button id="pnUndo">撤销</button><button id="pnRedo">重做</button><button id="pnAuto">自动避让</button></div>
+      <button type="button" id="pnGoTowns">添加城市或首都 → 人口 · 聚落</button>
     </section>
     <section id="pnStyle">
       <h2>文字样式<button id="pnResetStyle">恢复预设</button></h2>
@@ -22,8 +41,8 @@
       <div class="row pnColors"><label>字色<input type="color" id="pnColor"></label><label>描边<input type="color" id="pnHalo"></label><label><input type="checkbox" id="pnBold">加粗</label></div>
       <details id="pnLibrary"><summary>我的样式预设</summary>
         <select id="pnPreset" aria-label="样式预设"></select>
-        <div class="row buttons"><button id="pnPresetApply">应用到当前地名</button><button id="pnPresetRemove">删除预设</button></div>
-        <input id="pnPresetName" type="text" placeholder="预设名称，如省会城市" maxlength="24" aria-label="预设名称">
+        <div class="row buttons"><button id="pnPresetApply">应用到当前标注</button><button id="pnPresetRemove">删除预设</button></div>
+        <input id="pnPresetName" type="text" placeholder="输入预设名称" maxlength="24" aria-label="预设名称">
         <div class="row buttons"><button id="pnPresetSave">保存当前样式为预设</button></div>
       </details>
       <div id="pnPens"></div>
@@ -34,7 +53,7 @@
   </div>
   <div id="pnIndex" hidden>
     <section>
-      <h2>地名名录<button id="pnImport">导入已命名河道</button><button id="pnAdd">＋ 新建</button></h2>
+      <h2><span id="pnListTitle">地名名录</span><button id="pnImport">导入已命名河道</button><button id="pnAdd">＋ 新建</button></h2>
       <div id="pnSaved" hidden tabindex="-1" role="status" aria-live="polite">
         <strong id="pnSavedText"></strong>
         <span id="pnSavedDetail"></span>
@@ -60,13 +79,16 @@
     <div id="pnBase"></div>
   </div>
   <section class="pnOutput">
-    <h2>地名图层<label><input id="pnVisible" type="checkbox" checked>显示</label></h2>
-    <p>显示当前缩放层级的地名。</p>
+    <h2>全部标注<label><input id="pnVisible" type="checkbox" checked>显示</label></h2>
+    <label class="pnContrast"><input id="pnSmart" type="checkbox" checked>密集区自动避让</label>
+    <p id="pnSmartNote">预览时限制城市字号，放不下的名称暂时只显示标记。导出保留完整地名和原字号。</p>
+    <p id="pnOmitted" role="status" hidden></p>
   </section>
   <section id="pnExchange">
-    <h2>地名表</h2>
+    <h2 id="pnTableTitle">地名表</h2>
     <input type="file" id="pnFile" hidden accept=".csv,.json,text/csv,application/json">
     <button class="action" id="pnImportFile">追加地名 CSV / JSON</button>
-    <p>CSV 至少填写 name、x、y 三列。坐标从左上角起，向右、向下以底图像素计。导入后可撤销。</p>
+    <p>CSV 至少填写 name、x、y 三列。坐标从左上角起，向右、向下以底图像素计。按类别分入两份名录，可分别撤销。</p>
   </section>
+  </div>
 </div>

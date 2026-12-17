@@ -2,7 +2,7 @@
 // Keep dimensions in every CSV record so a renamed or sorted sheet is portable.
 const placeFiles=(()=>{
   const A=placeArt;
-  const aliases=new Map([["\u57ce\u5e02", "city"], ["\u9996\u90fd", "capital"], ["\u5c71\u5cf0", "peak"], ["\u5c9b\u5c7f", "island"], ["\u5c71\u8109", "range"], ["\u6cb3\u6d41", "river"], ["\u6d77\u6d0b", "sea"], ["\u6e56\u6cca", "lake"], ["\u6d77\u5ce1", "strait"], ["\u533a\u57df", "region"], ["rivers", "river"], ["ocean", "sea"]]);
+  const aliases=new Map([["\u57ce\u5e02", "city"], ["\u9996\u90fd", "capital"], ["\u5c71\u5cf0", "peak"], ["\u5c9b\u5c7f", "island"], ["\u5c71\u8109", "range"], ["\u6cb3\u6d41", "river"], ["\u6d77\u6d0b", "sea"], ["\u6e56\u6cca", "lake"], ["\u6d77\u5ce1", "strait"], ["\u533a\u57df", "region"], ["\u5730\u6807","landmark"],["\u6e2f\u53e3","port"],["\u673a\u573a","airport"],["\u9057\u5740","ruin"],["rivers", "river"], ["ocean", "sea"]]);
   const appearance=["font","family","color","halo","bold","width","size","gap","min","symbol","autoHalo"];
   const headers=["name","alias","kind","x","y","w","h",...appearance,"angle","bend","manual","dx","dy","peak","snap","on"];
   const flags=["manual","bold","peak","snap","on","autoHalo"];
@@ -52,7 +52,7 @@ const placeFiles=(()=>{
     if(quote||!records.length)fail();
     // CSV headers are part of the interchange format in both languages.
     const translation=new Map([["\u5730\u540d", "name"], ["\u540d\u79f0", "name"], ["\u526f\u540d", "alias"], ["\u7c7b\u522b", "kind"], ["\u7c7b\u578b", "kind"], ["\u6a2a\u5750\u6807", "x"], ["\u7eb5\u5750\u6807", "y"], ["Name", "name"], ["Alias", "alias"], ["Type", "kind"], ["Category", "kind"], ["Place", "name"]]);
-    const columns=records.shift().map(k=>translation.get(k.trim())||headers.find(t=>t.toLowerCase()===k.trim().toLowerCase()));
+    const columns=records.shift().map(k=>translation.get(k.trim())||[...headers,"popTarget"].find(t=>t.toLowerCase()===k.trim().toLowerCase()));
     if(!["name","x","y"].every(k=>columns.includes(k)))throw Error("CSV 表头至少需要 name、x 和 y。");
     return records.map(cells=>{
       if(cells.length!==columns.length)fail();
@@ -65,7 +65,7 @@ const placeFiles=(()=>{
       return obj;
     });
   }
-  function parse(text,json){
+  function parse(text,json,defaultKind="city"){
     text=text.replace(/^\ufeff/,"");
     const doc=json?JSON.parse(text):table(text);
     const rows=Array.isArray(doc)?doc:doc?.items;
@@ -76,20 +76,26 @@ const placeFiles=(()=>{
       if(typeof row?.name!=="string"||!row.name.trim()||row.name.length>48)bad();
       const x=number(row.x),y=number(row.y),W=number(row.w??doc.w??w),H=number(row.h??doc.h??h);
       if(![W,H,x,y].every(Number.isFinite)||x<0||y<0||x>=W||y>=H)bad();
-      const rawKind=String(row.kind||"city").trim().toLowerCase(),kind=aliases.get(rawKind)||rawKind,k=Object.keys(A.types).find(id=>id===kind||A.types[id][0].toLowerCase()===kind);
+      const rawKind=String(row.kind||defaultKind).trim().toLowerCase(),kind=aliases.get(rawKind)||rawKind,k=Object.keys(A.types).find(id=>id===kind||A.types[id][0].toLowerCase()===kind);
       if(!k)bad();
       const o={...row,kind:k,x:x*(w/W),y:y*(h/H)};
       for(const a of numbers)if(Object.hasOwn(row,a)){
         o[a]=number(row[a]);if(!Number.isFinite(o[a]))bad();
       }
+      if(row.popTarget!=null&&row.popTarget!==""){
+        o.popTarget=number(row.popTarget);
+        if(!Number.isSafeInteger(o.popTarget)||o.popTarget<0||o.popTarget>1e11)throw Error("城市人口需为 0 至 1000 亿之间的整数。");
+      }
       if(o.dx)o.dx*=w/W;if(o.dy)o.dy*=h/H;
+      if(W!==w||H!==h)delete o.dock;
       return A.make(o);
     });
   }
   function send(items,json){
     if(!items.length)return hint("请先添加地名。");
+    const cols=items.some(o=>o.popTarget!=null)?[...headers,"popTarget"]:headers;
     const text=json?JSON.stringify({format:"Shanchuan-Atlas/places",w,h,items},null,2):
-      csv([headers,...items.map(o=>headers.map(k=>k==="w"?w:k==="h"?h:o[k]))]);
+      csv([cols,...items.map(o=>cols.map(k=>k==="w"?w:k==="h"?h:o[k]))]);
     download(new Blob([text],{type:json?"application/json":"text/csv;charset=utf-8"}),json?"places.json":"places.csv");
   }
   return {style,presets,csv,parse,send};

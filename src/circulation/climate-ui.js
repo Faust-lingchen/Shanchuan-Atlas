@@ -107,7 +107,7 @@ const climateUI=(()=>{
       else if(kind==="eco"){
         col=delta&&model.biome[i]===ref.biome[i]?[210,218,209]:bios[src.biome[i]];
       }else{
-        const v=kind==="rain"?(delta?127.5+12.75*(src.rainfall[i]-ref.rainfall[i]):src.rainfall[i]*6)
+        const v=kind==="rain"?(delta?127.5+12.75*(src.rainfall[i]-ref.rainfall[i]):rainIndex[src.rainfall[i]])
           :(delta?127.5+unit*(src.temperature[i]-ref.temperature[i]):(src.temperature[i]+30)*255/65);
         col=gradient[clamp(Math.round(v),0,255)];
       }
@@ -119,6 +119,7 @@ const climateUI=(()=>{
   function legend(){
     const delta=mode==="change",name=delta?"变化":mode==="base"?"原始":"联动";
     if(field==="eco")return delta?'<span><u style="background:#d2dad1"></u>不变</span> 彩色为新类型':name+"生态 · 主导类型";
+    if(field==="rain"&&!delta)return rainLegend("降水"+name);
     const stops=palette[delta?(field==="rain"?"wet":"heat"):field];
     const [left,right]=field==="temp"?(delta?["−"+tempRange(),"＋"+tempRange()+" °C"]:["−30","35 °C"]):(delta?["减湿","增湿"]:["干","湿"]);
     return (field==="temp"?"气温":"降水")+name+"　"+left+'<em style="background:linear-gradient(to right,'+stops.join(",")+')"></em>'+right;
@@ -129,7 +130,7 @@ const climateUI=(()=>{
     if(!p||!model?.link||!model.mask[p.i]){out.firstChild.nodeValue="指向陆地查看原值与联动值";return;}
     const i=p.i,ref=model.link.base;
     const temp=ref.temperature[i]+" → "+model.temperature[i]+" °C";
-    const rain=ref.rainfall[i]+" → "+model.rainfall[i];
+    const rain=ref.rainfall[i]+" → "+model.rainfall[i]+rainSource(i);
     const text="气温 "+temp+"　降水 "+rain+"\n"+bioNames[ref.biome[i]]+" → "+bioNames[model.biome[i]];
     out.firstChild.nodeValue=text;
   }
@@ -137,7 +138,7 @@ const climateUI=(()=>{
     const ref=model.link.base;
     if(field==="eco")return bioNames[ref.biome[i]]+" → "+bioNames[model.biome[i]];
     const k=field==="temp"?"temperature":"rainfall",unit=field==="temp"?" °C":"";
-    return ref[k][i]+" → "+model[k][i]+unit+" ("+signed(model[k][i]-ref[k][i])+")";
+    return ref[k][i]+" → "+model[k][i]+unit+" ("+signed(model[k][i]-ref[k][i])+")"+(field==="rain"?rainSource(i):"");
   }
   toggle.onchange=()=>{
     if(toggle.checked)request();
@@ -168,7 +169,12 @@ const climateUI=(()=>{
         const g=b.createLinearGradient(x+90,0,x+354,0),stops=palette[key];
         stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));
         box(x+90,y-12,264,12,g);
-        const range=delta?(temp?["−"+tempRange(),"+"+tempRange()+" °C"]:["−10","+10"]):(temp?["−30","35 °C"]:["0","42+"]);
+        if(!delta&&!temp){
+          rainKnots.forEach((v,i)=>text(String(v)+(i===rainKnots.length-1?"+":""),
+            x+90+i*264/(rainKnots.length-1),y-16,16,ink,false,"center"));
+          return;
+        }
+        const range=delta?(temp?["−"+tempRange(),"+"+tempRange()+" °C"]:["−10","+10"]):["−30","35 °C"];
         text(range[0],x+76,y+1,19,ink,false,"right");
         text(range[1],x+367,y+1,19);
         if(delta)text("0",x+222,y-16,16,muted,false,"center");

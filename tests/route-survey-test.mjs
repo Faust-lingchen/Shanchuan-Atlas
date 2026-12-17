@@ -12,14 +12,16 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html#transport',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html#transport',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
   assert.equal(await ev(()=>pane),"routes");assert(await p.isVisible("#rsPanel"));
   const counts=()=>ev(()=>[...$("rsKinds").querySelectorAll("b")].map(b=>Number(b.textContent)));
   const base=await counts(),roads=await ev(()=>routes.settings());
-  assert.deepEqual(base,[17,2,8,0]);assert.equal(roads.items.length,4);
+  // Updated sample after runoff and erosion. Synthetic geometry below
+  // verifies crossing and grade calculations independently of this map.
+  assert.deepEqual(base,[18,3,8,0]);assert.equal(roads.items.length,4);
   const formula=await ev(()=>{
     const W=60,H=12,land=new Uint8Array(W*H).fill(1),meters=Float32Array.from(land,(_,i)=>50*(i%W));
     const field={W,H,land,meters},idx=routeSurvey.riverIndex([
@@ -44,11 +46,11 @@ try{
   assert.equal(formula.top,null);assert.equal(formula.waterLength,.5);assert.equal(formula.up,0);
   assert.equal(formula.grade,5);assert.equal(formula.twice,2.5);
   assert.equal(formula.length,53);assert.equal(formula.twiceLength,106);
-  await click('#rsKinds [data-kind=steep]');assert.equal(await p.locator('.rsRow').count(),2);
+  await click('#rsKinds [data-kind=steep]');assert.equal(await p.locator('.rsRow').count(),base[1]);
   await click('#rsRows button');assert((await ev(()=>zoom))>=5);
   assert(await p.isVisible('#rsAim circle'));assert.match(await p.textContent('#rsRead'),/坡度/);
   await click('#rsFit');assert((await ev(()=>zoom))<3);
-  await click('#rsKinds [data-kind=river]');assert.equal(await p.locator('.rsRow').count(),17);
+  await click('#rsKinds [data-kind=river]');assert.equal(await p.locator('.rsRow').count(),base[0]);
   await click('#rsRows button');assert.match(await p.textContent('#rsTip'),/桥位/);
   await click('#rsFit');await click('#rsKinds [data-kind=river]');
   await p.selectOption("#rsLimit","8");assert.equal((await counts())[1],0);

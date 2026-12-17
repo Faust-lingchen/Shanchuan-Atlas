@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const list=process.argv.slice(2);
 if(!list.length)throw Error("Usage: node tests/helpers/verify-legacy.mjs <snapshot.json> [...]");
 const b=await chromium.launch({channel:"chrome",headless:true});
-const app=new URL("../../dist/Shanchuan-Atlas-v4.11.0.html#districts",import.meta.url);
+const app=new URL("../../dist/Shanchuan-Atlas-v4.12.0.html#districts",import.meta.url);
 try{
 for(const file of list){
  const name=basename(file);

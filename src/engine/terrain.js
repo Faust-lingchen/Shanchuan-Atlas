@@ -48,7 +48,80 @@ function roughness(seed) {
   };
 }
 // Shared by the full generator and non-destructive layer updates.
-function sampleClimate(w,h,mask,scale,z,temperature,rainfall,atHeight){
+// Reuse the completed distance field as union-find storage. Positive
+// labels are one-based pixel indices, so water (0) can never be a parent.
+// Direct samples and gap filling follow the same four-connected shoreline.
+function climateLandIds(mask,w,scratch){
+  const id=new Uint32Array(scratch.buffer,scratch.byteOffset,mask.length);
+  function root(k){
+    while(id[k-1]!==k){
+      id[k-1]=id[id[k-1]-1];
+      k=id[k-1];
+    }
+    return k;
+  }
+  for(let p=0;p<mask.length;p++){
+    if(!mask[p]){id[p]=0;continue;}
+    const left=p%w?id[p-1]:0,above=p>=w?id[p-w]:0;
+    if(!left||!above||left===above){id[p]=left||above||p+1;continue;}
+    const a=root(left),b=root(above);
+    id[p]=id[Math.max(a,b)-1]=Math.min(a,b);
+  }
+  // Each parent precedes its children, so one pass resolves all chains.
+  for(let p=0;p<mask.length;p++)if(id[p])id[p]=id[id[p]-1];
+  return id;
+}
+
+function completeClimate(missing,w,h,mask,temperature,rainfall,local){
+  if(!missing.length)return null;
+  const queue=[];
+  // Seed all sides before growing any of them. Otherwise a left-to-right
+  // scan can copy one coast through a long gap past a closer valid source.
+  const valid=p=>mask[p] && temperature[p]!==-128;
+  for(const p of missing){
+    const x=p%w;
+    if(x&&valid(p-1))queue.push(p-1);
+    else if(x<w-1&&valid(p+1))queue.push(p+1);
+    else if(valid(p-w))queue.push(p-w);
+    else if(valid(p+w))queue.push(p+w);
+  }
+  function fill(p,source){
+    if(mask[p]&&temperature[p]===-128){
+      temperature[p]=temperature[source];
+      rainfall[p]=rainfall[source];
+      queue.push(p);
+    }
+  }
+  for(let i=0;i<queue.length;i++){
+    const p=queue[i],x=p%w;
+    if(x)fill(p-1,p);
+    if(x<w-1)fill(p+1,p);
+    fill(p-w,p);fill(p+w,p);
+  }
+
+  // A component without samples has no mainland donor. Estimate it from
+  // local sea-level climate, never from a nearby island or the far bank.
+  const {cfg,routing,dem,layers}=local;
+  const {latN,latT}=options.map.geography.coordinates;
+  const marineTemp=Temperature.marineProfile(),current=cfg.current/100;
+  let estimated=null;
+  for(const p of missing)if(temperature[p]===-128){
+    const z=routing?routing[p]:dem?(2+dem[p]*80/255)**1.96:0;
+    const latitude=latN-(Math.floor(p/w)+.5)*latT/h;
+    const sea=marineTemp(latitude);
+    const t=sea-z*.0065+cfg.season*Math.sin(latitude*Math.PI/180)*8+current*5;
+    temperature[p]=minmax(Math.round(t),-70,48);
+    const wet=(layers.wet?.[p]||0)/255,dry=(layers.dry?.[p]||0)/255;
+    const marine=5*rainGain(cfg.rain)*rainWarmth(sea)*(1+current*.42);
+    rainfall[p]=minmax(Math.round((marine*(1+1.6*wet)+24*wet)*(1-.965*dry)),0,255);
+    estimated??=new Uint8Array(Math.ceil(mask.length/8));
+    estimated[p>>3]|=1<<(p&7);
+  }
+  return estimated;
+}
+function sampleClimate(w,h,mask,scale,z,temperature,rainfall,atHeight,local){
+  const missing=[],landId=climateLandIds(mask,w,local.scratch);
+  const sampleId=Uint32Array.from(local.pix,p=>landId[p]);
   const {cells,points:xy,spacing,cellsX:cols,cellsY:rows}=grid;
   const step=spacing/scale,inv=1/(spacing*spacing);
   for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
@@ -58,7 +131,7 @@ function sampleClimate(w,h,mask,scale,z,temperature,rainfall,atHeight){
       u = Math.min(cols - 1, Math.floor(x / step)),
       v = Math.min(rows - 1, Math.floor(y / step));
     let temp = 0, wt = 0,
-      alt = 0,
+      alt = 0, altWt = 0,
       wet = 0;
     for (let l = Math.max(v - 1, 0); l <= Math.min(v + 1, rows - 1); l++)
       for (let i = l * cols + Math.max(0, u - 1), end = l * cols + Math.min(cols - 1, u + 1); i <= end; i++) {
@@ -66,14 +139,17 @@ function sampleClimate(w,h,mask,scale,z,temperature,rainfall,atHeight){
         let a = xy[i],
           s = Math.max(0, 1 - ((a[0] - X) ** 2 + (a[1] - Y) ** 2) * inv * 0.42),
           q = s * s * s;
+        if(atHeight){alt+=z[i]*q;altWt+=q;}
+        if(sampleId[i]!==landId[p])continue;
         wt += q;
-        alt += z[i] * q;
         temp += cells.temp[i]*q; wet += cells.prec[i] * q;
       }
-    temperature[p]=wt?Math.round(temp/wt):0;
+    temperature[p]=wt?Math.round(temp/wt):-128;
+    if(!wt)missing.push(p);
     rainfall[p]=wt?Math.min(255,Math.round(wet/wt)):0;
-    if(atHeight)atHeight(p,X,Y,wt?alt/wt-20:1);
+    if(atHeight)atHeight(p,X,Y,altWt?alt/altWt-20:1);
   }
+  return completeClimate(missing,w,h,mask,temperature,rainfall,local);
 }
 function oceanDepth(w,h,mask,ocean,dist,unit,noise,depth){
   for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
@@ -172,11 +248,13 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
     regionalRain(cfg,fields,pix,seaDist,scale,noise);
   };
   climate();
+  // Sampling is the final consumer of dist in each path.
+  const sampling={cfg,routing,dem,layers,pix,scratch:dist};
   if(job==="weather"){
     // Read the fixed heights, then stop before erosion, basin creation and routing.
     const temperature=new Int8Array(w*h),rainfall=new Uint8Array(w*h);
-    sampleClimate(w,h,mask,scale,cells.h,temperature,rainfall);
-    return {temperature,rainfall};
+    const rainEstimated=sampleClimate(w,h,mask,scale,cells.h,temperature,rainfall,null,sampling);
+    return {temperature,rainfall,rainEstimated};
   }
   if (!dem && cfg.erosion) {
     emit("计算径流侵蚀与坡面沉积");
@@ -279,7 +357,7 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
     depth = new Uint8Array(n);
   const unit = 1800 / size;
   oceanDepth(w,h,mask,ocean,dist,unit,noise,depth);
-  sampleClimate(w,h,mask,scale,z,temperature,rainfall,(p,X,Y,height)=>{
+  const rainEstimated=sampleClimate(w,h,mask,scale,z,temperature,rainfall,(p,X,Y,height)=>{
     let grain =
         noise(X / 15, Y / 15) * 0.073 +
         noise(X / 7, Y / 7) * 0.054 +
@@ -296,7 +374,7 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
     elevation[p] = dem ? Math.max(1,Math.round(a*255)) : minmax(1 + Math.round(a * 254), 1, 255);
     // Retain sub-byte relief even when deriving 8-bit scratch fields.
     meters[p] = routing ? routing[p] : (dem ? elevation[p] : minmax(1 + a * 254,1,255));
-  });
+  },sampling);
 
   const before = elevation.slice();
   if(!dem)ravines(elevation,w,h,scale,cfg);
@@ -318,7 +396,7 @@ function makeMap({ w, h, mask, dem, cfg, layers = {}, routing=null, job="full", 
     elevation,
     shade,
     depth,
-    rainfall,
+    rainfall,rainEstimated,
     rivers,
     lakes,
     gridCount: xy.length,
@@ -398,7 +476,7 @@ self.onmessage = ({ data }) => {
     }
     self.postMessage(
       { result: r },
-      [r.meters,r.elevation, r.temperature, r.shade, r.depth, r.biome, r.rainfall,r.habitat].filter(Boolean).map((a) => a.buffer),
+      [r.meters,r.elevation, r.temperature, r.shade, r.depth, r.biome,r.rainfall,r.rainEstimated,r.habitat].filter(Boolean).map((a) => a.buffer),
     );
   } catch (e) {
     self.postMessage({ error: e.message, debug: e.stack });

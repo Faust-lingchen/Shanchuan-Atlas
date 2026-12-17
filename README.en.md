@@ -3,9 +3,9 @@
 [简体中文](README.md) · **English**
 
 **Turn a coastline sketch into a complete fictional world, completely offline in your browser.**  
-Starting from your own landmass outline, Shanchuan Atlas generates mountain ranges, river networks, winds and ocean currents, seasonal climate, and biomes—then lets you draw countries and provinces, place bilingual labels, and plan terrain-aware roads, railways, and shipping lanes. Everything ships inside **a single ~1.4 MB HTML file** with no installation, no server, and zero cloud uploads.
+Starting from your own landmass outline, Shanchuan Atlas generates mountain ranges, river networks, winds and ocean currents, seasonal climate, and biomes—then lets you draw countries and provinces, model population and settle towns, and plan national road, rail, port, and sea networks. Everything ships inside **a single ~1.8 MB HTML file** with no installation, no server, and zero cloud uploads.
 
-**[Download English v4.11.0](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.en.html)** · [中文版](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0.html) · [User Guide](GUIDE.en.md) · [Demo Video](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/download/v4.11.0/Shanchuan-Atlas-v4.11.0-Demo.mp4) · [Release & Source](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.11.0) · [Changelog](CHANGELOG.md)
+**[Open English v4.12.0](dist/Shanchuan-Atlas-v4.12.0.en.html)** · [中文版](dist/Shanchuan-Atlas-v4.12.0.html) · [GitHub Releases](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.12.0) · [User Guide](GUIDE.en.md) · [4.12.0 Notes (CN)](Shanchuan-Atlas-v4.12.0-Release.html) · [Changelog](CHANGELOG.md)
 
 ![Shanchuan Atlas workbench showing hypsometric elevation tints, ocean depth bands, and contour labels](assets/preview.png)
 
@@ -18,77 +18,66 @@ Starting from your own landmass outline, Shanchuan Atlas generates mountain rang
 - **Guide geology before generating**: Paint compression fronts, rifts, ridges, plateaus, lowlands, locked river channels, and wet/dry zones directly onto your landmass; use 6 landform presets with inline parameter help and a side-by-side preset comparison slider.
 - **Non-destructive sculpting & river editing**: Shape relief with 9 brushes on meter-precision `Float32` grids, protect finished mountains with elevation locks and local regeneration, and adjust river nodes, tributaries, widths, and deltas in **Water**.
 
-### 2. Geographic Bounds, Circulation & Biomes
-- **Custom coordinates & seasonal isotherms**: Define exact North/South/West/East bounds (including 180° antimeridian wraps and global presets) and compare annual, January, and July isotherms with a highlighted 0 °C line and leader-line label avoidance.
-- **Near-surface winds & ocean currents**: Solve planetary wind belts, seasonal monsoons, terrain deflection, and western-intensified warm/cold surface currents on an independent grid with animated streamlines and cursor readouts.
-- **Climate linkage & continuous biomes**: Trace upwind ocean heat and moisture transport to visualize windward rain and leeward rain shadows, then refine natural biome blends or clean up boundary speckle.
+### 2. Geographic Bounds, Circulation & Rebuilt Rainfall
+- **Scale-consistent rainfall & monsoons**: Transports atmospheric moisture and computes orographic lift by real map distance (keeping continental interiors consistent across 20k, 50k, and 100k meshes), with **Link circulation** to visualize windward rain, leeward rain shadows, and warm/cold coastal currents.
+- **Custom coordinates & seasonal isotherms**: Define exact North/South/West/East bounds (including 180° antimeridian wraps and global presets) and compare annual, January, and July isotherms with a highlighted 0 °C line and leader-line avoidance.
+- **Surface winds, ocean currents & biomes**: Solve planetary wind belts, monsoons, and western-intensified ocean currents, and blend continuous biomes or clean up boundary speckle.
 
 ### 3. Country & Province Vector Borders
 - **Two-tier political cartography**: Manage countries and provinces across 4 map styles (World, Combined, Domestic, and Line) with shared coast-clipped borders in double dot-dash, dot-dash, short dash, or solid strokes.
-- **Fast canvas tools & river-bounded fills**: Draw with polygons, brushes, and lassos; split provinces automatically; lock territories; batch-transfer regions; and repaint across river boundaries with hover previews, gap detection, and temporary virtual seals.
-- **Per-style labels & round-trip image imports**: Save separate curved label positions, arcs, and locks per map style, inspect overlaps, export per-country statistics CSVs, and bring externally repainted political maps back into your project without losing names or provinces.
+- **River-bounded fills & region re-import**: Repaint across rivers with hover previews, gap checks, and temporary virtual seals; bring externally repainted political maps back into an existing project via the [region import wizard](GUIDE.en.md#region-import-wizard) while keeping country names and provinces intact.
 
-### 4. Transport Networks & Terrain Route Planning
-- **Five road tiers, rail & sea lanes**: Lay down expressways to rural roads, standard and high-speed rail, shipping lanes, and ferries using freehand brushes or point-by-point drawing, complete with highway shields, bridges, and tunnels.
-- **Terrain-aware route planner (Trace / Gentle / Short)**: Compare three terrain-routed alternatives in the background against distance, maximum grade, elevation gain, river crossings, water crossings, and an interactive elevation profile.
-- **Intercity networks, ring roads & pathfinding**: Connect 2–8 cities along terrain with alternate links, generate closed ring roads, inspect network connectivity gaps, and compute shortest paths over roads and rails.
+### 4. Population Modeling & Settlement Placement
+- **Global & national population density**: Enter a total world population and render density maps from elevation, water, climate, biomes, and cities using 4 presets or custom weights, plus per-country urbanization rates.
+- **Suitability heatmaps & shoreline clearance**: Inspect terrain, water, transport, coastal, and climate scores anywhere on the map, generate or hand-place towns that stay clear of rivers and shores, and export urban/rural statistics by province and city to CSV.
 
-### 5. Place Names, Survey Tools & 34 Unified Exports
-- **10 bilingual place categories & layer compositing**: Arrange curved labels for cities, ports, peaks, rivers, and straits with automatic collision avoidance alongside a unified layer stack with blend modes.
-- **Elevation profiles & drainage basins**: Calibrate map width in kilometers to plot polyline elevation profiles (SVG/CSV) and delineate drainage basins and watershed divides.
-- **Unified export menu (34 outputs)**: Search and filter exports from **Export map**—from **16,384 px / 300 ppi print-ready PNGs** and layered editable SVGs (relief, political, transport, biomes, labels, contours, isotherms) to `Float32` elevation packs, CSV tables, and cross-edition project JSONs.
+### 5. National Road, Rail, Port & Sea Networks
+- **National road & rail planning**: Select up to 128 towns to build hierarchical trunks, regional connectors, and local spurs—supporting trunk-first planning, cross-border links, automatic parallel road/rail offsetting, and automatic bridge/tunnel placement.
+- **Ports, smart sea routes & mixed journeys**: Score and suggest up to three sheltered harbor sites per city, auto-build ports linked to nearby domestic roads and railways, sketch sea routes that automatically steer around land, and find shortest mixed-mode journeys across land and sea.
+- **Terrain-aware route planner**: Compare Trace, Gentle, and Short options in the background against distance, maximum grade, elevation gain, river crossings, and live elevation profiles.
+
+### 6. Place Names, Display Controls & 34+ Unified Exports
+- **Clear separation & decluttering**: Manage cities in **Population → Settlements** and natural labels, landmarks, independent ports, airports, and ruins in **Places**, with automatic collision avoidance; coordinate layers and views in **Display**.
+- **Faster dense previews & unified exports**: Background caching keeps zooming and panning smooth on dense contour maps and large networks; **Export map** offers searchable exports up to **16,384 px / 300 ppi PNG**, layered SVGs, `Float32` DEMs, CSVs, and cross-edition project JSONs.
 
 ---
 
-## What's New in v4.11.0: Region Import & Province Inheritance
+## What's New in v4.12.0
 
-If you redrew borders in an external editor, adjusted a coastline, or recolored countries, you no longer have to rebuild your political setup from scratch. Save a project JSON first, then import the updated image via **Regions → Color map import**. The built-in [region import wizard](GUIDE.en.md#region-import-wizard) automatically skips irrelevant steps and walks you through what needs attention:
-
-- **Coastline matching & gap autofill**: Align an offset map automatically to your coastline or pin 1–24 control points, confirm opaque sea backgrounds, and fill newly exposed coastal strips into adjacent countries (up to 4–64 cells or full connected land; see [Fill gaps on import](GUIDE.en.md#fill-gaps-on-import)).
-- **Split same-color areas**: When an imported image uses one color for multiple disconnected states, split them back into separate countries by prior ownership or merge mainland and islands together.
-- **Country matching & border review**: Re-link recolored countries on synchronized side-by-side vector maps (with land-overlap suggestions), then inspect territory transfers, newly filled land, and blanks patch by patch before committing.
-- **Province inheritance & territory assignment**: Existing provinces on retained land stay intact automatically, while newly acquired land can stay under direct rule or flow into neighboring provinces by shortest overland distance. Replace commits everything in one undoable step (`Ctrl+Z`).
+- **Population & settlements**: New **Population** workspace with density maps, per-country urbanization, suitability heatmaps, shoreline clearance, and urban/rural CSV exports (see [Population map](GUIDE.en.md#population-map)).
+- **National road & rail networks**: Plan multi-tier road and rail systems for up to 128 towns, cross-border connectors, parallel road/rail offsetting, and automatic bridges/tunnels—try the [Cape Federation example](dist/Shanchuan-Atlas-v4.12.0.en.html#national) or [7-city trunk demo](dist/Shanchuan-Atlas-v4.12.0.en.html#trunk).
+- **Automatic ports & mixed land–sea journeys**: Suggest harbor sites, auto-connect ports to domestic roads/rails, route sea lanes around landmasses, and compute shortest multi-modal routes across roads, rails, and sea lanes.
+- **Rebuilt rainfall model & faster previews**: Computes moisture transport by map distance so inland rainfall stays consistent across 20k/50k/100k grids, marks unsampled islets as estimates, and accelerates dense contour previews in the background (see [Rainfall and monsoons](GUIDE.en.md#rainfall-and-monsoons) and [Changelog](CHANGELOG.md)).
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="assets/district-layers.png"><img src="assets/district-layers.png" alt="Countries and provinces styled together with curved labels"></a>
-      <br><strong>Layered countries and provinces</strong>
+      <a href="assets/route-rail-en.png"><img src="assets/route-rail-en.png" alt="Rail network planning with parallel road/rail offsetting and station sequence"></a>
+      <br><strong>Rail networks & parallel road/rail offsetting</strong>
     </td>
     <td width="50%" align="center">
-      <a href="assets/split-areas.png"><img src="assets/split-areas.png" alt="Selecting a country's mainland and islands together while splitting same-color areas"></a>
-      <br><strong>Splitting same-color areas & islands</strong>
+      <a href="assets/district-layers.png"><img src="assets/district-layers.png" alt="Countries and provinces styled together with curved labels"></a>
+      <br><strong>Layered countries and provinces</strong>
     </td>
   </tr>
 </table>
 
-<details>
-<summary>Want to test the import wizard right away? Try these 4 bundled practice maps</summary>
-
-Load the built-in Cape Islands map, open **Regions → Try the multi-province example**, return to the editor, and import any of the following practice images:
-
-| Practice image | What it demonstrates |
-| --- | --- |
-| [White ocean map](assets/registration-white.png) | Verify no country uses white in **Base** before marking it as blank, and test **Match coastlines** on an offset image. |
-| [Two countries in yellow](assets/split-example.png) | Westcape Union and Jade Isles share yellow; in **Areas → Split by prior owner**, recover 6 countries from 5 colors while keeping all 20 provinces intact. |
-| [Swapped country colors](assets/country-match-example.png) | Westcape Union and Cloudridge swap colors and Cape Federation turns purple; in **Borders → Match countries**, accept strong matches to preserve original names and provinces. |
-| [Revised borders](assets/border-example.png) | Step through 7 border transfers (5,801 cells) in **Border review**, then verify 12 unchanged and 8 adjusted provinces before replacing. |
-
-</details>
+> **Upgrading older projects**: Export a project JSON via **Export map → Save project** in your older edition, then open it from **Base** in v4.12.0. Snapshots preserve original rainfall; to apply the new rainfall model while keeping terrain, rivers, temperature, and transport intact, choose **Climate → Recalculate rainfall**.
 
 ---
 
 ## Quick Start
 
-Download either edition from [Releases](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.11.0) (or open the HTML files directly from `dist/` after cloning) in desktop **Chrome** or **Edge**. Files ending in `.en.html` are in English; the other is in Simplified Chinese. On first launch, the app opens with the built-in fictional **Cape Islands** map.
+Open either HTML file in `dist/` (or download from [GitHub Releases](https://github.com/Faust-lingchen/Shanchuan-Atlas/releases/tag/v4.12.0)) with desktop **Chrome** or **Edge**. Files ending in `.en.html` are in English; the other is in Simplified Chinese. On first launch, the app opens with the built-in **Cape Islands** map.
 
 1. **Load a coastline or project**: Drop a PNG, JPG, or WebP into **Base** and check **Mask** (land should appear white), or drop a saved project JSON to resume work.
-2. **Generate terrain & climate**: Adjust the seed, mesh resolution, and geographic bounds in **Base** and **Terrain**, then click **Generate terrain and rivers**. Customize land/ocean palettes in **Lines** and inspect winds, currents, and isotherms in **Climate**.
-3. **Sculpt & survey**: Refine elevation or lock mountain ranges in **Sculpt**, drag river nodes or add tributaries in **Water**, and measure elevation profiles and watersheds in **Survey**.
-4. **Draw borders, routes & labels**: Click **+ Country** in **Regions** or press `R` to drag shared borders, sketch terrain-routed roads and railways in **Routes**, and label cities, mountains, and seas in **Places**.
+2. **Generate terrain & climate**: Set the seed, mesh resolution, and geographic bounds in **Base** and **Terrain**, then click **Generate terrain and rivers**. Style land and 5/7 ocean depth bands in **Lines**, and inspect winds, currents, and isotherms in **Climate**.
+3. **Sculpt & survey**: Refine elevation or lock mountains in **Sculpt**, drag river nodes or add tributaries in **Water**, and measure elevation profiles and watersheds in **Survey**.
+4. **Draw borders, settle towns & build routes**: Draw countries and provinces in **Regions**, model population and place cities in **Population**, plan roads, railways, ports, and sea routes in **Routes**, and add landmarks and natural labels in **Places**.
 5. **Save & export**: Use **Export map → Save project** to download a JSON file for future editing, or export **Current view PNG**, **High-resolution PNG**, and layered **SVG** files (see [Save a project or export artwork](GUIDE.en.md#save-a-project-or-export-artwork)).
 
-> Tip: Append `#districts` or `#transport` to the HTML URL (such as the [English regions demo](dist/Shanchuan-Atlas-v4.11.0.en.html#districts) or [Chinese regions demo](dist/Shanchuan-Atlas-v4.11.0.html#districts)) to jump straight into a sample political or transport map. Both editions share one JSON project format.
+**Built-in demo presets** (append to the HTML URL to jump straight in):
+[Population (`#population`)](dist/Shanchuan-Atlas-v4.12.0.en.html#population) · [National Network (`#national`)](dist/Shanchuan-Atlas-v4.12.0.en.html#national) · [Trunk Route (`#trunk`)](dist/Shanchuan-Atlas-v4.12.0.en.html#trunk) · [Regional Rail (`#rail`)](dist/Shanchuan-Atlas-v4.12.0.en.html#rail) · [Regions (`#districts`)](dist/Shanchuan-Atlas-v4.12.0.en.html#districts) · [Transport (`#transport`)](dist/Shanchuan-Atlas-v4.12.0.en.html#transport)
 
 ---
 
@@ -179,7 +168,7 @@ Requires **Node.js 24** or later. Run the build script from the repository root 
 node build.mjs
 ```
 
-See [User Guide · Testing and packaging](GUIDE.en.md#testing-and-packaging) for running the Playwright regression suite and packaging source archives.
+See [User Guide · Testing and packaging](GUIDE.en.md#testing-and-packaging) for running the Playwright regression suite, running `node tests/helpers/rainfall-benchmark.mjs`, and packaging source archives.
 
 ### Localization
 

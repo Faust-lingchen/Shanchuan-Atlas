@@ -3,9 +3,9 @@
 const chainCache=new WeakMap();
 function chainOf(line){
   if(chainCache.has(line))return chainCache.get(line);
-  const pts=line.points, n=pts.length, m=n-1+Number(line.closed), s=new Float64Array(m+1);
+  const n=isoCount(line), m=n-1+Number(line.closed), s=new Float64Array(m+1);
   for(let i=1;i<=m;i++){
-    const a=pts[i-1],b=pts[i%n];
+    const a=isoPoint(line,i-1),b=isoPoint(line,i%n);
     s[i]=s[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]);
   }
   function at(t){
@@ -13,7 +13,7 @@ function chainOf(line){
     t=line.closed?((t%D)+D)%D:clamp(t,0,D);
     let lo=0,hi=m;
     while(hi-lo>1){const mid=(lo+hi)>>1;if(s[mid]<=t)lo=mid;else hi=mid;}
-    const a=pts[lo],b=pts[hi%n],r=(t-s[lo])/(s[hi]-s[lo]||1);
+    const a=isoPoint(line,lo),b=isoPoint(line,hi%n),r=(t-s[lo])/(s[hi]-s[lo]||1);
     return [a[0]+r*(b[0]-a[0]),a[1]+r*(b[1]-a[1])];
   }
   const chain={line,at,s,m,len:s[m]};
@@ -218,9 +218,9 @@ function closestMarkLine(paths,x,y,r,iso,size,curve){
   let best,dist=r;
   for(const line of paths){
     if(iso!=null&&line.iso!==iso)continue;
-    const p=line.points,n=p.length;
+    const n=isoCount(line);
     for(let j=0;j<n-1+Number(line.closed);j++){
-      const [a,b]=p[j],[u,v]=p[(j+1)%n];
+      const [a,b]=isoPoint(line,j),[u,v]=isoPoint(line,(j+1)%n);
       if(Math.min(a,u)-dist>x||Math.max(a,u)+dist<x||Math.min(b,v)-dist>y||Math.max(b,v)+dist<y)continue;
       const dx=u-a,dy=v-b,f=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);
       const q=Math.hypot(a+dx*f-x,b+dy*f-y);

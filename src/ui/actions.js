@@ -1,10 +1,31 @@
 let lastFitScale=0;
-function applyZoom() {
+// Pointer-driven zoom transforms the existing paper immediately. Reflow the
+// costly overlays once after a wheel burst, or before a map pick.
+let zoomJob=0, motionEnd=0;
+function keepPaperLayer(){
+  // Let the compositor reuse the current pixels during a gesture. Drop the
+  // hint on idle so the browser can redraw at native resolution and free tiles.
+  if(!motionEnd)paper.style.willChange="transform";
+  clearTimeout(motionEnd);
+  motionEnd=setTimeout(()=>{motionEnd=0;paper.style.removeProperty("will-change");},130);
+}
+function updateMapScale(k){
+  if(zoomJob)clearTimeout(zoomJob);
+  zoomJob=0;
+  districts.rescale(k);routes.rescale(k);placeSheet.rescale();settlements.rescale();
+}
+function flushMapScale(){
+  if(zoomJob)updateMapScale(lastFitScale*zoom);
+}
+window.addEventListener("pointerdown",flushMapScale,true);
+function applyZoom(motion="") {
   clearContourProbe();
   let k = Math.min((stage.clientWidth - 26) / w, (stage.clientHeight - 26) / h) * zoom;
   lastFitScale=k/zoom;
   left = clamp(left, -w * k * 0.5 - stage.clientWidth * 0.36, w * k * 0.5 + stage.clientWidth * 0.36);
   topY = clamp(topY, -h * k * 0.5 - stage.clientHeight * 0.36, h * k * 0.5 + stage.clientHeight * 0.36);
+  const busy=motion&&(routes.heavy()||studio?.places?.items.length>100);
+  if(motion&&(busy||tab==="topo"&&!svgBox.hidden))keepPaperLayer();
   paper.style.transform =
     "translate(" +
     (stage.clientWidth / 2 + left - (w * k) / 2) +
@@ -13,7 +34,13 @@ function applyZoom() {
     "px) scale(" +
     k +
     ")";
-  scaleIndicator(k);placeSheet.rescale();districts.rescale(k);routes.rescale(k);
+  if(tab==="topo"&&!svgBox.hidden)terrainView.moved();
+  if(motion!=="pan"){
+    scaleIndicator(k);
+    if(motion==="wheel"&&busy){
+      clearTimeout(zoomJob);zoomJob=setTimeout(flushMapScale,110);
+    }else updateMapScale(k);
+  }
   $("fit").textContent = Math.round(zoom * 100) + "%";
 }
 function fit() {
@@ -21,12 +48,12 @@ function fit() {
   zoom = 1;
   applyZoom();
 }
-function scaleBy(f, x = 0, y = 0) {
+function scaleBy(f, x = 0, y = 0, motion="") {
   let prev = zoom;
   zoom = clamp(zoom * f, 0.5, tab==="political"||pane==="routes"?48:Math.max(15,prev));
   left = x + ((left - x) * zoom) / prev;
   topY = y + ((topY - y) * zoom) / prev;
-  applyZoom();
+  applyZoom(motion);
 }
 function mouse(e) {
   let b = canvas.getBoundingClientRect(),
@@ -37,7 +64,7 @@ function mouse(e) {
 stage.onwheel = (e) => {
   e.preventDefault();
   let b = stage.getBoundingClientRect();
-  scaleBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2);
+  scaleBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2,"wheel");
 };
 stage.onpointerdown = (e) => {
   if (e.target.closest("button,#legend")) return;
@@ -63,7 +90,8 @@ stage.onpointermove = (e) => {
   if (drag) {
     left = e.clientX - drag[0];
     topY = e.clientY - drag[1];
-    applyZoom();
+    applyZoom("pan");
+    return;
   }
   const p = mouse(e);
   let level=null,temperature=null;
@@ -77,12 +105,13 @@ stage.onpointermove = (e) => {
       (!mask[p.i]
         ? (tab==="topo" ? oceanReadout(p.i) : "水域")
         : model
-          ? (level!=null?"等高线 "+level+" m · 地面":tab==="climate"?climateUI.readout(p.i):tab==="rain"?"降水指数 "+model.rainfall[p.i]:tab==="temp"?(temperature==null?"":"等温线 "+temperature+" °C · 格点 ")+model.temperature[p.i]+" °C":bioNames[model.biome[p.i]]) +
+          ? (level!=null?"等高线 "+level+" m · 地面":tab==="climate"?climateUI.readout(p.i):tab==="rain"?"降水指数 "+model.rainfall[p.i]+rainSource(p.i):tab==="temp"?(temperature==null?"":"等温线 "+temperature+" °C · 格点 ")+model.temperature[p.i]+" °C":bioNames[model.biome[p.i]]) +
             " · " +
             model.meters[p.i].toFixed(1) +
             " m"
           : "陆地")
     : "";
+  if(p&&model&&tab==="population"&&mask[p.i])$("coords").textContent=population.probe(p.i)+" · "+$("coords").textContent;
   if(p&&model&&tab==="political"&&mask[p.i])$("coords").textContent=districts.probe(p.i)+" · "+$("coords").textContent;
   if(p)$("coords").textContent+="　("+p.x+", "+p.y+")";
 };
@@ -143,9 +172,11 @@ document.querySelectorAll("[data-tab]").forEach(
       picking = false;
       stage.style.cursor = "";
       hint("");
+      if(pane==="display"&&model)return displayPanel.base(b.dataset.tab);
       if(pane==="routes"&&model&&["political","topo","relief"].includes(b.dataset.tab))return routes.base(b.dataset.tab);
       if(pane==="routes"&&["source","mask"].includes(b.dataset.tab))switchPane("setup");
       if(b.dataset.tab==="political")return switchPane("districts");
+      if(b.dataset.tab==="population")return switchPane("population");
       if (b.dataset.tab === "topo") {
         preferTopo = true;
         switchPane("atlas");
@@ -153,7 +184,7 @@ document.querySelectorAll("[data-tab]").forEach(
       }
       if(b.dataset.tab==="temp")return mapGuides.open(true);
       if(b.dataset.tab==="biome"&&model){switchPane("ecology");return;}
-      if (pane === "atlas"||pane==="ecology"||pane==="districts") switchPane("setup");
+      if (pane === "atlas"||pane==="ecology"||pane==="population"||pane==="districts") switchPane("setup");
       show(b.dataset.tab);
     }),
 );

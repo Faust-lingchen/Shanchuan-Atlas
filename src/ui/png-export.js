@@ -135,10 +135,10 @@ const pngExport=(()=>{
     const guides=view||thematic?mapGuides.capture(key):null;
     const name=flow?"flow-map":({atlasHD:"atlas",plate:"topography",isoPng:"contours",eco:"ecology"})[key]||key;
     const topo=plate||iso||(!vector&&key==="topo");
-    const d=topo?topoData():null;
+    const d=topo?topoData(false,!iso):null;
     if(iso&&!d.paths.some(l=>!d.cfg.topoOnly||l.iso%d.major===0))throw Error("empty");
     const includeRivers=!vector&&(river||(view?!lines.hidden:(plate||thematic||type==="eco")&&$("streams").checked));
-    const rivers=includeRivers?(hd||thematic||political||key==="political"?pngRivers(thematic?"#146698":riverColor()):g=>g.drawImage(lines,0,0)):null;
+    const rivers=includeRivers?(hd||thematic||political||key==="political"||!svgBox.hidden?pngRivers(thematic?"#146698":riverColor()):g=>g.drawImage(lines,0,0)):null;
     const bar=!vector&&(view||thematic||plate||type==="eco");
     let baseDraw=null,under="",contours="";
     if(vector)under=atlasSVG(fittedData(),p.legend,!view);

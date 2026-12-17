@@ -21,12 +21,12 @@ const drag=async(a,b)=>{
   await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(...b,{steps:4});await p.mouse.up();
 };
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));
   const before=await terrain();
-  await click("[data-pane=places]");
+  await click("[data-pane=population]");await click("#stOpen");await click("#stManual");
   await click('[data-kind="capital"]');
   const city='港湾<&"甲">';
   await p.fill("#pnName",city);await p.fill("#pnAlias","Haven");
@@ -39,7 +39,7 @@ try{
   assert.equal((await names())[0].manual,true);
   await click("#pnUndo");assert.equal((await names())[0].manual,false);
   await click("#pnRedo");assert.equal((await names())[0].manual,true);
-  await click("#pnNew");await click('[data-kind=river]');await p.fill("#pnName","河道");
+  await click("[data-pane=places]");await click('[data-kind=river]');await p.fill("#pnName","河道");
   await click("#pnPlace");
   const river=await ev(()=>model.rivers.find(r=>r.path.length>75).path[25]);
   await p.mouse.click(...await loc(...river));
@@ -58,12 +58,12 @@ try{
     const d=new DOMParser().parseFromString(xml,"image/svg+xml");
     return [!!d.querySelector("parsererror"),d.querySelectorAll("[data-place]").length,d.querySelector("textPath")?.textContent];
   },code),[false,2,"河道"]);
-  await click('[data-place-view=index]');await p.fill("#pnQuery","Haven");
+  await click("[data-pane=population]");await click("#stOpen");await click("#stDirectory");await p.fill("#pnQuery","Haven");
   assert.equal(await p.locator(".pnItem").count(),1);
   await click("#pnAll");await click("#pnHide");
   assert.equal(await p.locator("#place-settlement text").count(),0);
   await click("#pnShow");await click("#pnNone");
-  await click('[data-place-view=stack]');
+  await click("[data-pane=places]");await click('[data-place-view=stack]');
   const first='#pnLayers [data-key="settlement"]';
   await click(first+' .pnLayerName');await p.locator(first+' input[type=range]').fill("65");
   await p.selectOption(first+" select","multiply");
@@ -79,7 +79,7 @@ try{
   await click("[data-tab=temp]");await click("[data-pane=places]");
   assert.equal(await p.locator(".placeOverlay [data-place]").count(),2);
   const doc=await ev(()=>packProject());const state=doc.studio.places;
-  assert.equal(doc.version,"4.11.0");
+  assert.equal(doc.version,"4.12.0");
   await ev(d=>openDocument(d,"test.json"),doc);
   await p.waitForFunction(()=>model&&!worker&&$("stats").textContent.includes("恢复"));
   assert.deepEqual(await ev(()=>studio.places),state);assert.deepEqual(await terrain(),before);
@@ -105,7 +105,7 @@ try{
     return [b.x+b.width/2,b.y+b.height/2];
   };
   await drag(await handle("settlement"),await handle("water"));
-  assert.equal(await ev(()=>studio.places.stack[2].id),"settlement");
+  assert.equal(await ev(()=>studio.places.stack[3].id),"settlement");
   await click('#pnLayers [data-key="gridOverlay"] .pnActivate');
   assert(await p.isVisible("#gridOverlay"));
   await click("#pnLayersReset");

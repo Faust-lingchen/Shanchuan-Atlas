@@ -80,6 +80,8 @@ const districtType=(()=>{
   }
   function layout(items,s,shape){
     const u=unit(s),l=s.layers,names=[[],[]],boxes=[],marks=[];
+    const pins=placeRoom.pinBoxes().filter(b=>districtLayers.place(b.o,s));
+    pins.push(...routes.markerBoxes(s));
     const ranks=o=>Number(!!o.parent)===Number(l.mode==="local")?0:1;
     const location=o=>!o.parent&&s.subs&&l.mode==="legacy"&&!o.captions?shape.anchors.get(o.id):anchor(o,shape);
     const visible=items.map(o=>districtLayouts.effective(o,s)).filter(o=>allowed(o,s)&&location(o));
@@ -101,13 +103,17 @@ const districtType=(()=>{
       const sn=Math.abs(Math.sin(rotation(cfg.angle))),cs=Math.abs(Math.cos(rotation(cfg.angle)));
       const rx=half*cs+tall*sn+2*u,ry=half*sn+tall*cs+2*u;
       if(half>q.r*3.8)continue;
-      let box;
+      let box,best=Infinity;
       for(const [dx,dy] of [[0,0],[0,.55],[0,-.55],[.55,0],[-.55,0],[.4,.4],[-.4,-.4]]){
         const cx=q.x+dx*q.r,cy=q.y+dy*q.r;
         if(cx<rx||cx+rx>w||cy<ry||cy+ry>h)continue;
         const b={cx,cy,rx,ry};
         if(boxes.some(other=>overlap(other,b)))continue;
-        box=b;break;
+        // Keep the name inside its territory and minimise covered city points.
+        let cost=0;
+        for(const pin of pins)if(overlap(pin,b))cost+=pin.o.kind==="capital"?5:1;
+        if(cost<best){box=b;best=cost;}
+        if(!cost)break;
       }
       if(!box)continue;
       boxes.push(box);

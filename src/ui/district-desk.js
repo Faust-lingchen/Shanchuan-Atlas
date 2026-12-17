@@ -62,7 +62,7 @@ const districtDesk=(()=>{
     $("daEditText").hidden=name.disabled=merge;$("daEditTint").hidden=kind!=="rename";
     $("daEditTo").hidden=!merge;dest.replaceChildren(...candidates.map(t=>new Option(t.name,t.id)));
     $("daEditOK").textContent=merge?"确认合并":"保存";
-    $("daEditNote").textContent=merge?(o.parent?"领土并入同级省州，原省州从名录移除。":"领土及所属省州将一并转入目标国家，原国家从名录移除。"):kind==="capital"?"写入「地名 → 城市与首都」，可在地名面板编辑或撤销。":"名称和颜色会同时更新到地图与名录。";
+    $("daEditNote").textContent=merge?(o.parent?"领土并入同级省州，原省州从名录移除。":"领土及所属省州将一并转入目标国家，原国家从名录移除。"):kind==="capital"?"可在「人口 → 聚落 → 城市名录」编辑或撤销。":"名称和颜色会同时更新到地图与名录。";
     name.value=kind==="capital"?"":o.name;color.value=o.color;
     $("daEditForm").onsubmit=e=>{
       e.preventDefault();if(!merge&&!name.value.trim()){name.focus();return;}

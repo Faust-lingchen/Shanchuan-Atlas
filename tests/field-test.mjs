@@ -12,7 +12,7 @@ const saveAs=async(s,file)=>{
 };
 const wait=()=>p.waitForFunction(()=>model&&!worker&&!dirtyMap);
 try {
- await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);await wait();
+ await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);await wait();
  await click('[data-tab="relief"]');await pane("survey");
  const [ox,oy,k]=await ev(()=>{let rect=canvas.getBoundingClientRect();return [rect.x,rect.y,rect.width/w]});
  const point=(x,y)=>[ox+(x+.5)*k,oy+(y+.5)*k];

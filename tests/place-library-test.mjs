@@ -18,12 +18,12 @@ const loc=async(x,y)=>ev(([x,y])=>{
   return [b.x+b.width*x/w,b.y+b.height*y/h];
 },[x,y]);
 try{
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.html",import.meta.url).href);await ready();
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.html",import.meta.url).href);await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
   const terrain=()=>ev(async()=>Promise.all([model.meters,model.elevation,model.rainfall,model.temperature,model.biome,model.depth].map(async a=>
     Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",a))))));
   const before=await terrain();
-  await click("[data-pane=places]");
+  await click("[data-pane=places]");await click("#pnGoTowns");
   const city='=港湾, "甲"';
   await p.fill("#pnName",city);await p.fill("#pnFamily","Times New Roman");await p.selectOption("#pnSymbol","port");await click("#pnContrast");
   await click("#pnLibrary summary");await p.fill("#pnPresetName","沿海港口");await click("#pnPresetSave");

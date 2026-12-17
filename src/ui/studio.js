@@ -5,7 +5,7 @@ const layerNames={"elevation-labels":"标高","rivers":"河流","coastline":"海
 const makeLayers=()=>Object.keys(layerNames).map(id=>({id,on:true,opacity:100,locked:false,blend:'normal'}));
 let studio,locks=new Uint8Array(0),box=null,stroke=null,tool="raise",waterTool="node",activeId=null,branch=[],profile=[],session=0;
 let changes=[],future=[],modified=false,baseJob=null,basin=null,siteWorker=null,chosen=0;
-const special=()=>["sculpt","channels","survey","places","districts","routes","organize"].includes(pane);
+const special=()=>["sculpt","channels","survey","places","districts","population","routes","organize"].includes(pane);
 const draft=$("draft"),locksCanvas=$("protected");
 const numIn=(n,lo,hi,fallback)=>Number.isFinite(+n)&&n!==""?clamp(+n,lo,hi):fallback;
 function ask(text,action){
@@ -16,7 +16,7 @@ function ask(text,action){
   dlg.showModal();
 }
 function initStudio(){
-  mapGuides.init();places.init();districts.init();routes.init();initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
+  mapGuides.init();places.init();districts.init();population.init();routes.init();initSculpt();initChannels();initSurvey();initRecords();initMarks();initEcology();
   $("addBand").onclick=()=>{
     const a=studio.bands;
     if(a.length>=48)return hint("最多使用 48 个色阶。");
@@ -44,7 +44,7 @@ function initStudio(){
   });
   document.addEventListener("keydown",e=>{
     if(e.target.closest("#downloads")&&(!$("menu").hidden||e.code==="Space"))return;
-    if(pane==="routes"||!special()||!model||e.target.matches("input,select,textarea")||$("keyPopup").open)return;
+    if(pane==="routes"||pane==="population"||!special()||!model||e.target.matches("input,select,textarea")||$("keyPopup").open)return;
     if(e.code==="Space"){spaceHeld=true;e.preventDefault();}
     if(e.key==="Escape"){branch=[];box=null;redrawDraft();lockStatus();}
     if(e.key==="Enter"&&pane==="channels")finishChannel();
@@ -61,8 +61,13 @@ function resetStudio(project){
     Array.isArray(b)&&Number.isInteger(b[0])&&b[0]<=9000&&(i?b[0]>a[i-1][0]:b[0]===0)&&/^#[0-9a-f]{6}$/i.test(b[1]));
   const list=data.layers;
   const ok=Array.isArray(list)&&list.length===5&&new Set(list.map(l=>l.id)).size===5&&list.every(l=>Object.hasOwn(layerNames,l.id));
+  // Detach the shared editor while it can still read the outgoing project.
+  if(places.editingTowns())settlements.close();
   studio={bands:valid?data.bands:defaultBands(),layers:ok?list.map(l=>({id:l.id,on:!!l.on,opacity:numIn(l.opacity,0,100,100),locked:l.locked===true,blend:typeof l.blend==="string"&&Object.hasOwn(placeArt.blends,l.blend)?l.blend:"normal"})):makeLayers()};
+  studio.display=displayPanel.read(data.display);
   districts.reset(data.districts);
+  population.reset(data.population);
+  settlements.reset(data.settlements);
   places.reset(data.places);
   routes.reset(data.routes);
   pngExport.load(data.png);
@@ -82,13 +87,15 @@ function resetModelTools(){
   historyButtons();
   $("riverList").replaceChildren();$("profileGraph").replaceChildren();$("traceInfo").textContent="";
 }
-function afterModel(){
+function afterModel(keepRaw=false){
   baseJob={cfg:settings(),invert:$("invert").checked};
-  if(tab==="mask"||tab==="source")show("relief");
+  if(!keepRaw&&(tab==="mask"||tab==="source"))show("relief");
   enterStudio();scaleIndicator();historyButtons();
 }
 function leaveStudio(next){
+  if(pane==="population"&&next!==pane)settlements.close();
   if(pane==="routes"&&next!==pane)routes.exit();
+  if(tab==="population"&&next!=="population"&&next!=="display"&&model)show("relief");
   if(pane==="districts"&&next!==pane)districts.exit();
   if(pane==="atlas"&&next!=="atlas")selectMark("pan");
   if(stroke)finishWork({pointerId:stroke.id});
@@ -103,11 +110,14 @@ function updateRunButtons(){
   places.saveBar();
   const eco=pane==="ecology"&&!!model&&!worker;
   $("routes").inert=!!worker||!model;
+  $("population").inert=!!worker||!model;
   $("districts").inert=!!worker||!model;
   $("places").inert=!!worker||!model;
   $("ecology").inert=!!worker||!model;
   $("ecoRoll").hidden=!eco;
-  $("run").hidden=eco||(special()&&!!model&&!dirtyMap&&!worker);
+  $("displayOpen").disabled=!model||!!worker;
+  $("display").inert=!model||!!worker;
+  $("run").hidden=eco||pane==="display"||(special()&&!!model&&!dirtyMap&&!worker);
   if(!worker&&dirtyMap)$("run").textContent="应用修改并生成";
   if(!worker&&!dirtyMap&&model)$("run").textContent=modified?"重新生成全图":"生成地形与河流";
 }
@@ -118,7 +128,9 @@ function enterStudio(){
   $("workGuide").hidden=!!model||!special()||pane==="organize";
   if(!studio||!model){draft.hidden=locksCanvas.hidden=true;if(pane==="organize")listHistory();return;}
   if(special()&&["mask","source"].includes(tab))show("relief");
+  if(pane==="display")displayPanel.enter();
   if(pane==="districts")districts.enter();
+  if(pane==="population")show("population");
   if(pane==="routes")routes.enter();
   if(pane==="ecology")ecoPanelState();
   if(pane==="sculpt"){selectSculpt(tool);showLocks();}
@@ -148,7 +160,12 @@ function preserveFixed(next){
   if(old)loadMarks(null);
   if(old&&locks.some(Boolean)){
     const original=old.link?.base||old;
+    if(old.rainEstimated&&!next.rainEstimated)next.rainEstimated=new Uint8Array(old.rainEstimated.length);
     for(let i=0;i<locks.length;i++)if(locks[i]){
+      if(next.rainEstimated){
+        const bit=1<<(i&7),byte=i>>3;
+        next.rainEstimated[byte]=(next.rainEstimated[byte]&~bit)|(old.rainEstimated?.[byte]&bit);
+      }
       if(next.habitat)next.habitat[i]=original.habitat?.[i]||0;
       for(const key of ["meters","mask","elevation","shade","biome","rainfall","depth","temperature"])next[key][i]=(original[key]||old[key])[i];
     }
@@ -223,7 +240,9 @@ function syncLayers(){
   if(model){
     if(tab!=="topo"||svgBox.hidden)$("toVector").click();
     else{
+      if(vectorCache)vectorCache.template=null;
       const parent=svgBox.querySelector("#map-sheet");
+      terrainView.restyle();
       const pens=parent.querySelector("#contour-lines");
       if(pens&&parent.ownerSVGElement.querySelector("#number-cuts")){
         if(labelLayerOn())pens.setAttribute("mask","url(#number-cuts)");else pens.removeAttribute("mask");
@@ -238,7 +257,7 @@ function syncLayers(){
 }
 // Vector markup comes from our own fixed group templates only. Keep all
 // geometry intact, including clip paths, when compositing exported layers.
-function arrangeLayers(svg){
+function arrangeLayers(svg,coast){
   const start=svg.indexOf('<g id="hypsometry"');
   const stop=svg.indexOf('<g id="km-scale"',start);
   const tail=stop>=0?stop:svg.lastIndexOf('</g>',svg.indexOf('<g id="legend-atlas"')>0?svg.indexOf('<g id="legend-atlas"'):svg.length);
@@ -251,6 +270,6 @@ function arrangeLayers(svg){
   const table={};
   nodes.forEach(([pos,key],i)=>table[key]=svg.slice(pos,nodes[i+1]?.[0]??tail));
   const merged=[...studio.layers].reverse().map(l=>(table[l.id]||"").replace(' id="',' style="mix-blend-mode:'+(l.blend||"normal")+'" opacity="'+(l.on?l.opacity/100:0)+'" id="')).join("");
-  const baseColor='<path fill="#fffdf6" fill-rule="evenodd" d="'+(vectorCache?.coast||"")+'"/>';
+  const baseColor='<path fill="#fffdf6" fill-rule="evenodd" '+coast+'/>';
   return svg.slice(0,start)+baseColor+merged+svg.slice(tail);
 }

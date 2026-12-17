@@ -1,0 +1,110 @@
+#population {font-variant-numeric:tabular-nums}
+#population h2 {margin-bottom:10px}
+#population .row,#population .popTotalRow {margin:9px 0}
+.popTotalRow {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+#popTotal {width:100%;max-width:100%;text-align:right;font-weight:600;font-size:14px}
+#popMetrics {display:grid;grid-template-columns:1fr 1fr;padding:9px 0;background:var(--tint);border-radius:7px}
+#popMetrics>div {min-width:0;text-align:center}
+#popMetrics>div+div {border-left:1px solid var(--tint-edge)}
+#popMetrics span {display:block;color:var(--soft);font-size:11px}
+#popMetrics strong {display:block;font-size:14px;color:var(--link);line-height:1.6}
+#popPreset {max-width:62%}
+#popAdjust {border-block:1px solid var(--line);padding:7px 0}
+#popAdjust summary {cursor:pointer;color:var(--soft);font-size:12px}
+#popAdjust[open] summary,#popAdjust summary:hover {color:var(--link)}
+#popBasis,#popTip,#popInfo,#popSelection {font-size:12px;line-height:1.55;color:var(--soft);margin:8px 0;overflow-wrap:anywhere}
+#popSelection {color:var(--link)}
+#population .popChecks {font-size:12px;color:var(--soft);flex-wrap:wrap;margin-bottom:0}
+#popWidth {font-size:11px;color:var(--muted)}
+#popRank .row {display:grid;grid-template-columns:minmax(0,1fr) auto}
+#popScope,#popSort {max-width:100%;width:100%;min-width:0;font-size:12px}
+#popExample {color:var(--link);width:100%;padding:7px;background:var(--tint);border:1px solid var(--tint-edge);font-size:12px}
+.popCols,#popRows button {display:grid;grid-template-columns:minmax(0,1fr) 34% 25%;column-gap:3px;text-align:right;width:100%;align-items:center;padding:0 4px}
+.popCols {font-size:11px;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.popCols span:first-child,#popRows span:first-child {text-align:left}
+#popRows button {font-size:11.5px;position:relative;line-height:1.25;min-height:37px;padding-block:7px 9px}
+#popRows button+button {border-top:1px solid var(--line)}
+#popRows button:hover,#popRows button[aria-pressed=true] {background:var(--tint);color:var(--link)}
+#popRows span {min-width:0;overflow-wrap:anywhere}
+#popRows span:first-child {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#popRows i {position:absolute;bottom:3px;left:4px;max-width:calc(100% - 8px);height:3px;background:var(--accent);border-radius:4px;opacity:.74}
+#popRows button[aria-pressed=true] i {background:var(--gold)}
+#population #popTip {margin:11px 0 0;color:var(--muted)}
+@media(max-width:1150px) {html[lang="zh-CN"] #tabs button{padding-inline:4px}}
+@media(max-width:810px) {html[lang="zh-CN"] #tabs button{padding-inline:1px}}
+@media(max-width:380px) {html[lang="zh-CN"] #tabs button{font-size:10px;padding-inline:0}}
+
+#popConflict,.ceError {color:var(--danger)!important;font-size:12px;line-height:1.5}
+#popCensus {padding:9px 10px;margin-bottom:10px;background:var(--tint);border-radius:8px}
+.popUrbanRow {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;line-height:1.6;font-size:12px;color:var(--soft)}
+#popRate,#popUndo,#popSampleCities {color:var(--link)}
+#popEdit,#popSampleCities {width:100%;padding:7px 4px 5px;margin-top:5px;font-size:12px;font-weight:600}
+#popEdit,#ceApply {color:var(--on);background:var(--accent);border-radius:6px}
+#popEdit:hover,#ceApply:hover {background:var(--hover)}
+#censusDialog {width:min(870px,96vw);height:min(640px,94dvh);max-height:94dvh;padding:0;font-size:13px;font-variant-numeric:tabular-nums;overflow:hidden}
+#censusDialog[open] {display:flex;flex-direction:column}
+#censusDialog [hidden] {display:none}
+.ceHead,.ceFoot,.ceTitle {display:flex;align-items:center;gap:12px}
+.ceHead,.ceFoot {padding:14px 20px}
+.ceHead {border-bottom:1px solid var(--line)}
+.ceHead h2 {flex:1}
+#ceTotal {width:152px}
+.ceMain {flex:1;display:grid;grid-template-columns:24% minmax(0,1fr);min-height:0}
+.ceNav {display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--side);padding:12px 0}
+#ceSearch {width:calc(100% - 24px);margin:0 12px 9px}
+#ceSelect {display:none}
+#ceList,.ceBody {overflow-y:auto;overscroll-behavior:contain}
+#ceList button {display:block;text-align:left;padding:10px 14px 10px 29px;width:100%;position:relative;overflow-wrap:anywhere}
+#ceList button:before {content:"";position:absolute;width:9px;height:9px;background:var(--ceColor);top:15px;left:12px;border-radius:50%}
+#ceList button:hover,#ceList [aria-pressed=true] {background:var(--tint);color:var(--link)}
+#censusDialog small {display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.ceBody {padding:18px 22px}
+.ceTitle {justify-content:space-between;margin-bottom:16px}
+#ceName {font-size:17px;overflow-wrap:anywhere}
+#ceReset {color:var(--link);font-size:12px;flex-shrink:0}
+.ceFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;color:var(--soft)}
+#censusDialog input {min-width:0;height:34px;padding:5px 9px;font-size:13px;border:1px solid var(--edge);border-radius:6px;background:var(--field);color:var(--ink)}
+#censusDialog input[type=number] {text-align:right;appearance:textfield;max-width:none}
+#censusDialog :is(.ceFields,.ceRow) input {width:100%}
+#censusDialog input::-webkit-inner-spin-button {appearance:none}
+.ceFields label,#ceCities label {display:block;min-width:0}
+.ceFields input {display:block;margin-top:6px}
+.ceStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:7px;padding:12px 14px;margin-top:16px;gap:10px;font-size:12px;color:var(--soft)}
+.ceStats strong {display:block;font-size:16px;color:var(--ink);margin-top:4px;overflow-wrap:anywhere}
+#ceUrban {color:var(--link)}
+#ceRural {color:var(--gold-text)}
+#ceBar {grid-column:1/-1;height:5px;border-radius:4px;overflow:hidden;background:var(--gold)}
+#ceBar i {display:block;height:100%;background:var(--accent)}
+#censusDialog p {margin:10px 0;font-size:12px;line-height:1.6}
+.ceRow {display:grid;grid-template-columns:minmax(0,1fr) 30% 26%;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 2px;text-align:right;overflow-wrap:anywhere}
+.ceRow>:first-child {text-align:left}
+.ceCols {font-size:12px;color:var(--muted)}
+#ceOther {color:var(--link)}
+.ceFoot {border-top:1px solid var(--line);background:var(--card)}
+#ceStatus {flex:1;color:var(--soft);font-size:12px;overflow-wrap:anywhere}
+.ceFoot button {padding:8px 16px;border-radius:6px;font-weight:600}
+#ceCancel {border:1px solid var(--edge)}
+#ceApply:disabled {opacity:.5}
+@media(max-width:680px){
+  .ceHead,.ceFoot,.ceBody {padding:10px 12px;gap:6px}
+  .ceHead,.ceFoot {flex-wrap:wrap}
+  #ceStatus,.ceHead h2 {flex-basis:100%}
+  .ceMain {display:flex;flex-direction:column}
+  .ceNav {padding:7px 12px;flex:none}
+  #ceList,#ceSearch {display:none}
+  #ceSelect {display:block;width:100%;max-width:none}
+  #ceCities input {padding-inline:3px;font-size:12px}
+  .ceFields {gap:7px;font-size:12px}
+  .ceRow small {overflow-wrap:anywhere}
+  .ceStats {padding:10px 7px;gap:6px}
+  .ceStats strong {font-size:13px}
+  .ceRow {gap:5px;grid-template-columns:minmax(0,1fr) 34% 28%;font-size:12px}
+  .ceFoot {justify-content:flex-end}
+}
+@media(max-height:460px){
+  #censusDialog[open] {display:block;overflow:auto}
+  .ceMain {min-height:250px}
+  .ceBody {overflow:visible}
+  .ceNav {max-height:80dvh}
+  .ceFoot {position:sticky;bottom:0}
+}

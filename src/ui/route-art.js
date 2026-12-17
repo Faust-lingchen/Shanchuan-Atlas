@@ -44,6 +44,10 @@ const routeArt=(()=>{
           if(u||v){seen.add(i);(o.guides??=[]).push([i,u,v,corner===true]);}
         }
       }
+      if(o.kind==="rail"&&Array.isArray(t.stationNodes)&&t.stationNodes.length<=nodes){
+        const indices=[...new Set(t.stationNodes.filter(j=>Number.isInteger(j)&&j>=0&&j<o.points.length))].sort((a,b)=>a-b);
+        if(indices.length)o.stationNodes=indices;
+      }
       routeStyle.restore(o,t);
       count+=o.points.length;ids.add(o.id);return o;
     }
@@ -51,7 +55,9 @@ const routeArt=(()=>{
       const item=clean(t,2);if(item)items.push(item);
     }
     const draft=items.length<max?clean(data?.draft,0)||null:null;
-    return {items,draft,visible:data?.visible!==false,snap:data?.snap!==false};
+    const chance=data?.neighborChance;
+    const neighborChance=Number.isFinite(chance)&&chance>=0&&chance<=100?Math.round(chance):40;
+    return {items,draft,neighborChance,visible:data?.visible!==false,snap:data?.snap!==false,separate:data?.separate!==false,hierarchy:data?.hierarchy!==false,stations:data?.stations!==false,roadEnds:data?.roadEnds!==false};
   }
   function length(points){
     let sum=0;
@@ -128,28 +134,28 @@ const routeArt=(()=>{
     const x=a[0]+dx*t,y=a[1]+dy*t;
     return {d:Math.hypot(x-p.x,y-p.y),pt:point(x,y)};
   }
-  function draw(o,u){
+  function draw(o,u,detail=null,name=""){
     if(o.points.length<2)return "";
+    const {factor,alpha}=routeStyle.appearance(o,detail);
+    u*=factor;
     const {d,samples,length:span}=track(o),c=o.color,width=o.width*u;
     let lines=routeStyle.strokes(o,d,u);
-    if(o.works?.length)lines+=o.works.map(r=>routeStyle.work(o,r,u)).join("");
-    if(o.label){
-      // Follow the middle segment without placing upside-down text on
-      // westbound routes. A textPath would disappear on very short lines.
-      let rem=span/2;
-      for(let i=1;i<samples.length;i++){
-        const a=samples[i-1],b=samples[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
-        if(!len||rem>len){rem-=len;continue;}
-        const angle=Math.atan2(dy,dx)*180/Math.PI;
-        lines+='<text transform="translate('+fmt(a[0]+dx*rem/(len||1))+' '+fmt(a[1]+dy*rem/(len||1))+') rotate('+fmt(angle>90?angle-180:angle< -90?angle+180:angle)+')" text-anchor="middle" y="'+fmt(-width/2-4*u)+'" fill="'+c+'" stroke="#fffcf5" stroke-width="'+fmt(3*u)+'" paint-order="stroke" font-size="'+fmt(12*u)+'" font-weight="bold" font-family="Times New Roman,SimSun,serif">'+esc(o.name)+'</text>';break;
+    if(o.works?.length){
+      const simplify=detail&&!detail.print&&!detail.showWorks&&detail.stage<2&&detail.focus!==o.id;
+      const ix=simplify&&routeWorks.index(o);
+      for(const r of o.works){
+        if(simplify&&(ix.offsetAt(r.to)-ix.offsetAt(r.from))*detail.k<(detail.stage?8:18))continue;
+        lines+=routeStyle.work(o,r,u);
       }
     }
-    return '<g fill="none" stroke-linejoin="round" stroke-linecap="round" data-route="'+o.id+'" data-kind="'+o.kind+'" data-grade="'+(o.grade||o.kind)+'"><title>'+esc(o.name)+'</title>'+lines+'</g>';
+    if(o.label)lines+=name;
+    return '<g fill="none" stroke-linejoin="round" stroke-linecap="round" data-route="'+o.id+'"'+(alpha<1?' opacity="'+alpha+'"':"")+' data-kind="'+o.kind+'" data-grade="'+(o.grade||o.kind)+'"><title>'+esc(o.name)+'</title>'+lines+'</g>';
   }
-  function markup(items,u=placeArt.unit(),overlay=""){
-    const visible=items.filter(o=>o.on),taken=[];
-    const body=visible.map(o=>draw(o,u)).join("")+overlay+
-      visible.map(o=>routeStyle.badge(o,u,taken)).join("");
+  function markup(items,u=placeArt.unit(),overlay="",shields=null,detail=null,prepared=null){
+    const visible=items.filter(o=>o.on);
+    if(!visible.length&&!overlay)return "";
+    const signs=prepared||routeSymbols.layout(visible,u,detail,shields);
+    const body=visible.map(o=>draw(o,u,detail,signs.titles.get(o))).join("")+overlay+signs.code;
     return body?'<g id="transport-network" fill="none" stroke-linecap="round" stroke-linejoin="round">'+body+'</g>':"";
   }
   return {read,fresh,kinds,handle,point,same,km,distance,track,preview,project,markup,draw,max,nodes,total};

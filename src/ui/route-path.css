@@ -9,8 +9,15 @@
 #rqDesk button:hover:not(:disabled),#rqOpen:hover:not(:disabled){background:var(--tint)}
 .rqPair{display:flex;gap:5px}
 .rqPair button,#rqExample,#rqInspect{border:1px solid var(--edge);font-weight:600;padding:8px 6px;flex:1}
+#rqMixed{font-size:11.5px;color:var(--soft);line-height:1.6;margin:8px 1px}
+#rqMixed label{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600}
+#rqMixed select{flex:1;min-width:0;padding:5px}
+#rqMixed summary{cursor:pointer;color:var(--link);margin:4px 0}
+#rqSpeeds{margin:5px 0}
+#rqSteps [data-mode] i{background:var(--trip-ink);color:white}
+#rqSteps [data-mode=transfer]{background:var(--field);border-left:3px solid var(--trip-ink)}
 #rqMode{padding:3px;border-radius:8px;background:var(--field);gap:2px}
-#rqMode button{border:1px solid transparent;padding:6px}
+#rqMode button{border:1px solid transparent;padding:6px 1px;min-width:0;font-size:12px}
 #rqMode [aria-pressed=true]{color:var(--link);background:var(--tint);border-color:var(--accent)}
 #rqStops{display:grid;gap:6px;position:relative;margin:10px 0}
 .rqStop{display:grid;min-width:0;padding:5px 6px 5px 7px;border-radius:7px;border:1px solid var(--edge);background:var(--field);margin-right:34px}

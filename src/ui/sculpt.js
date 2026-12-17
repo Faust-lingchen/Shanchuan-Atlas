@@ -187,7 +187,7 @@ function completeJob(job,next,region){
   updateRunButtons();
   if(job==="route"){
     let saved={};
-    for(const key of ["rivers","biome","temperature","rainfall","warnings","habitat","ecoSpec","climate","link"]){saved[key]=model[key];model[key]=next[key];}
+    for(const key of ["rivers","biome","temperature","rainfall","rainEstimated","warnings","habitat","ecoSpec","climate","link"]){saved[key]=model[key];model[key]=next[key];}
     record(()=>{for(const key in saved)[saved[key],model[key]]=[model[key],saved[key]];putEcoSpec(model.ecoSpec);},w*h*7+2000000);
     activeId=null;changedMap();hint("已重算河网和气候，高程保持不变。");return;
   }

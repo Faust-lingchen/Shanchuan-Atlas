@@ -1,0 +1,37 @@
+#displayOpen {display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;border:1px solid var(--edge);color:var(--ink);height:32px;padding:0 8px}
+#displayOpen[aria-pressed=true] {background:var(--tint);color:var(--link);border-color:var(--accent)}
+#display h2 {margin:0 0 10px}
+#display #dpHead{margin-bottom:10px}
+#display #dpHead select{width:68%}
+#display #dpLayers section+section{margin-top:10px}
+#display .row {margin:7px 0;gap:6px}
+#display .row select {width:74%;min-width:0;text-overflow:ellipsis}
+#display .dpGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px}
+#display .dpGrid label {cursor:pointer;min-height:28px;white-space:normal;line-height:1.35;gap:7px;font-size:12px;overflow-wrap:anywhere}
+#display .dpGrid label:hover {color:var(--link)}
+#display .dpGrid .dpMuted {color:var(--muted);cursor:default}
+#display .dpGrid p {grid-column:1/-1;margin:4px 0}
+#display #dpActions {display:grid;grid-template-columns:1.35fr 1fr;margin-top:12px}
+#display #dpActions button {font-size:12px;padding:6px 4px}
+#display #dpPNG {background:var(--accent);color:var(--on);font-weight:600}
+#display #dpPNG:hover {background:var(--hover)}
+#display #dpRestore {width:100%;font-size:12px;color:var(--soft)}
+#display #dpHead .dpOutput {border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#display #dpLong{width:68%}
+#display #dpSize {display:block;float:none;text-align:center;font:12px/1.4 var(--sans);color:var(--link);white-space:normal}
+#display #dpSize.limit {color:var(--gold-text)}
+#display #dpClose {min-width:26px;font-size:17px}
+#display #dpLayers>p {padding:0 6px 14px}
+#display #dpRender .dpGrid:empty {display:none}
+@media (max-width:1550px){#saveStatus{font-size:0;gap:0;margin-right:4px}}
+@media (max-width:1300px){#displayOpen span{display:none}#displayOpen{width:30px;padding:0}}
+@media (max-width:1020px){#saveStatus{display:none}}
+@media (max-height:420px) and (min-width:540px) and (max-width:810px){
+  header {grid-template-columns:max-content minmax(0,1fr) max-content}
+  header #tabs {justify-self:center}
+  header #tabs button{padding-inline:2px}
+  header .utilities{gap:1px}
+  header #displayOpen{width:25px}
+  header #downloads{margin-left:1px}
+}
+@media (max-width:480px){.identity .tag{display:none}#displayOpen{width:26px}#downloads{margin-left:0}}

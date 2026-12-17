@@ -2,10 +2,11 @@
 // it never modifies the DEM, district ownership, river geometry or route.
 const routeSurvey=(()=>{
   const tile=24;
-  function riverIndex(rivers,W,H){
+  function riverIndex(rivers,W,H,includeWidth=false){
     const buckets=new Map(),cols=Math.ceil(W/tile)+1;
     for(const r of rivers){
-      const a=riverCenterline(r);
+      const z=includeWidth&&r.flux?.length===r.path.length&&Number.isFinite(r.discharge)?widths(r):null;
+      const a=riverCenterline(r,z);
       for(let i=1;i<a.length;i++){
         const p=a[i-1],q=a[i],piece={p,q,r,i,a};
         if(p[0]===q[0]&&p[1]===q[1])continue;
@@ -65,7 +66,9 @@ const routeSurvey=(()=>{
             const X=a[0]+dx*t,Y=a[1]+dy*t;
             if(!dry(X,Y))continue;
             const m=(dist[j-1]+t*(dist[j]-dist[j-1]))*step;
-            hits.push({kind:"river",m,x:X,y:Y,name:channelName(r),river:r.id});
+            const radius=p[2]==null?0:p[2]+(q[2]-p[2])*u;
+            const sine=Math.abs(den)/(Math.hypot(dx,dy)*Math.hypot(ex,ey));
+            hits.push({kind:"river",m,x:X,y:Y,name:channelName(r),river:r.id,radius,sine});
           }
         }
       }

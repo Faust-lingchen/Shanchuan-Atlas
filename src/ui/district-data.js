@@ -15,6 +15,8 @@ const districtData=(()=>{
     return {id,locked:t.locked===true,name:text(t.name,40)||"政区 "+id,alias:text(t.alias,60),note:text(t.note,450),
       color:validColor(t.color,colors[(id-1)%colors.length]),parent:Number.isInteger(t.parent)?t.parent:0,
       stroke:typeof t.stroke==="string"&&Object.hasOwn(districtBorders.patterns,t.stroke)?t.stroke:"auto",
+      ...(!t.parent&&Number.isSafeInteger(t.popTarget)&&t.popTarget>=0&&t.popTarget<=1e11?{popTarget:t.popTarget}:{}),
+      ...(!t.parent&&Number.isFinite(t.urbanRate)&&t.urbanRate>=0&&t.urbanRate<=100?{urbanRate:Math.round(t.urbanRate*100)/100}:{}),
       ...(captions.length?{captions}:{}),...(captionLayouts?{captionLayouts}:{})};
   }
   function style(s){
@@ -22,7 +24,7 @@ const districtData=(()=>{
     const border=typeof s?.border==="string"&&Object.hasOwn(districtBorders.patterns,s.border)?s.border:"atlas";
     const sea=skin==="paper"&&s?.border==null&&s?.sea==="#fafbfc"?styles.paper[1]:s?.sea;
     const subBorder=typeof s?.subBorder==="string"&&Object.hasOwn(districtBorders.patterns,s.subBorder)?s.subBorder:"dash";
-    return {skin,border,subBorder,subWeight:numIn(s?.subWeight,0,200,100),sea:validColor(sea,styles[skin][1]),ink:validColor(s?.ink,styles[skin][2]),
+    return {skin,...(typeof s?.shading==='boolean'?{shading:s.shading}:{}),border,subBorder,subWeight:numIn(s?.subWeight,0,200,100),sea:validColor(sea,styles[skin][1]),ink:validColor(s?.ink,styles[skin][2]),
       opacity:numIn(s?.opacity,0,100,100),width:numIn(s?.width,0,5,1.4),
       layers:districtLayers.read(s),labels:s?.labels!==false,subs:s?.subs!==false,bilingual:s?.bilingual!==false};
   }

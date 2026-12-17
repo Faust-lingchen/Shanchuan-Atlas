@@ -1,4 +1,23 @@
 /* Place editor and both layer stacks share controls and theme tokens. */
+#pnHandles [data-harbor] {pointer-events:visiblePainted;cursor:pointer}
+#pnWorkspace #hpChoices button[aria-pressed=true]{color:var(--on);background:var(--accent);box-shadow:inset 0 0 0 1px var(--link)}
+#hpChoices small{font-family:"Times New Roman",serif}
+#pnPort{margin:10px 0 8px;padding:10px;border:1px solid var(--edge);background:var(--tint);border-radius:9px;font-size:12px}
+#pnPort .hpHead,#pnPort .hpSearch{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--link)}
+#pnPort label{display:flex;align-items:center;gap:5px;font-size:12px}
+#pnPort #hpOwner{width:0;min-width:0;flex:1;max-width:none;text-overflow:ellipsis;font-size:12px}
+#pnPort .hpSearch,#hpOptions,#hpLinks{margin-top:8px}
+#hpStatus{white-space:pre-line;text-wrap:balance;margin-top:8px;line-height:1.6;color:var(--soft);overflow-wrap:anywhere}
+#hpChoices,#hpLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#pnPort button,#pnCreatePort,#rtPorts{min-height:30px;padding:4px 6px;border-radius:6px;border:1px solid var(--edge);background:var(--card);color:var(--link);font-size:12px}
+#pnPort .hpSearch button{flex:1}
+#pnPort button[aria-pressed=true],#pnPort #hpApply{background:var(--accent);color:var(--on)}
+#pnPort button:hover,#pnCreatePort:hover,#rtPorts:hover{border-color:var(--accent)}
+#hpChoices button{font-variant-numeric:tabular-nums}
+#hpChoices small{display:block;margin-top:3px;font-size:10px}
+#hpApply,#pnCreatePort,#rtPorts{width:100%;margin-top:7px}
+#rtPorts{display:flex;align-items:center;justify-content:center;gap:7px}
+#rtPorts svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 #pnHandles,.placeOverlay { position:absolute; inset:0; pointer-events:none; overflow:hidden }
 #pnHandles svg,.placeOverlay svg { display:block; width:100%; height:100% }
 #paper { isolation:isolate }
@@ -13,37 +32,43 @@
 .pnNav button { min-height:30px; color:var(--soft); font-size:12px; padding:2px }
 .pnNav button[aria-pressed=true] { background:var(--card); box-shadow:0 1px 3px #0002; color:var(--link); font-weight:600 }
 #pnTotal { font-variant-numeric:tabular-nums; font-size:11px; margin-left:2px; color:var(--muted) }
-#places button,#places input,#places select { scroll-margin-top:45px }
-#places p { margin:8px 0 0; line-height:1.58 }
-#places h2 { margin-bottom:10px }
+#pnWorkspace button,#pnWorkspace input,#pnWorkspace select { scroll-margin-top:45px }
+#pnWorkspace p { margin:8px 0 0; line-height:1.58 }
+#pnWorkspace h2 { margin-bottom:10px }
 #pnEditor section,#pnStack section,#pnIndex section,.pnOutput { padding:12px }
 #pnBase,.pnOutput { margin-top:var(--gap) }
 .pnOutput .buttons { margin:0 }
-#pnKinds { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin-bottom:12px }
+#pnKinds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:12px }
 #pnKinds button {
   font-size:11px; line-height:1.15; display:flex; flex-direction:column; align-items:center; gap:5px;
   padding:7px 0; border:1px solid var(--line); background:var(--field);color:var(--soft)
 }
+#pnWorkspace > .pnNav { grid-template-columns:1fr 1.15fr 1fr }
+#stDock #pnAdd { margin-left:auto }
+#stDock #pnKinds { grid-template-columns:1fr 1fr }
+#stDock #pnKinds button { flex-direction:row; justify-content:center }
+#pnGoTowns { display:block; color:var(--link); font-size:12px; padding:2px 0; margin:10px 0 0; text-align:left }
+#stDock #pnGoTowns,#stDock #pnImport,#stDock #pnWorkspace > .pnNav { display:none }
 #pnKinds svg { color:var(--link) }
 #pnKinds [data-kind=river] svg,#pnKinds [data-kind=sea] svg,#pnKinds [data-kind=lake] svg,#pnKinds [data-kind=strait] svg { color:var(--blue) }
 #pnKinds [data-kind=capital] svg,#pnKinds [data-kind=peak] svg { color:var(--gold-text) }
 #pnKinds button:enabled:hover,.pnNav button:hover { border-color:var(--accent);color:var(--link) }
 #pnKinds button[aria-pressed=true] { background:var(--tint); color:var(--link);border-color:var(--accent) }
-#places .pnField { font-size:12px; gap:12px; margin-top:7px }
-#places .pnField input,#places #pnQuery { max-width:none;flex:1;min-width:0;width:100%;font-size:13px }
-#places .pnField input:focus,#pnQuery:focus { border-color:var(--accent) }
+#pnWorkspace .pnField { font-size:12px; gap:12px; margin-top:7px }
+#pnWorkspace .pnField input,#pnWorkspace #pnQuery { max-width:none;flex:1;min-width:0;width:100%;font-size:13px }
+#pnWorkspace .pnField input:focus,#pnQuery:focus { border-color:var(--accent) }
 #pnPlace { margin-top:11px; min-height:34px }
 #pnDemo { color:var(--gold-text) }
 #pnDemo:not([hidden])+#pnNew { margin-left:0 }
 #pnHint { min-height:36px; font-size:11.5px; font-variant-numeric:tabular-nums }
 #pnDelete,#pnRemove { color:var(--danger) }
-#places .pnUtility { margin:8px 0 0 }
-#places .pnUtility button { min-height:28px; padding:4px }
-#places input[type=color] { width:26px; height:24px; border:1px solid var(--edge); background:var(--field); padding:0; border-radius:5px }
-#places input[type=color]::-webkit-color-swatch-wrapper { padding:2px }
-#places input[type=color]::-webkit-color-swatch { border:0;border-radius:3px }
-#places .pnColors { font-size:12px; margin-bottom:8px }
-#places .pnColors label { gap:5px }
+#pnWorkspace .pnUtility { margin:8px 0 0 }
+#pnWorkspace .pnUtility button { min-height:28px; padding:4px }
+#pnWorkspace input[type=color] { width:26px; height:24px; border:1px solid var(--edge); background:var(--field); padding:0; border-radius:5px }
+#pnWorkspace input[type=color]::-webkit-color-swatch-wrapper { padding:2px }
+#pnWorkspace input[type=color]::-webkit-color-swatch { border:0;border-radius:3px }
+#pnWorkspace .pnColors { font-size:12px; margin-bottom:8px }
+#pnWorkspace .pnColors label { gap:5px }
 #pnPens .pen { grid-template-columns:34px 1fr 42px; min-height:27px }
 #pnStyle .row,#pnStyle>label { font-size:12px }
 #pnFont { width:72%;max-width:72% }
@@ -76,7 +101,7 @@
 @media (max-width:810px) and (orientation:portrait) {
   #pnEditor>section:first-child {display:grid; grid-template-columns:1fr 1fr;gap:6px}
   #pnEditor>section:first-child>:not(.pnField) {grid-column:1/-1;margin:0}
-  #places .pnField {gap:4px;margin:0}
+  #pnWorkspace .pnField {gap:4px;margin:0}
   #pnKinds button {padding:5px 0;gap:2px}
 }
 

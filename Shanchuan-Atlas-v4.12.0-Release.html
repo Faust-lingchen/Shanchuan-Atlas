@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山川图志 4.12.0 正式版 · 更新说明</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ed;color:#1a353b;font:17px/1.7 "Times New Roman",SimSun,serif}
+main{margin:auto;max-width:870px;padding:40px 36px}
+header{border-top:4px solid #126763;padding:14px 0 18px}
+.mast,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#356663;letter-spacing:.09em;font-size:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,6vw,46px);line-height:1.2;margin:22px 0 12px}
+h1 small{font-size:17px;vertical-align:middle;font-weight:normal;color:#126763}
+h2{font-size:22px;margin:0 0 12px}
+section,footer{border-top:1px solid #bfcac2;padding:20px 0}
+section strong,.num{color:#0b6964}
+.num{font-size:16px;margin-right:16px;letter-spacing:.1em}
+dl{margin:0;display:grid;grid-template-columns:8em 1fr;gap:10px 16px}
+dt{font-weight:bold}dd{margin:0}
+ol{margin:0;padding-left:1.4em}li+li{margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:14px 0 10px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 12px;border-bottom:1px solid #ccd4ca}
+th:first-child,td:first-child{text-align:left}thead{background:#e1ebe3}
+.note{font-size:15px;color:#435d5b}
+@media(max-width:600px){main{padding:20px 16px}dl{display:block}dd{margin:0 0 10px}th,td{padding:5px 4px;font-size:15px}h1 small{white-space:nowrap}}
+@page{size:A4;margin:14mm 16mm}
+@media print{body{font-size:11pt;line-height:1.46;background:white}main{padding:0}header,section,footer{padding:9px 0}dl{gap:6px 12px}table{margin:9px 0}td,th{padding:4px 10px}h1{margin:12px 0;font-size:27pt}section,table{break-inside:avoid}h2{font-size:15pt;margin-bottom:7px}.note{font-size:10pt}}
+</style>
+<main>
+<header>
+<div class="mast"><b>SHANCHUAN ATLAS</b><time datetime="2026-12-17">2026.12.17</time></div>
+<h1>山川图志 4.12.0　<small>正式版</small></h1>
+<p>本版整合自 4.11.0 以来的人口、交通和气候更新。中英文版各自为一个离线 HTML 文件，双击即可使用，工程 JSON 可以互通。</p>
+</header>
+<section>
+<h2><span class="num">01</span>旧地图怎么升级</h2>
+<ol>
+<li>在旧版选择<strong>「导出地图 → 保存工程」</strong>，将 JSON 保存到本机。浏览器可能分开保存各版历史。</li>
+<li>在新版「底图」里载入 JSON。带快照的工程保留原降水，只有底图和参数的早期工程会重新生成。</li>
+<li>要应用新算法，选<strong>「气候 → 重算降水」</strong>。现有地形、气温、河道和线路均保留。联动开启时，生态也会更新。</li>
+</ol>
+<p class="note" style="margin-top:10px">如需更新河网，先另存一份工程。「水系 → 按现有高程重算水系」会替换现有河道，包括手绘河道。</p>
+</section>
+<section>
+<h2><span class="num">02</span>网格加密后，内陆降水更稳定</h2>
+<p>水汽输送和迎风坡抬升改为按地图距离计算。海岸缺测点只从相连陆地取值。没有采样点的小岛会显示「海岛估算」。</p>
+<table aria-label="Cordigy 固定高程下的陆地降水指数">
+<thead><tr><th>网格数</th><th>陆地平均指数</th><th>最高指数</th><th>估算像素</th></tr></thead>
+<tbody>
+<tr><td>2 万</td><td>11.669</td><td>39</td><td>800</td></tr>
+<tr><td>5 万</td><td>11.606</td><td>38</td><td>200</td></tr>
+<tr><td>10 万</td><td>11.628</td><td>41</td><td>1</td></tr>
+</tbody>
+</table>
+<p class="note">Cordigy 固定地形对照，图幅 4096 × 1898，共 2,925,602 个陆地像素。从 2 万格增至 10 万格，陆地均值下降 0.35%。该结果只适用于本图及其参数。指数尚无固定的毫米换算关系，43+ 仅表示图例最深色。</p>
+</section>
+<section>
+<h2><span class="num">03</span>从聚落选址到陆海交通</h2>
+<dl>
+<dt>人口与聚落</dt><dd>按国家设置人口和城市化率，结合地形、水系与气候选址，按省州或城市导出统计。</dd>
+<dt>公路与铁路</dt><dd>自动生成全国路网，补充环线和跨境连接，预览桥隧并检查沿线地形。</dd>
+<dt>港口与航线</dt><dd>为沿海城市选港并接入路网，手绘航线可吸附泊位。可比较用时、里程与换乘次数。</dd>
+<dt>制图与导出</dt><dd>加快大图等高线、分层设色和密集路网预览，支持调整铁路图式和导出比例。</dd>
+</dl>
+</section>
+<footer><span>山川图志　·　更新说明</span><span>4.11.0 → 4.12.0</span></footer>
+</main>
+</html>

@@ -3,12 +3,74 @@
     <button data-route-base="political">政区图</button><button data-route-base="topo">等高线</button><button data-route-base="relief">地形</button>
   </div>
   <section id="rbDesk" hidden>
-    <h2>公路网生成<button id="rbExit">返回编辑</button></h2>
+    <h2>路网生成<button id="rbExit">返回编辑</button></h2>
     <div id="rbSetup">
-      <div id="rbModes" role="group" aria-label="规划方式"><button id="rbNetwork">城际路网</button><button id="rbRing">城市环线</button></div>
-      <div class="rbBar"><b id="rbCount"></b><button id="rbSample">示例城镇</button><button id="rbClear">清空</button></div>
+      <div id="rbKinds" role="group" aria-label="选择交通方式">
+        <button id="rbRoad" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3 3 17M13 3 17 17M10 4V7M10 12V16"/></svg>公路</button>
+        <button id="rbRail" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2V18M14 2V18M3 4H17M3 10H17M3 16H17"/></svg>铁路</button>
+        <button id="rbSea" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 14 3 9l7-3 7 3-2 5M7 7V3h6v4M10 7v6M2 16q2 2 4 0t4 0 4 0 4 0"/></svg>航线</button>
+      </div>
+      <div id="rbSeaBox" hidden>
+        <div class="rsSettings">
+          <label>港口范围<select id="rbSeaCountry"></select></label>
+          <label>自动选点<select id="rbSeaSource">
+            <option value="coast">港口和沿海城镇</option><option value="ports">仅港口标记</option><option value="manual">手动选点</option>
+          </select></label>
+          <label>航网布局<select id="rbSeaPlan">
+            <option value="tree">骨干航网</option><option value="mesh">加密 · 减少绕行</option><option value="order">按选点顺序停靠</option>
+          </select></label>
+          <label>离岸偏好<select id="rbSeaMargin">
+            <option value="0">短程优先</option><option value="1" selected>适度离岸</option><option value="2">远离海岸</option>
+          </select></label>
+          <label><input type="checkbox" id="rbSeaLake">包含内湖轮渡</label>
+        </div>
+        <div id="rbPortSetup">
+          <label><input type="checkbox" id="rbSeaPorts" checked>自动建港与接驳</label>
+          <div><label><input type="checkbox" id="rbSeaRoad" checked>接入公路</label><label><input type="checkbox" id="rbSeaRail" checked>接入铁路</label></div>
+          <p>沿用已有泊位，给通航的沿岸城市补建港口。仅连接境内可达的附近路网。</p>
+        </div>
+        <div class="rbBar"><b id="rbSeaCount"></b><button id="rbSeaRestore">重选</button><button id="rbSeaClear">清空</button></div>
+        <div id="rbSeaPins"></div>
+        <p id="rbSeaNote"></p>
+        <p>点击沿海城镇、岸边或水面增加停靠点，再点可移除。陆上选点会移至附近水面，城镇位置不变。</p>
+      </div>
+      <label id="rbClass" hidden>铁路等级<select id="rbRailType"><option value="rail">普通铁路</option><option value="fast">高速铁路</option></select></label>
+      <div id="rbModes" role="group" aria-label="规划方式"><button id="rbNetwork">城际路网</button><button id="rbNational" aria-pressed="false">全国路网</button><button id="rbRing">城市环线</button><button id="rbRegional" hidden>区域环线</button><button id="rbBorder" aria-pressed="false">跨国联络</button></div>
+      <div id="rbBorderBox" hidden>
+        <label for="rbHome">出发国<select id="rbHome"></select></label>
+        <label for="rbPeer">陆上邻国<select id="rbPeer"></select></label>
+        <label for="rbQuota">通道总数<select id="rbQuota"><option value="1">1 条 · 首条通道</option><option value="2">最多 2 条</option><option value="3">最多 3 条</option></select></label>
+        <label><input type="checkbox" id="rbTowns" checked>缺少同类路网时接入城镇</label>
+        <div id="rbBorderInfo" role="status"></div>
+        <p>沿共同陆地边界选线。只连接同类线路，避开水面、第三国和桥隧内部。已通车的口岸占用通道名额。</p>
+      </div>
+      <div id="rbNationBox" hidden>
+        <label>规划范围<select id="rbCountry"></select></label>
+        <label>城镇覆盖<select id="rbCoverage"><option value="128">尽量覆盖 · 128</option><option value="64">主要城镇 · 64</option><option value="24">核心枢纽 · 24</option></select></label>
+        <label id="rbLinksRow">公路补环<select id="rbLinks"><option value="1">适量 · 优先减少绕行</option><option value="2">加密 · 更多横向联络</option><option value="0">关闭 · 仅接通城镇</option><option id="rbRetrofit" value="3">仅补既有公路</option></select></label>
+        <label id="rbStationsRow" hidden>铁路设站<select id="rbStations"><option value="hubs">精选枢纽 · 长干线优先</option><option value="all">覆盖全部所选城镇</option></select></label>
+        <div id="rbAutoBox" hidden>
+          <label for="rbChance">自动接入邻国<output id="rbChanceValue" for="rbChance">40%</output></label>
+          <input id="rbChance" type="range" min="0" max="100" step="1" value="40" aria-describedby="rbChanceHint">
+          <div id="rbChanceHint">按地图种子为每个陆上邻国单独抽取，只接已有同类路网。0% 关闭，100% 逐国尝试。</div>
+        </div>
+        <div id="rbNationDetail"></div>
+        <button id="rbCreateCities" hidden>去人口面板生成城镇</button>
+        <button id="rbRestore">恢复自动选择</button>
+      </div>
+      <div id="rbStandard">
+      <label id="rbLayout">组网策略<select id="rbStrategy"><option value="trunk">干线优先</option><option value="cost" selected>最低成本</option></select></label>
+      <div class="rbBar"><b id="rbCount"></b><button id="rbSample">示例城镇</button><button id="rbNearby" hidden>补选附近城市</button><button id="rbClear">清空</button></div>
+      <div id="rbMethod"></div>
       <div id="rbPins"></div>
       <p id="rbTip"></p>
+      <details id="rbEndpoints" hidden>
+        <summary>起终点与必经地</summary>
+        <label>干线起点<select id="rbFrom"></select></label>
+        <label>干线终点<select id="rbTo"></select></label>
+        <p>点击下方地点设为必经地，沿途顺序由系统选择。</p>
+        <div id="rbVia"></div>
+      </details>
       <div id="rbCircle" hidden>
         <label>目标半径<input id="rbRadius" type="number" min="0.01" step="any" value="30" aria-label="环线半径（公里）"> km</label>
         <p id="rbRadiusTip"></p>
@@ -17,30 +79,49 @@
         <input type="search" id="rbSearch" placeholder="搜索名称或别名" aria-label="搜索城市和港口">
         <div id="rbCities"></div>
       </details>
-      <label><input type="checkbox" id="rbReuse" checked><span id="rbReuseText">优先沿用可见公路</span></label>
+      <label id="rbConnect"><input type="checkbox" id="rbReuse" checked><span id="rbReuseText">优先沿用可见公路</span></label>
       <details id="rbAccess"><summary>比选接入口</summary><div id="rbGates"></div></details>
       <label id="rbAltBox">备用通道<select id="rbBackup"><option value="0">不增设</option><option value="1">最多 1 条</option><option value="2">最多 2 条</option></select></label>
-      <label><input type="checkbox" id="rbWet">允许新路跨水</label>
+      <label><input type="checkbox" id="rbWet">允许新线跨水</label>
+      </div>
+      <div id="rbStructures" class="rtStructureBox">
+        <label>自动桥隧<select id="rbWorkMode"><option value="both">桥梁和隧道</option><option value="bridge">仅桥梁</option><option value="tunnel">仅隧道</option><option value="off">关闭</option></select></label>
+        <label id="rbAutoGradeBox" title="结合人口、行政职能与沿线连接分级。手动更改的等级优先。"><input type="checkbox" checked id="rbAutoGrade">按城镇与路网自动分级</label>
+        <b id="rbWorkCount" role="status" hidden></b>
+      </div>
       <button class="rbMain" id="rbStart">生成候选路网</button>
-      <p>按里程、坡度、爬升及水系比较走向。允许跨水时，桥梁需另行标注。</p>
+      <p id="rbCriteria">候选走向会比较地形和桥隧成本。跨海或跨湖需勾选「允许新线跨水」。</p>
     </div>
     <div id="rbBusy" hidden><b id="rbProgress" role="status"></b><progress id="rbMeter"></progress><button id="rbCancel">停止计算</button></div>
     <div id="rbResults" hidden>
       <div class="rbBar"><button id="rbBack">重新选点</button><button id="rbFit">查看全网</button></div>
       <div id="rbTotals">
         <b id="rbGroups"></b>
-        <div><span>新建公路</span><span>沿用公路</span></div>
+        <div><span id="rbNewLabel">新建公路</span><span>沿用公路</span></div>
         <div><strong id="rbKm"></strong><strong id="rbOld"></strong></div>
       </div>
+      <div id="rbAttempts" hidden></div>
+      <div id="rbPortPreview" hidden>
+        <b id="rbPortTotal"></b>
+        <div id="rbPortNote"></div>
+        <details id="rbPortDetails"><summary>逐港选择与接入情况</summary>
+          <p>绿色菱形为新港。+ 新接入　✓ 已接入　– 未接入</p>
+          <div id="rbPortList"></div>
+        </details>
+      </div>
+      <div id="rbTiers" hidden></div>
+      <div id="rbAutoResult" hidden role="status"></div>
+      <div id="rbSpine" hidden></div>
+      <div id="rbItinerary" hidden></div>
       <div class="rbBar" id="rbChoice"><b id="rbSelected"></b><button id="rbAll">全选</button><button id="rbNone">全不选</button></div>
       <div id="rbRows"></div>
       <div id="rbInfo" hidden></div>
       <div id="rbEdit">
         <div class="rbBar"><b>调整走向</b><button id="rbZoom">定位</button><button id="rbReset">还原</button></div>
         <div id="rbProfiles"></div>
-        <div id="rbStats"></div>
-        <label>道路等级<select id="rbGrade"></select></label>
-        <p>双击路段加点，拖动白点调整曲线。点击其他候选路可切换。</p>
+        <div id="rbStats" title="工程折算将起伏、桥梁、隧道和大段水面折算为平地里程，数值越小越经济。关闭标注仍计入选线。"></div>
+        <label><span id="rbGradeLabel">道路等级</span><select id="rbGrade"></select></label>
+        <p>双击线路加点，拖动白点调整曲线。点击其他候选线可切换。</p>
       </div>
       <div id="rbNotice" role="status"></div>
       <button class="rbMain" id="rbApply">应用已选</button>
@@ -49,7 +130,13 @@
   <section id="rqDesk" hidden>
     <h2>路网寻路<button id="rqExit">返回编辑</button></h2>
     <div id="rqMode" class="rqPair" role="group" aria-label="选择交通方式">
-      <button data-travel="road">公路</button><button data-travel="rail">铁路</button>
+      <button data-travel="mixed">综合换乘</button><button data-travel="road">公路</button><button data-travel="rail">铁路</button><button data-travel="sea">航线</button>
+    </div>
+    <div id="rqMixed" hidden>
+      <label>路线偏好<select id="rqPolicy"><option value="fast">用时最短</option><option value="short">里程最短</option><option value="few">换乘最少</option></select></label>
+      <details><summary>换乘与估时规则</summary>
+      公铁在同一车站节点换乘，航线在端点或对应的沿岸城镇接驳。只统计跨交通方式换乘。公铁换乘预留 15 分钟，水陆换乘预留 40 分钟。接驳按 20 km/h 计，起终点偏移另列。
+      <div id="rqSpeeds"></div></details>
     </div>
     <div id="rqStops">
       <div class="rqStop">
@@ -70,7 +157,7 @@
     <div id="rqHint" role="status"></div>
     <div id="rqResult" hidden>
       <div class="rqSummary">
-        <span>最短里程</span><strong id="rqTotal"></strong>
+        <span id="rqMetric">最短里程</span><strong id="rqTotal"></strong>
         <div id="rqExtra"></div>
       </div>
       <div id="rqStepTitle">行程分段<span id="rqCount"></span></div>
@@ -121,9 +208,9 @@
   <section id="rtDesk">
     <h2>交通网络 <span id="rtFormat"></span></h2>
     <div class="rqTools">
-      <button id="rbOpen" title="选择城市，按地形生成候选公路网">
+      <button id="rbOpen" title="选择城镇或停靠点，生成公路、铁路或航线">
         <svg viewBox="0 0 20 20"><path d="M5 14 9 6l6 8H5"/><circle cx="4" cy="15" r="2.3"/><circle cx="9" cy="5" r="2.3"/><circle cx="16" cy="15" r="2.3"/></svg>生成路网</button>
-      <button id="rqOpen" title="沿已有公路或铁路查询最短里程">
+      <button id="rqOpen" title="查询综合换乘或单一方式的路线">
         <svg viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.3"/><path d="M6.5 5H13a2.5 2.5 0 0 1 0 5H7a2.5 2.5 0 0 0 0 5h6.5"/><circle cx="16" cy="15" r="2.3"/></svg>路网寻路</button>
       <button id="rnOpen" title="查找未接端点、交点和独立路网">
         <svg viewBox="0 0 20 20"><path d="M5 5l5 5 5-5m-5 5v5"/><circle cx="4" cy="4" r="2.5"/><circle cx="16" cy="4" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>路网检查</button>
@@ -133,15 +220,24 @@
       <button data-route-kind="rail" title="新建铁路（2）"><i class="rt-rail"></i>铁路</button>
       <button data-route-kind="sea" title="新建航线（3）"><i class="rt-sea"></i>航线</button>
     </div>
+    <button id="rtPorts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v13M7 11h10M3 13q1 7 9 8 8-1 9-8m-18 0 3 2m15-2-3 2M15 5a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"/></svg>港口设施</button>
     <div id="rtMethod" class="row buttons" role="group" aria-label="路线绘制方式">
       <button id="rtPoint" title="逐点单击添加节点"><svg viewBox="0 0 20 16"><path d="m3 12 6-9 8 7"/><circle cx="3" cy="12" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="17" cy="10" r="2"/></svg>逐点绘制</button>
       <button id="rtBrush" title="按住拖画，松手生成节点（B）"><svg viewBox="0 0 20 16"><path d="M2 14c4-1 0-6 6-6l3 3c0 4-4 4-9 3Zm6-6 8-7q3-1 2 2l-7 8"/></svg>画笔绘制 <kbd>B</kbd></button>
+    </div>
+    <div id="rtSeaAssist" hidden>
+      <label><input id="rtCoast" type="checkbox" checked>智能靠岸</label>
+      <div id="rtSeaPair" aria-live="polite"><span id="rtFromSea"></span><b aria-hidden="true">→</b><span id="rtToSea"></span></div>
+      <select id="rtBerths" aria-label="从沿岸城市或港口添加停靠点"></select>
     </div>
     <div id="rtAssistBar">
       <button id="rtPlanOpen" title="根据原线和地形试算贴线、缓坡、短程三种走向">
         <svg viewBox="0 0 24 20"><path d="M1 16l6-10 4 6 5-10 7 14M2 18c1-3 10 0 11-4 1-3-5-1-3-5"/></svg>地形选线
       </button>
-      <label><input id="rtPlanAuto" type="checkbox">画完自动比选</label>
+      <div class="rtFinishOptions">
+        <label><input id="rtPlanAuto" type="checkbox">画完自动比选</label>
+        <label id="rtFinishWorkRow" hidden><input type="checkbox" id="rtFinishWorks">画完补标桥隧</label>
+      </div>
     </div>
     <div id="rtPrecision" hidden>
       <span id="rtPrecisionLabel">节点密度</span>
@@ -163,6 +259,7 @@
         <div class="rpHead"><span>方案</span><span>里程</span><span>最大坡度</span><span>跨河</span><span>跨水</span></div>
         <div id="rpChoices" role="group" aria-label="选择线路方案"></div>
         <div id="rpDetails" aria-live="polite"></div>
+        <div class="rtStructureBox"><label><input type="checkbox" id="rpWorks" checked>候选线自动补标桥隧</label><b id="rpWorkCount" hidden></b></div>
         <div id="rpNote" role="status"></div>
         <div id="rpPins">
           <div><span id="rpPinCount"></span><button id="rpClear">清除自选</button></div>
@@ -183,6 +280,13 @@
         <button data-section="tunnel" title="沿当前线路选取一段隧道"><svg viewBox="0 0 24 18"><path d="M3 15v-4a9 9 0 0 1 18 0v4M7 15v-4a5 5 0 0 1 10 0v4M1 15h7m8 0h7"/></svg>隧道</button>
         <button data-section="plain" title="将选中区间恢复为普通路段">清除标记</button>
       </div>
+      <details id="rtAutoWorks" class="rtStructureBox">
+        <summary>自动补标桥隧</summary>
+        <label>补标类型<select id="rtWorkMode"><option value="both">桥梁和隧道</option><option value="bridge">仅桥梁</option><option value="tunnel">仅隧道</option></select></label>
+        <label><input type="checkbox" id="rtRenew">重新计算自动标记</label>
+        <p>勾选后替换所选类型的自动标记。手工标记和旧版未注明来源的标记会保留。</p>
+        <div class="row buttons"><button id="rtDetect">补标本线</button><button id="rtDetectAll">补标全部可见线</button></div>
+      </details>
       <select id="rtJoinChoice" aria-label="选择待合并线路" hidden></select>
       <div id="rtChange" hidden>
         <div id="rtCompare"></div>
@@ -193,6 +297,9 @@
     <button id="rtCancelInk" hidden>取消画笔　Esc</button>
     <div id="rtDraftBox" class="row buttons" hidden><button id="rtBack">退一点</button><button id="rtCancel">取消</button><button id="rtFinish">完成绘制</button></div>
     <div class="rtPair"><label><input type="checkbox" id="rtSnap" checked>吸附城市与节点</label><label><input type="checkbox" id="rtVisible" checked>显示线路</label></div>
+    <div class="rtPair" id="rtNodeOptions"><label><input type="checkbox" id="rtStations" checked>铁路车站</label><label><input type="checkbox" id="rtRoadEnds" checked>公路端点</label></div>
+    <div class="rtPair"><label title="缩小时弱化支线并减少自动号牌，放大后恢复细节"><input type="checkbox" id="rtHierarchy" checked>全国路网随缩放分级显示</label></div>
+    <div class="rtPair"><label><input type="checkbox" id="rtSeparate" checked>公铁并行时自动错开</label></div>
     <div class="rtPair"><label title="放大后仅保留城市与港口小标记，导出时保留原样"><input type="checkbox" id="rtCompact" checked>放大时精简地名和政区标注</label></div>
     <button id="rtExample" class="action" hidden>体验海岬群岛交通示例</button>
   </section>
@@ -215,6 +322,10 @@
       <button id="rtSmooth" aria-pressed="true" title="平滑穿过每一个节点">平滑曲线</button>
       <button id="rtStraight" aria-pressed="false" title="用直线连接每一个节点">折线</button>
       <button id="rtCorner" disabled title="选中中间节点后可让此处保留折角">设为折角</button>
+    </div>
+    <div class="row buttons" id="rtRoundRail" hidden>
+      <button id="rtEase" title="保留车站、接轨点和桥隧，尝试舒缓当前铁路的急弯">舒缓本线弯道</button>
+      <button id="rtEaseAll" title="批量处理可见的平滑铁路，按 Ctrl+Z 整批撤销">舒缓全部铁路</button>
     </div>
     <label class="slider">线宽<output id="rtWidthRead">2.4</output><input id="rtWidth" type="range" min="0.6" max="7" value="2.4" step="0.2"></label>
     <div class="rtMetric"><div>线路长度<strong id="rtLength"></strong></div><div>节点<strong id="rtNodes"></strong></div></div>

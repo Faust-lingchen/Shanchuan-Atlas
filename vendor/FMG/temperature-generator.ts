@@ -3,16 +3,8 @@ import { log } from "@/utils/logger";
 import { minmax, rn } from "@/utils/number-utils";
 
 class TemperatureModule {
-  /** calculate the temperature of every grid cell from its latitude and altitude */
-  generate(): void {
-    grid.cells.temp = this.compute(grid.cells.h);
-  }
-
-  /** temperature of every grid cell for the given heights, the grid itself stays untouched */
-  compute(h: ArrayLike<number>): Int8Array {
-    const { cells, cellsX, points } = grid;
-    const temp = new Int8Array(cells.i.length);
-
+  /** Share the marine reference with sub-grid islands. */
+  marineProfile() {
     const {
       equator: temperatureEquator,
       northPole: temperatureNorthPole,
@@ -27,9 +19,7 @@ class TemperatureModule {
     const tempSouthTropic = temperatureEquator + tropics[1] * tropicalGradient;
     const southernGradient = (tempSouthTropic - temperatureSouthPole) / (90 + tropics[1]);
 
-    const exponent = options.map.units.height.exponent;
-
-    const getSeaLevelTemperature = (latitude: number) => {
+    return (latitude: number) => {
       const isTropical = latitude <= 16 && latitude >= -20;
       if (isTropical) return temperatureEquator - Math.abs(latitude) * tropicalGradient;
 
@@ -37,7 +27,20 @@ class TemperatureModule {
         ? tempNorthTropic - (latitude - tropics[0]) * northernGradient
         : tempSouthTropic + (latitude - tropics[1]) * southernGradient;
     };
+  }
 
+  /** calculate the temperature of every grid cell from its latitude and altitude */
+  generate(): void {
+    grid.cells.temp = this.compute(grid.cells.h);
+  }
+
+  /** temperature of every grid cell for the given heights, the grid itself stays untouched */
+  compute(h: ArrayLike<number>): Int8Array {
+    const { cells, cellsX, points } = grid;
+    const temp = new Int8Array(cells.i.length);
+
+    const getSeaLevelTemperature = this.marineProfile();
+    const exponent = options.map.units.height.exponent;
     // temperature drops by 6.5°C per 1km of altitude
     const getAltitudeDrop = (height: number) => {
       if (height < SEA_LEVEL) return 0;

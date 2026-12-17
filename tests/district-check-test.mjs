@@ -15,7 +15,7 @@ try{
    await click("[data-dview=letter]");await click("#dcPanel summary");await scan();
  };
  await p.context().setOffline(true);
- await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html#districts',import.meta.url).href);
+ await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html#districts',import.meta.url).href);
  await p.waitForSelector("#daPresets button",{timeout:90000});
  await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("");});
  const counts=()=>ev(()=>[...$("dcFilters").querySelectorAll("b")].map(b=>Number(b.textContent)));

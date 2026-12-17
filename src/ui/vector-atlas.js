@@ -1,6 +1,11 @@
 // Shared contour geometry for native SVG preview, SVG export and supersampled PNG.
 // Work on the model heights directly. Never infer altitude by tracing colours.
-let vectorCache = null;
+let vectorCache = null, topoRelease = 0;
+const fractionText=Array.from({length:100},(_,i)=>String(i/100).slice(1));
+function fittedNumber(x){
+  const n=Math.round(x*100);
+  return n<0?String(n/100):String(Math.floor(n/100))+fractionText[n%100];
+}
 const vNum = v => Math.round(v * 100) / 100;
 const svgBox = $("vectorSheet");
 function hideVectorSheet() {
@@ -8,9 +13,28 @@ function hideVectorSheet() {
   paper.classList.remove("vector-active");
 }
 function clearVectorSheet() {
+  terrainView.reset();
+  clearTimeout(topoRelease);topoRelease=0;
+  if(probePath&&svgBox.contains(probePath))clearContourProbe();
   hideVectorSheet();
   svgBox.replaceChildren();
-  vectorCache = null;
+  vectorCache=null;
+}
+function manageTopoCache(t){
+  if(t==="topo"){
+    clearTimeout(topoRelease);topoRelease=0;
+    if($("topoMode").value==="raster"&&(vectorCache||svgBox.firstChild))clearVectorSheet();
+    return;
+  }
+  // Keep geometry across quick comparisons, then let go of rendered and
+  // derived data together. Source heights and manual edits live elsewhere.
+  if(topoRelease||!(vectorCache||topoCache||markCache||previewMarks||svgBox.firstChild))return;
+  topoRelease=setTimeout(()=>{
+    topoRelease=0;
+    if(tab==="topo")return;
+    clearVectorSheet();
+    topoCache=markCache=previewMarks=oceanCache=streamAvoid=null;
+  },2000);
 }
 function vectorPanel() {
   const vector = $("topoMode").value === "vector";
@@ -48,20 +72,20 @@ function paddedField(z, W, H, coast) {
 // Midpoints are shared, so the tangent is continuous and the curve does
 // not overshoot the neighbouring segment endpoints.
 function fitRing(line,kind) {
-  if (!kind || !line.closed || line.points.length < 3) return isoString(line);
-  const p=line.points, n=p.length, xy=(x,y)=>vNum(x)+" "+vNum(y);
-  let a=p[n-1], b=p[0];
-  let path="M"+xy((a[0]+b[0])/2,(a[1]+b[1])/2);
-  const pull = kind === 2 ? .12 : 0;
-  for(let j=0;j<n;j++) {
-    const c=p[(j+1)%n];
+  const n=isoCount(line);
+  if(!kind||!line.closed||n<3)return isoString(line);
+  const pull=kind===2?.12:0,xy=(x,y)=>fittedNumber(x)+" "+fittedNumber(y);
+  let a=isoPoint(line,n-1),b=isoPoint(line,0);
+  const parts=["M"+xy((a[0]+b[0])/2,(a[1]+b[1])/2)];
+  for(let j=0;j<n;j++){
+    const c=isoPoint(line,(j+1)%n);
     const x=(b[0]+c[0])/2,y=(b[1]+c[1])/2;
     const area=(c[0]-b[0])*(b[1]-a[1])-(c[1]-b[1])*(b[0]-a[0]);
-    if(Math.abs(area)<.0001)path+="L"+xy(x,y);
-    else path+="Q"+xy(b[0]+pull*(a[0]+c[0]-2*b[0]),b[1]+pull*(a[1]+c[1]-2*b[1]))+" "+xy(x,y);
-    a=b; b=c;
+    if(Math.abs(area)<.0001)parts.push("L"+xy(x,y));
+    else parts.push("Q"+xy(b[0]+pull*(a[0]+c[0]-2*b[0]),b[1]+pull*(a[1]+c[1]-2*b[1]))+" "+xy(x,y));
+    a=b;b=c;
   }
-  return path+"Z";
+  parts.push("Z");return parts.join("");
 }
 function fittedData() {
   const d=topoData(true), fit=+d.cfg.topoFit;
@@ -69,11 +93,12 @@ function fittedData() {
   if(d.cfg.topoLines) for(let v=d.step;v<=d.peak;v+=d.step)
     if(!d.cfg.topoOnly || v%d.major===0)levels.add(v);
   const cuts=[...levels].sort((a,b)=>a-b);
-  const key=fit+"|"+cuts.join(",");
+  const lineKey=d.cfg.topoLines?[d.step,d.cfg.topoOnly?d.major:0].join("/"):0;
+  const key=fit+"|"+lineKey+"|"+cuts.join(",");
   if(vectorCache?.z!==d.z || vectorCache.key!==key) {
-    const coast=marching(paddedField(d.z,w,h,true),w+4,h+4,1,[.5],2)
+    const coast=marching(paddedField(d.z,w,h,true),w+4,h+4,1,[.5],2,true)
       .map(l=>fitRing(l,fit)).join("");
-    const rings=cuts.length ? marching(paddedField(d.z,w,h,false),w+4,h+4,1,cuts,2) : [];
+    const rings=cuts.length ? marching(paddedField(d.z,w,h,false),w+4,h+4,1,cuts,2,true) : [];
     const grouped=new Map();
     for(const ring of rings) {
       if(!ring.closed)throw Error("open-contour");
@@ -83,10 +108,13 @@ function fittedData() {
     }
     const paths=new Map();
     for(const [iso,parts] of grouped)paths.set(iso,parts.join(""));
-    vectorCache={z:d.z,key,coast,rings,paths};
+    // Bands need the fitted path only. Retain vertices for labels and
+    // contour picking exclusively on levels with visible isolines.
+    const lines=d.cfg.topoLines?rings.filter(l=>l.iso%d.step===0&&(!d.cfg.topoOnly||l.iso%d.major===0)):[];
+    const bytes=[...paths.values()].reduce((n,s)=>n+s.length,coast.length);
+    vectorCache={z:d.z,key,coast,rings:lines,paths,bytes};
   }
-  const paths=vectorCache.rings.filter(l=>l.iso%d.step===0 && (!d.cfg.topoOnly || l.iso%d.major===0));
-  return {...d,paths,coast:vectorCache.coast,byLevel:vectorCache.paths};
+  return {...d,paths:vectorCache.rings,coast:vectorCache.coast,byLevel:vectorCache.paths};
 }
 function vectorCoastWidth(d) {
   return vNum(.57*d.scale*(Number(d.cfg.topoCoastWidth)/100));
@@ -116,33 +144,37 @@ function vectorLegend(d,bottom,streams) {
   }
   return s+"</g>";
 }
-function atlasSVG(d,withLegend=false,includeNames=true) {
+function atlasSVG(d,withLegend=false,includeNames=true,preview=null) {
+  // Compose the small layer template separately from multi-megabyte paths.
+  // Exports always receive the complete, self-contained geometry.
+  const attr=path=>preview?'d="" data-curve="'+(preview.push(path)-1)+'"':'d="'+path+'"';
+  const coast=attr(d.coast);
   const bottom=withLegend?Math.round(w*122/1200):0;
   const width=w,height=h+bottom;
   const streams=$("streams").checked;
   const geo=isoDrawing(d,true),maskCode=markMask(d,geo);
   const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+w+' '+(h+bottom)+'" shape-rendering="geometricPrecision">',
     '<title>山川图志 4.4 · '+(d.cfg.topoStyle==="paper"?"等高线":"分层设色")+'地形图</title>',
-    '<defs><clipPath id="clip-land" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="'+d.coast+'"/></clipPath>',
+    '<defs><clipPath id="clip-land" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" '+coast+'/></clipPath>',
     maskCode,'<clipPath id="map-extent"><rect width="'+w+'" height="'+h+'"/></clipPath></defs>',
     '<g id="map-sheet" clip-path="url(#map-extent)">',
     '<rect id="sea" width="'+w+'" height="'+h+'" fill="'+d.theme.water[1]+'"/>',
     oceanSVG(d),
     '<g id="hypsometry" fill-rule="evenodd">',
-    '<path id="band-0" data-min-m="0" fill="'+d.hex[0]+'" d="'+d.coast+'"/>',
+    '<path id="band-0" data-min-m="0" fill="'+d.hex[0]+'" '+coast+'/>',
     '<g clip-path="url(#clip-land)">'];
   // Stack superlevel sets. Holes expose lower layers and never a white seam.
   if(d.cfg.topoStyle!=="paper")for(let j=1;j<d.cuts.length;j++){
     const v=d.cuts[j], path=d.byLevel.get(v);
-    if(path)parts.push('<path id="band-'+v+'" data-min-m="'+v+'" fill="'+d.hex[j]+'" d="'+path+'"/>');
+    if(path)parts.push('<path id="band-'+v+'" data-min-m="'+v+'" fill="'+d.hex[j]+'" '+attr(path)+'/>');
   }
   parts.push('</g></g><g id="contour-lines" '+(maskCode&&labelLayerOn()?'mask="url(#number-cuts)" ':"")+'clip-path="url(#clip-land)" fill="none" stroke="'+d.theme.ink+'" stroke-linejoin="round" stroke-linecap="round">');
   if(d.cfg.topoLines)for(const [v,path] of d.byLevel){
     if(v%d.step || (d.cfg.topoOnly && v%d.major))continue;
     const pen=lineSettings(d,v%d.major===0);
-    parts.push('<path id="line-'+v+'" data-elevation-m="'+v+'" opacity="'+pen.alpha.toFixed(3)+'" stroke-width="'+pen.width.toFixed(3)+'" d="'+path+'"/>');
+    parts.push('<path id="line-'+v+'" data-elevation-m="'+v+'" opacity="'+pen.alpha.toFixed(3)+'" stroke-width="'+pen.width.toFixed(3)+'" '+attr(path)+'/>');
   }
-  parts.push('</g><path id="coastline" fill="none" stroke="#326874" stroke-width="'+vectorCoastWidth(d)+'" stroke-linejoin="round" d="'+d.coast+'"/>');
+  parts.push('</g><path id="coastline" fill="none" stroke="#326874" stroke-width="'+vectorCoastWidth(d)+'" stroke-linejoin="round" '+coast+'/>');
   if(streams){
     parts.push('<g id="rivers" clip-path="url(#clip-land)" fill="#146698">');
     for(const r of model.rivers)parts.push('<path id="channel-'+r.id+'" data-parent="'+r.parent+'" d="'+ribbon(r)+'"/>');
@@ -151,7 +183,7 @@ function atlasSVG(d,withLegend=false,includeNames=true) {
   parts.push(markSVG(d,geo));
   parts.push(scaleMarkup(w,h),"</g>");
   if(bottom)parts.push(vectorLegend(d,bottom,streams));
-  const composed=arrangeLayers(parts.join("")+"</svg>");
+  const composed=arrangeLayers(parts.join("")+"</svg>",coast);
   if(!includeNames||!places.has()&&!routes.has())return composed;
   const at=composed.indexOf('<g id="km-scale"');
   const stop=at>=0?at:composed.lastIndexOf('</g>',bottom?composed.indexOf('<g id="legend-atlas"'):composed.length);
@@ -159,6 +191,7 @@ function atlasSVG(d,withLegend=false,includeNames=true) {
 }
 function refreshVectorInk(){
   if(tab!=="topo"||svgBox.hidden)return false;
+  if(vectorCache)vectorCache.template=null;
   const d=topoData(true);
   for(const path of svgBox.querySelectorAll("#contour-lines path")){
     const pen=lineSettings(d,+path.dataset.elevationM%d.major===0);
@@ -166,18 +199,30 @@ function refreshVectorInk(){
     path.setAttribute("stroke-width",pen.width.toFixed(3));
   }
   svgBox.querySelector("#coastline")?.setAttribute("stroke-width",vectorCoastWidth(d));
+  terrainView.restyle();
   return true;
 }
 function previewVector(){
   try {
-    const d=fittedData();
-    const svg=atlasSVG(d,false,false);
-    svgBox.innerHTML=svg;
+    if(topoCache?.paths){topoCache.paths=null;topoCache.step=0;}
+    const d=fittedData(),curves=[];
+    const template=atlasSVG(d,false,false,curves);
+    if(vectorCache.template!==template||!svgBox.firstChild){
+      const holder=document.createElement("template");
+      holder.innerHTML=template;
+      for(const path of holder.content.querySelectorAll("[data-curve]")){
+        path.setAttribute("d",curves[+path.dataset.curve]);
+        path.removeAttribute("data-curve");
+      }
+      svgBox.replaceChildren(holder.content);
+      vectorCache.template=template;
+    }
     svgBox.hidden=false;
     paper.classList.add("vector-active");
     topoLegend(d);
+    terrainView.update(d);
   } catch(e) {
-    hideVectorSheet();
+    clearVectorSheet();
     $("topoMode").value="raster";
     updateTopoPanel();
     if(e.message==="vector-density"){
@@ -187,7 +232,7 @@ function previewVector(){
     }else{
       console.error(e);hint("矢量预览未能绘制，已切回像素预览。",5000);
     }
-    const d=topoData();
+    const d=topoData(false,true);
     renderTopo(ctx(canvas),d);
     topoLegend(d);
   }

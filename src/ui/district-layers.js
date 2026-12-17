@@ -22,6 +22,7 @@ const districtLayers=(()=>{
     const white=mode==="outline",local=mode==="local",L=s.layers;
     Object.assign(L,{mode,paint:local?"own":"tint",countryFill:!white,provinceFill:!white,
       countryLine:true,provinceLine:true,countryText:!local,provinceText:true});
+    if(white)delete s.shading;
     s.labels=true;s.subs=mode!=="world";
     if(!s.subWeight)s.subWeight=100;
     if(!s.width)s.width=1.4;

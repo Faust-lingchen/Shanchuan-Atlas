@@ -316,14 +316,18 @@ const districts=(()=>{
   function typeStep(o,index,slot){
     return {captionId:o.id,index,slot,points:o.captionLayouts?.[slot]};
   }
+  function reflowCaptions(){
+    if(!art||!shape||tab!=="political")return false;
+    const type=districtType.layout(items,display(),shape);
+    Object.assign(art,type,{ink:art.boundaries+type.labels});
+    const old=$("daArt").querySelector("#district-labels");
+    if(old)old.outerHTML=type.labels;else render();
+    if(routes.has())routes.paint();
+    return true;
+  }
   function applyCaptions(o,slot,points){
     layouts.write(o,slot,points);
-    if(art&&shape&&tab==="political"){
-      const type=districtType.layout(items,display(),shape);
-      Object.assign(art,type,{ink:art.boundaries+type.labels});
-      const old=$("daArt").querySelector("#district-labels");
-      if(old)old.outerHTML=type.labels;else render();
-    }else art=null;
+    if(!reflowCaptions())art=null;
     placeSheet.refresh();queueSave();
   }
   function saveCaptions(next,index){
@@ -389,7 +393,7 @@ const districts=(()=>{
     buildArtwork();
     const panel=$("daSurface");
     if(!shape.warning)panel.innerHTML=A.svg(art.base);
-    const vector=!shape.warning,relief=style.skin==="relief";
+    const vector=!shape.warning,relief=style.shading??style.skin==="relief";
     panel.hidden=!vector;
     paper.classList.toggle("da-vector",vector);
     paper.classList.toggle("da-shade",vector&&relief);
@@ -418,7 +422,7 @@ const districts=(()=>{
   // A 1:1 PNG must keep even one-pixel islands in their original
   // colours. SVG antialiasing there would invent new import categories.
   function paintNative(dest){A.surface(items,grid,display(),dest);}
-  function baseSVG(){return art?.base&&style.skin!=="relief"&&!shape?.warning?A.svg(art.base):"";}
+  function baseSVG(){return art?.base&&!(style.shading??style.skin==="relief")&&!shape?.warning?A.svg(art.base):"";}
   function refresh(){
     if(tab!=="political"){clear();return;}
     analysis=null;shape=null;render();
@@ -480,7 +484,8 @@ const districts=(()=>{
     const name=$("daName").value.trim(),old=selected();
     if(!name){$("daName").focus();return hint("请先输入政区名称。");}
     const id=drawingNew||!old?nextId():active,parent=+$("daParent").value;
-    const next=D.entry({captions:drawingNew?undefined:old?.captions,captionLayouts:drawingNew?undefined:old?.captionLayouts,locked:!drawingNew&&old?.locked,name,alias:$("daAlias").value,color:$("daColor").value,stroke:$("daStroke").value,note:$("daNote").value,parent},id);
+    const next=D.entry({popTarget:drawingNew?undefined:old?.popTarget,urbanRate:drawingNew?undefined:old?.urbanRate,
+      captions:drawingNew?undefined:old?.captions,captionLayouts:drawingNew?undefined:old?.captionLayouts,locked:!drawingNew&&old?.locked,name,alias:$("daAlias").value,color:$("daColor").value,stroke:$("daStroke").value,note:$("daNote").value,parent},id);
     const created=drawingNew||!old,changedParent=created||old.parent!==parent;
     const guard=rules();
     if(changedParent&&(guard.blocked(parent)||!created&&guard.whole(old.id))){
@@ -489,7 +494,11 @@ const districts=(()=>{
     if(created&&items.length>=512)return hint("最多支持 512 个政区。");
     if(created||JSON.stringify(old)!==JSON.stringify(next)){
       remember(snapshot());grid??=new Uint16Array(w*h);
-      if(created)items.push(next);else Object.assign(old,next);
+      if(created)items.push(next);
+      else{
+        Object.assign(old,next);
+        if(next.parent){delete old.popTarget;delete old.urbanRate;}
+      }
     }
     active=id;
     if(changedParent)forgetSet();
@@ -1550,11 +1559,20 @@ const districts=(()=>{
       b.x0=Math.min(b.x0,Math.floor(r.cx-r.rx));b.x1=Math.max(b.x1,Math.ceil(r.cx+r.rx));
       b.y0=Math.min(b.y0,Math.floor(r.cy-r.ry));b.y1=Math.max(b.y1,Math.ceil(r.cy+r.ry));
     }
+    const owner=p=>p.x>=0&&p.x<w&&p.y>=0&&p.y<h&&sum().root[grid[(p.y|0)*w+(p.x|0)]]===focusId;
+    // Clip tracks, not shields. A leader may legitimately place a shield
+    // offshore. Decide ownership at the track station and fit the whole label.
+    const shields=[],lines=routes.markup(true,shields,rendered.boxes);
+    const local=shields.filter(({anchor:[x,y]})=>owner({x,y}));
+    for(const r of local){
+      b.x0=Math.min(b.x0,Math.floor(r.x-r.w));b.x1=Math.max(b.x1,Math.ceil(r.x+r.w));
+      b.y0=Math.min(b.y0,Math.floor(r.y-r.h));b.y1=Math.max(b.y1,Math.ceil(r.y+r.h));
+    }
     const frame=[b.x0-pad,b.y0-pad,b.x1-b.x0+1+pad*2,b.y1-b.y0+1+pad*2];
-    const owner=p=>sum().root[grid[(p.y|0)*w+(p.x|0)]]===focusId;
     const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+frame[2]+'" height="'+frame[3]+'" viewBox="'+frame.join(" ")+'">'+
       '<title>'+A.esc(o.name)+'</title><defs><clipPath id="nation-crop"><path transform="scale(.5)" clip-rule="evenodd" d="'+d+'"/></clipPath></defs>'+
-      rendered.faces+'<g clip-path="url(#nation-crop)">'+districtView.waterMarkup(shape)+routes.markup(true)+rendered.boundaries+'</g>'+rendered.labels+
+      rendered.faces+'<g clip-path="url(#nation-crop)">'+districtView.waterMarkup(shape)+lines+rendered.boundaries+'</g>'+
+      (local.length?'<g id="country-route-shields" fill="none" stroke-linecap="round" stroke-linejoin="round">'+local.map(r=>r.label).join("")+'</g>':"")+rendered.labels+
       placeSheet.political(owner)+'</svg>';
     const name=o.name.replace(/[<>:"/\\|?*]/g,"_").slice(0,40);
     download(new Blob([xml],{type:"image/svg+xml;charset=utf-8"}),"district-"+name+".svg");
@@ -1632,7 +1650,7 @@ const districts=(()=>{
       b.onclick=()=>{
         if(skin==="paper")L.preset(style,"outline");
         else if(style.skin==="paper")L.preset(style,"atlas");
-        style={...style,skin,sea,ink};restyle();
+        style={...style,skin,sea,ink};delete style.shading;restyle();
       };$("daSkins").append(b);
     }
     for(const key of ["width","opacity","sea","ink","labels","subs","bilingual","subBorder","subWeight"]){
@@ -1790,7 +1808,9 @@ const districts=(()=>{
     },true);
   }
   return {init,reset,enter,exit,clear,water,paintNative,baseSVG,flushEntry,rescale,settings,refresh,probe,has:()=>items.length>0,metrics,
-    boxes:()=>art?.boxes||[],ink:()=>tab==="political"&&art?A.svg(art.ink):"",
+    populationData:()=>({items,grid}),
+    reflowCaptions,boxes:()=>art?.boxes||[],ink:()=>tab==="political"&&art?A.svg(art.ink):"",
+    displayStyle:()=>style,applyStyle:s=>{style=s;restyle();},layerChange,
     exportSVG,exportMask,csv,showPlace,filterRoutes,focused:()=>focusId,exportCountry,dense:()=>!!shape?.warning,
     lettering:()=>!!letter?.busy(),unfinished:()=>!!pen||poly.length>0||!!letter?.busy()};
 })();

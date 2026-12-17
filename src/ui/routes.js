@@ -2,7 +2,7 @@
 // occupies one undo entry. In-progress drags never enter autosave or export.
 const routes=(()=>{
   const A=routeArt,wrap=districtArt.svg;
-  const empty=()=>({items:[],draft:null,visible:true,snap:true});
+  const empty=()=>A.read();
   let data=empty(),selected=0,node=-1,mode="edit",back=[],ahead=[],moving=null,hover=null,lastScale=0;
   const ready=()=>!!model&&!["source","mask"].includes(tab);
   const live=()=>ready()&&pane==="routes";
@@ -15,7 +15,59 @@ const routes=(()=>{
   const snapCoord=(t,p)=>Math.hypot(t[0]-p.x,t[1]-p.y);
   const count=()=>data.items.reduce((s,t)=>s+t.points.length,0)+(data.draft?.points.length||0);
   const has=()=>data.items.length>0||!!data.draft;
-  const markup=(political=false)=>data.visible?A.markup(political?districts.filterRoutes(data.items):data.items):"";
+  // Only the map and its hit targets use displaced lines. Editing tools that
+  // operate on the survey (sections, diagnostics, rerouting) show its true path.
+  let screenLines=new Map(),frame=null;
+  // Share the measured collision boxes with the following label pass only.
+  // No screen layout is retained across events, printed sheets or edits.
+  function rememberFrame(k,network,visible,signs){
+    const pending=frame={k,network,tab,visible,boxes:signs.boxes,
+      pins:tab!=="political"&&studio?.places?placeSheet.pinKey():null};
+    queueMicrotask(()=>{if(frame===pending)frame=null;});
+  }
+  const shown=o=>screenLines.get(o)||o;
+  const handlesOf=o=>shown(o).nodes||o.points;
+  function display(items,u,print=false){
+    const preview=!print&&builder?.edges;
+    const enabled=data.separate&&(print||!live()||(!tool||!!builder)&&!moving?.changed);
+    const pins=[],all=preview?items.slice():items,aliases=[];
+    if(preview&&enabled){
+      pins.push(...builder.pins.map(p=>p.xy));
+      for(const e of preview)if(e.on){
+        const {line}=G.active(e),width=F.grades[line.kind][e.grade][2];
+        const marked=builder.structures?.get(e)?.line||line;
+        if(!e.display||e.display.marked!==marked||e.display.shape.grade!==e.grade)
+          e.display={line,marked,shape:{...marked,width,grade:e.grade}};
+        all.push(e.display.shape);aliases.push(e.display);
+        if(e.hit)pins.push(e.hit.pt);
+        for(const hit of e.contacts||[])pins.push(hit.pt);
+      }
+    }
+    const layout=routeOffset.layout(all,u,enabled,pins);
+    if(aliases.length)for(const {line,shape} of aliases)if(layout.has(shape))layout.set(line,layout.get(shape));
+    if(!print)screenLines=layout;
+    return layout.size?items.map(o=>layout.get(o)||o):items;
+  }
+  // Print keeps all enabled shields. Its scale is independent of the last viewport.
+  const compact=k=>k>0&&live()&&$("rtCompact").checked&&(trip||builder?zoom>1.55:placeArt.unit()*k>2.6);
+  function detail(k,print=false,political=tab==="political",bounds=null){
+    const z=placeArt.unit()*k,simple=!print&&compact(k);
+    return {stage:!data.hierarchy?2:print?1:z<1.65?0:z<3.4?1:2,print,k,compact:simple,
+      stations:data.stations,roadEnds:data.roadEnds,political,refs:studio?.display?.refs,names:studio?.display?.names,
+      showAll:!print&&(simple||pane==="places"),
+      boxes:political&&!simple?(bounds||districts.boxes()):[],
+      showWorks:print||!!proposal||!!plan||!!check||!!moving||!!section,focus:!print&&live()&&mode==="edit"?selected:0,seen:new Set()};
+  }
+  // Political maps already have per-kind switches. Other bases share a display filter.
+  function filtered(items,political){
+    if(political)return districts.filterRoutes(items);
+    return items.filter(o=>studio?.display?.[o.kind]!==false);
+  }
+  function markup(political=false,shields=null,bounds=null){
+    if(!data.visible)return "";
+    const items=filtered(data.items,political);
+    return A.markup(display(items,placeArt.unit(),true),placeArt.unit(),"",shields,detail(1,true,political,bounds));
+  }
   const svg=(political=false)=>{const body=markup(political);return body?wrap(body):"";};
   // One stroke = one transaction. No transient samples or live previews
   // enter project history. Retain the last stroke only until a manual edit.
@@ -54,7 +106,8 @@ const routes=(()=>{
       const pts=routeBrush.fit(recent.stroke,value,o.smooth,cap);
       if(!pts||pts.length<2)return hint(!pts?"节点超出上限，请选更精简的密度。":"此笔较短，请保留较高密度。");
       if(pts.length!==o.points.length||pts.some((p,i)=>!A.same(p,o.points[i]))){
-        remember();replace({...o,points:pts});recent.points=pts;node=-1;
+        const next={...o,points:pts};
+        remember();replace(recent.auto?markDrawn({...next,works:[]}):next);recent.points=pts;node=-1;
       }
       density=value;changed();
     }else{density=value;brushPanel();}
@@ -127,6 +180,7 @@ const routes=(()=>{
     if(!pts||pts.length<2){
       refresh();return hint(!pts?"节点超出上限，请降低密度或分段绘制。":"请按住鼠标拖画一段路线。",1700);
     }
+    if(seaGuide.brush(pts))return;
     d.points=pts;recent={stroke:s,points:pts};
     finish();
   }
@@ -216,7 +270,7 @@ const routes=(()=>{
     $("rtWorkCount").textContent="桥梁 "+n+" 段　隧道 "+(o.works.length-n)+" 段";
     for(const r of o.works){
       const row=document.createElement("div"),jump=document.createElement("button"),remove=document.createElement("button");
-      const a=offsetAt(r.from)*kmStep(),b=offsetAt(r.to)*kmStep(),name=W.title[r.kind];
+      const a=offsetAt(r.from)*kmStep(),b=offsetAt(r.to)*kmStep(),name=W.title[r.kind]+(r.auto?" · 自动":"");
       jump.innerHTML="<b>"+name+"</b><span>"+A.distance(a)+" – "+A.distance(b)+"</span>";
       jump.title="定位"+name+" · "+A.distance(b-a);
       jump.disabled=!o.on||!data.visible;
@@ -239,7 +293,7 @@ const routes=(()=>{
       const refPos=+e.target.value,o=current();
       $("rtBadgeVal").value=refPos?refPos+"%":"自动";
       if(!data.draft&&data.visible&&o?.on&&!proposal)view().innerHTML=wrap(A.markup(
-        data.items.map(t=>t===o?{...t,refPos}:t),unit(scale())));
+        data.items.map(t=>t===o?{...shown(t),refPos}:shown(t)),unit(scale()),"",null,detail(scale())));
     };
     $("rtBadgePos").onchange=e=>properties({refPos:+e.target.value});
     $("rtBadge").onchange=e=>{e.target.blur();properties({badge:e.target.checked});};
@@ -268,10 +322,10 @@ const routes=(()=>{
     if(!editing()||!editable()||moving||box||pen||dirtyMap)return hint("请先应用地图修改，选择一条可见的公路或铁路。");
     const o=current();if(o.kind==="sea")return;
     stopTool();mode="edit";tool="plan";node=-1;hover=null;
-    const sites=studio.places.items.filter(q=>q.kind==="city"||q.kind==="capital"||q.symbol==="port").map(q=>A.point(q.x,q.y));
+    const sites=studio.places.items.filter(q=>q.kind==="city"||q.kind==="capital"||(q.kind==="port"||q.symbol==="port")).map(q=>A.point(q.x,q.y));
     const pins=P.anchors(o,data.items,sites),extra=new Set();
     if(keepClicks)o.points.forEach((_,i)=>{if(!pins.fixed.has(i))extra.add(i);});
-    const field={W:w,H:h,land:mask,meters:model.meters},step=kmStep(),rivers=routeSurvey.riverIndex(model.rivers,w,h);
+    const field={W:w,H:h,land:mask,meters:model.meters},step=kmStep(),rivers=routeSurvey.riverIndex(model.rivers,w,h,true);
     const stats=P.summary(o,field,step,rivers);
     if(!stats){stopTool();refresh();return hint("线路太短，无法进行地形比选。");}
     plan={o,pins,extra,field,step,rivers,original:{line:o,stats},active:"original",job:null,preferred:"gentle"};
@@ -325,7 +379,10 @@ const routes=(()=>{
   }
   function showPlan(key){
     if(!plan||!plan.options[key]||plan.job)return;
-    const s=plan,updated=s.options[key].line;
+    const s=plan,line=s.options[key].line;
+    const fixed=key!=="original"&&$("rpWorks").checked?workAnchors(data.items.map(o=>o===s.o?line:o)):null;
+    s.suggest=fixed?Auto.plan(line,s,fixed):null;
+    const updated=s.suggest?.line||line;
     s.active=key;
     if(key!=="original")s.preferred=key;
     proposal=key==="original"?null:{plan:true,updated,items:data.items.map(t=>t===s.o?updated:t)};
@@ -346,10 +403,13 @@ const routes=(()=>{
       }
       b.onclick=()=>showPlan(key);root.append(b);
     }
+    $("rpWorkCount").hidden=!proposal||!s.suggest;
+    if(proposal&&s.suggest)$("rpWorkCount").textContent=[Auto.describe(s.suggest),Auto.warning(s.suggest)].filter(Boolean).join(" · ");
     const label=P.labels[s.active],coarse=t.coarse?" · 稀疏采样":"";
     $("rpDetails").textContent=s.job?"正在计算候选曲线，可按 Esc 退出。":
       (proposal?"里程"+delta(t.km-a.km," km")+"\n累计爬升"+delta(t.up-a.up," m",0):
       "原线累计爬升 "+Math.round(t.up).toLocaleString("zh-CN")+" m")+coarse;
+    if(!s.job)$("rpDetails").textContent+=" · 工程折算 "+A.distance(t.cost);
     let warning=s.message;
     if(!s.job&&!warning&&t.wet>.001)warning="本线有跨水区间，请核对水面位置及桥隧标记。";
     if(!s.job&&!warning&&s.active==="gentle"&&t.max!==null&&a.max!==null&&t.max>=a.max)
@@ -385,6 +445,7 @@ const routes=(()=>{
     return body;
   }
   function bindPlanning(){
+    $("rpWorks").onchange=()=>{if(plan&&!plan.job)showPlan(plan.active);};
     $("rpProfile").onclick=()=>$("rtSurvey").click();
     $("rtPlanOpen").onclick=()=>startPlanning();
     $("rpRange").onchange=$("rpWet").onchange=e=>{e.target.blur();runPlanning();};
@@ -394,9 +455,79 @@ const routes=(()=>{
   }
 
 
+  // A port relocation is one transaction even when several routes call
+  // there. Both undo stacks must still point at the same edit.
+  function portChange(old,next){
+    if(!old?.dock||!next.dock||A.same(old.dock,next.dock)&&A.same(harbors.xy(old),harbors.xy(next)))return null;
+    if(data.draft)return false;
+    const land={W:w,H:h,land:mask},a=harbors.xy(old),b=harbors.xy(next);
+    let water,touched=false;
+    const result=[];
+    for(const o of data.items){
+      const sea=o.kind==="sea",from=sea?old.dock:a,to=sea?next.dock:b;
+      const move=new Map();
+      o.points.forEach((p,i)=>{
+        if((!sea||i===0||i===o.points.length-1)&&A.same(p,from)&&!A.same(from,to))move.set(i,to);
+      });
+      if(!move.size){result.push(o);continue;}
+      touched=true;
+      let line=S.move(o,move);
+      if(line.points.some((p,i)=>i&&A.same(line.points[i-1],p)))return false;
+      const ok=t=>{
+        if(!sea)return routePlanner.safe(t,land);
+        water??={W:w,H:h,land:mask.map(m=>m?0:1)};
+        const pts=A.track(t).samples;
+        return pts.every((q,i)=>!i||seaSegment(pts[i-1],q,water,routePlanner.visitCells));
+      };
+      if(!ok(line)){
+        const cuts=new Set();
+        for(const i of move.keys())for(const j of [i-1,i,i+1])if(j>0&&j<line.points.length-1)cuts.add(j);
+        line=S.corner(line,cuts,true);
+        if(!ok(line))return false;
+      }
+      result.push(line);
+    }
+    return touched?result:null;
+  }
+  function portCommit(list,entry){
+    if(!list)return;
+    remember();entry.portMove=back.at(-1).portMove={};
+    data.items=list;recent=null;seaGuide.clear();refresh();
+  }
+  function portHistory(token,redo){
+    const from=redo?ahead:back,to=redo?back:ahead;
+    if(from.at(-1)?.portMove!==token||data.draft||tool||moving||pen)return false;
+    const prev=from.pop();
+    to.push({items:data.items,selected,portMove:token});
+    data.items=prev.items;selected=prev.selected;node=-1;recent=null;
+    seaGuide.clear();refresh();return true;
+  }
+  function fromPort(port,city,kind){
+    if(!port?.on||!harbors.valid(port)||kind!=="sea"&&!city?.on)return hint("请先启用港口和关联城市，并检查泊位。");
+    if(data.draft||tool||moving||dirtyMap)
+      return hint("请先完成交通编辑并应用地形修改。");
+    if(kind!=="sea"&&A.same(harbors.xy(city),harbors.xy(port)))return hint("城市与港口已共用同一节点。");
+    data.visible=true;
+    switchPane("routes");
+    if(kind==="sea"){
+      $("rtCoast").checked=true;
+      begin("sea",false);
+      if(data.draft)seaGuide.startAt(port);
+      return;
+    }
+    openBuilder();
+    if(!builder)return;
+    switchKind(kind);
+    for(const o of [city,port])buildPin(harbors.xy(o),o.name,o);
+    $("rbReuse").checked=false;
+    $("rbStrategy").value="cost";
+    buildRun();
+  }
+  // @include sea-guide
   // @include route-inspector
   // @include route-query
   // @include route-builder
+  // @include port-network
   const toolText={
     extend:"从高亮的起点或终点按住拖画，松开预览。",
     redraw:"从一个节点拖画到另一个节点，松开预览。可反向画。",
@@ -434,7 +565,9 @@ const routes=(()=>{
     strip.classList.toggle("rtToolsActive",!!tool);
     if(!active)return;
     if(plan)return planningPanel();
-    $("rtSections").hidden=o.kind==="sea";
+    $("rtAutoWorks").hidden=$("rtSections").hidden=o.kind==="sea";
+    $("rtDetect").disabled=$("rtDetectAll").disabled=!!tool||!!moving||dirtyMap;
+    $("rtRenew").disabled=$("rtWorkMode").disabled=!!proposal;
     for(const b of $("rtSections").children){
       b.setAttribute("aria-pressed",tool===b.dataset.section);
       b.disabled=b.dataset.section==="plain"&&!o.works.length;
@@ -466,7 +599,7 @@ const routes=(()=>{
         detail.textContent="跨河 "+before.rivers+" → "+after.rivers+"　最大地表坡度 "+before.max+" → "+after.max;
         $("rtCompare").append(detail);
       }
-      msg=proposal.section?"仅替换所选区间的标记。按 Enter 应用，Esc 取消。":
+      msg=proposal.structures?"现有标记与线路位置保留。按 Enter 应用，Esc 取消。":proposal.section?"仅替换所选区间的标记。按 Enter 应用，Esc 取消。":
         proposal.stroke?"虚线为原路。可切换密度，按 Enter 应用，按 Esc 取消。":
         "合并保留当前线路的编号、图式与名称，桥隧按各自路段保留。";
     }
@@ -483,8 +616,12 @@ const routes=(()=>{
     if(check)return applyNetwork();
     if(!proposal||moving||pen)return;
     if(plan&&!planValid(plan)){stopTool();refresh();return hint("地图已更改，请重新选线。");}
+    if(proposal.structures&&(dirtyMap||proposal.base!==data.items||proposal.meters!==model.meters||proposal.step!==kmStep()||proposal.land!==mask||proposal.rivers!==model.rivers)){
+      stopTool();refresh();return hint("地图已更新，请重新生成。");
+    }
     const p=proposal;recent=null;remember();data.items=p.items;
-    stopTool();node=-1;changed();hint("已更新「"+current().name+"」 · Ctrl+Z 撤销",1600);
+    stopTool();node=-1;changed();
+    hint(p.structures?p.info+" · Ctrl+Z 撤销":"已更新「"+current().name+"」 · Ctrl+Z 撤销",2200);
   }
   function previewPart(s,value){
     const o=current(),n=s.to===null?0:Math.abs(s.to-s.from);
@@ -527,10 +664,11 @@ const routes=(()=>{
     refresh();
   }
   function nearest(o,p,r=10,exclude=-1){
+    const points=handlesOf(o);
     let index=-1,best=r*p.k;
     for(let i=0;i<o.points.length;i++){
       if(i===exclude)continue;
-      const d=snapCoord(o.points[i],p);
+      const d=snapCoord(points[i],p);
       if(d<best){best=d;index=i;}
     }
     return index;
@@ -627,27 +765,66 @@ const routes=(()=>{
     $("rtQuery").value="";
     if(Array.isArray(stored?.items)&&data.items.length!==stored.items.length)hint("已跳过格式不正确或超出上限的线路。");
   }
-  const hub=o=>(o.kind==="city"||o.kind==="capital"||o.symbol==="port")&&placeSheet.visible(o);
+  const hub=o=>(o.kind==="city"||o.kind==="capital"||(o.kind==="port"||o.symbol==="port"))&&placeSheet.visible(o);
   // Print-sized labels can cover an entire junction at street zoom.
   // Only replace them on the live transport canvas, never in exports.
+  function markerBoxes(style){
+    if(!data.visible||!data.items.length||!studio?.places)return [];
+    const items=data.items.filter(o=>o.on&&districtLayers.route(o,style));
+    const u=placeArt.unit();
+    return routeSymbols.nodes(items,data).map(t=>{
+      const r=u*(t.rail?6:3.8);
+      return {cx:t.xy[0],cy:t.xy[1],rx:r,ry:r,o:t.town||{kind:"city"}};
+    });
+  }
+  function labelBarriers(viewMode,print=false){
+    const u=print?placeArt.unit():unit(scale()),boxes=[];
+    const network=print?data.items:proposal?.items||moving?.work||data.items;
+    const lines=print||!live()?filtered(network,viewMode==="political"):network;
+    const approached=[];
+    if(data.visible&&lines.length){
+      const reused=!print&&frame?.network===network&&frame.tab===viewMode&&Math.abs(frame.k-scale())<1e-5;
+      const visible=reused?frame.visible:display(lines,u,print).filter(o=>o.on);
+      const marks=reused?frame.boxes:routeSymbols.layout(visible,u,detail(scale(),print,viewMode==="political")).boxes;
+      boxes.push(...marks);
+      for(const o of visible){
+        if(o.approaches){
+          const r=F.size(o,u)/2+u;
+          for(const [cx,cy] of o.approaches)approached.push({cx,cy,rx:r,ry:r});
+        }
+      }
+    }
+    boxes.push(...approached);
+    if(!print&&live()&&active()&&mode!=="pan"){
+      if(builder)return buildBarriers(boxes,scale());
+      const currentLine=proposal?.updated||data.draft||moving?.work.find(t=>t.id===selected)||current();
+      if(currentLine?.on||data.draft){
+        const r=7/scale();
+        for(const [cx,cy] of handlesOf(currentLine))boxes.push({cx,cy,rx:r,ry:r});
+      }
+    }
+    return boxes;
+  }
   function labels(k){
-    const el=$("rtHubs"),simple=k>0&&live()&&$("rtCompact").checked&&(trip||builder?zoom>1.55:placeArt.unit()*k>2.6);
+    const el=$("rtHubs"),simple=compact(k);
     paper.classList.toggle("rt-compact",simple);
     el.hidden=!simple;
     if(!simple){el.replaceChildren();return;}
-    const body=studio.places.items.filter(hub).map(o=>
-      '<g transform="translate('+o.x+' '+o.y+') scale('+1/k+')" fill="'+o.color+'" stroke="#fffdf5">'+
-      '<circle r="'+(o.kind==="capital"?5:3.6)+'" stroke-width="1.6"/>'+
-      '<text x="9" y="-6" font-size="13" font-family="Times New Roman,SimSun,serif" font-weight="bold" stroke-width="3" paint-order="stroke">'+placeArt.esc(o.name)+'</text></g>').join("");
+    const entries=studio.places.items.map((o,i)=>({o,i})).filter(t=>hub(t.o));
+    const arranged=placeRoom.arrange(entries,{k,compact:true,smart:studio.places.smart,taken:labelBarriers(tab)});
+    const body=arranged.map(m=>placeArt.art(m,m.id)).join("");
     el.innerHTML=body?wrap(body):"";
   }
   function clear(){
+    seaGuide.clear();
+    screenLines=new Map();frame=null;routeOffset.clear();
     releaseBrush();stopTool();recent=null;routeReview.close();labels(0);
     moving=hover=null;lastScale=0;
     for(const el of [view(),handles(),$("rtStrip")])el.hidden=true;
     view().replaceChildren();handles().replaceChildren();
   }
   function exit(){
+    seaGuide.clear();
     releaseBrush();stopTool();recent=null;routeReview.close();labels(0);
     moving=hover=null;handles().hidden=true;handles().replaceChildren();$("rtStrip").hidden=true;
     paint();stage.style.cursor="";
@@ -670,7 +847,10 @@ const routes=(()=>{
     ahead=[];
   }
   function history(redo){
+    if(!tool&&!armed&&!moving&&!data.draft&&(redo?ahead:back).at(-1)?.portMove)
+      return places.undoPort(redo,(redo?ahead:back).at(-1).portMove);
     if(check){
+      if((redo?ahead:back).at(-1)?.portMove)return hint("请先退出路网检查，再撤销港口移动。");
       if(proposal)return cancel();
       const from=redo?ahead:back,to=redo?back:ahead;
       if(!from.length)return;
@@ -687,10 +867,15 @@ const routes=(()=>{
     recent=null;
     const prev=from.pop();data.items=prev.items;selected=prev.selected;node=-1;mode="edit";changed();
   }
-  function changed(){hover=null;refresh();queueSave();}
+  function changed(){
+    hover=null;
+    if(tab==="political"&&model)districts.reflowCaptions();
+    refresh();queueSave();
+  }
   function replace(o){data.items=data.items.map(t=>t.id===o.id?o:t);}
   function properties(fields){
     const old=current();if(!old||moving||proposal||pen||Object.keys(fields).every(k=>old[k]===fields[k]))return;
+    if(seaGuide.busy())seaGuide.abort();
     if(fields.points||fields.corners||fields.works||fields.smooth!==undefined)recent=null;
     if(tool&&tool!=="box")stopTool();
     const next={...old,...fields};
@@ -701,9 +886,20 @@ const routes=(()=>{
   function paint(k=scale()){
     lastScale=k;
     const network=proposal?.items||moving?.work||data.items;
-    const visible=tab==="political"&&!live()?districts.filterRoutes(network):network;
-    const body=ready()&&data.visible?A.markup(visible,unit(k),trip?tripOverlay(k,false,true):builder?builderOverlay(k,true):""):"";
+    frame=null;
+    let body="";
+    if(ready()&&data.visible){
+      const visible=!live()?filtered(network,tab==="political"):network;
+      const u=unit(k),policy=detail(k),items=display(visible,u).filter(o=>o.on);
+      const overlay=trip?tripOverlay(k,false,true):builder?builderOverlay(k,true):"";
+      if(items.length||overlay){
+        const signs=routeSymbols.layout(items,u,policy);
+        rememberFrame(k,network,items,signs);
+        body=A.markup(items,u,overlay,null,policy,signs);
+      }
+    }else{screenLines=new Map();routeOffset.clear();}
     view().hidden=!body;view().innerHTML=body?wrap(body):"";
+    if(moving)moving.rendered=null;
   }
   function redraw(k=scale()){
     if(pen)return;
@@ -716,6 +912,7 @@ const routes=(()=>{
     if(trip){el.innerHTML=wrap(tripOverlay(k));return;}
     if(check){const d=netOverlay(k,ring);el.innerHTML=d?wrap(d):"";return;}
     if(plan){el.innerHTML=wrap(planningOverlay(k,ring));return;}
+    if(proposal?.structures){el.replaceChildren();return;}
     if(marking()){
       const body=sectionOverlay(o,k,ring);
       el.innerHTML=body?wrap(body):"";return;
@@ -723,24 +920,31 @@ const routes=(()=>{
     let body=tool?drawTool(o,k,ring):"";
     if(data.draft){
       body=A.draw(o,unit(k));
-      if(hover&&o.points.length)body+='<path d="'+A.preview(o,hover.pt)+'" fill="none" stroke="#115e63" stroke-width="'+2/k+'" stroke-dasharray="'+6/k+' '+4/k+'"/>';
+      if(hover&&o.points.length){
+        const blocked=hover.invalid||hover.blocked;
+        const path=blocked?"M"+o.points.at(-1).join(" ")+"L"+hover.pt.join(" "):A.preview(o,hover.pt);
+        body+='<path d="'+path+'" fill="none" stroke="'+(blocked?"#bb5727":"#115e63")+'" stroke-width="'+2/k+'" stroke-dasharray="'+6/k+' '+4/k+'"/>';
+      }
     }
     for(let i=0;i<o.points.length;i++){
       const on=multi.size?multi.has(i):i===node;
       const end=tool==="extend"&&!proposal&&(i===0||i===o.points.length-1);
       if(end)body+=ring(o.points[i],10,"#fffdf4","#0b7a75",2);
-      body+=ring(o.points[i],end?6:on?5.6:4,end?"#0b7a75":on?"#ffce69":o.smooth&&o.corners.includes(i)?"#e5ab67":"#fffef7","#125857",1.8);
+      body+=ring(handlesOf(o)[i],end?6:on?5.6:4,end?"#0b7a75":on?"#ffce69":o.smooth&&o.corners.includes(i)?"#e5ab67":"#fffef7","#125857",1.8);
     }
     if(hover?.label)body+=ring(hover.pt,8.5,"none","#087a6f",2.1);
+    if(seaGuide.enabled())return seaGuide.render(el,body,o,k,hover,!!data.draft||!!moving);
     el.innerHTML=body?wrap(body):"";
   }
   function rescale(k){
     routeReview.rescale(k);
     if(pen&&Math.abs(k-pen.k)>.001){releaseBrush();if(live())panel();}
     if(!ready()||!(k>0))return;
-    if(live()&&Math.abs(k-lastScale)>.000001)labels(k);
-    if(!has()&&!builder){lastScale=k;return;}
-    if(Math.abs(k-lastScale)>.000001){paint(k);redraw(k);}
+    if(!has()&&!builder){
+      if(live()&&Math.abs(k-lastScale)>.000001)labels(k);
+      lastScale=k;return;
+    }
+    if(Math.abs(k-lastScale)>.000001){paint(k);if(live())labels(k);redraw(k);}
   }
   function refresh(){
     if(!ready()){clear();return;}
@@ -748,7 +952,7 @@ const routes=(()=>{
       if(!live()||(check||trip||builder).items!==data.items||!data.visible||builder&&!buildValid(builder))stopTool();
     }else if(tool&&(!editable()||plan&&!planValid(plan)))stopTool();
     paint();redraw();
-    if(live()){panel();labels(scale());}
+    if(live()){panel();labels(scale());if($("rtHubs").hidden)placeSheet.refresh();}
   }
   function metrics(){
     const o=proposal?.updated||data.draft||moving?.work.find(t=>t.id===selected)||current();
@@ -757,6 +961,7 @@ const routes=(()=>{
     $("rtNodes").textContent=o.points.length+" 个";
     $("rtStatus").textContent=hover?.label?"吸附 · "+hover.label:
       A.kinds[o.kind][0]+" · "+o.points.length+" 点 · "+A.distance(A.km(o));
+    if(seaGuide.enabled())seaGuide.status();
   }
   function directory(){
     const list=$("rtList"),q=$("rtQuery").value.trim().toLowerCase();list.replaceChildren();
@@ -780,11 +985,14 @@ const routes=(()=>{
     $("rtDone").textContent="完成";
     const draft=!!data.draft,o=current(),isDrawing=draft&&mode==="draw",empty=draft&&!o.points.length;
     for(const b of document.querySelectorAll("[data-route-base]"))b.setAttribute("aria-pressed",b.dataset.routeBase===tab);
+    if(tool)$("rtSeaAssist").hidden=true;
     if(builder)return builderPanel();
     $("rbOpen").disabled=!!tool||draft||!data.visible||dirtyMap;
     if(trip)return tripPanel();
     if(check)return networkPanel();
-    $("rqOpen").disabled=$("rnOpen").disabled=!!tool||draft||!data.visible||!data.items.some(line=>line.on&&line.kind!=="sea");
+    $("rqOpen").disabled=!!tool||draft||!data.visible||!data.items.some(line=>line.on);
+    $("rnOpen").disabled=!!tool||draft||!data.visible||!data.items.some(line=>line.on&&line.kind!=="sea");
+    $("rtPorts").hidden=draft||!!tool;
     for(const b of $("rtKinds").children)b.setAttribute("aria-pressed",isDrawing&&b.dataset.routeKind===o.kind);
     $("rtFormat").textContent=tab==="political"&&paper.classList.contains("da-vector")?(paper.classList.contains("da-shade")?"SVG + 晕渲":"SVG 底图"):tab==="topo"&&!svgBox.hidden?"SVG 底图":"栅格底图";
     $("rtEdit").setAttribute("aria-pressed",mode==="edit");$("rtPan").setAttribute("aria-pressed",mode==="pan");
@@ -793,11 +1001,17 @@ const routes=(()=>{
     $("rtHint").textContent=mode==="pan"?"拖动平移，滚轮缩放。点击选择或继续绘制返回。":
       isDrawing?"单击落点，三点起自动平滑，双击或回车完成。右键退一点，空格拖动平移。按住 Alt 暂停吸附。":
       "点击线路后拖动节点，双击弯道或直道加点。重合节点一起移动，按住 Alt 可单独移动并暂停吸附。";
-    $("rtVisible").checked=data.visible;$("rtSnap").checked=data.snap;
+    $("rtVisible").checked=data.visible;$("rtSnap").checked=data.snap;$("rtSeparate").checked=data.separate;$("rtHierarchy").checked=data.hierarchy;
+    $("rtStations").checked=data.stations;$("rtRoadEnds").checked=data.roadEnds;
+    $("rtRoundRail").hidden=o?.kind!=="rail"||draft;
+    $("rtEaseAll").disabled=!!tool||!!moving||dirtyMap||!data.visible||armed;
+    $("rtEase").disabled=$("rtEaseAll").disabled||!o?.on||!o?.smooth||o.points.length<3;
     $("rtDraftBox").hidden=$("rtStrip").hidden=!draft||armed;
     $("rtBack").disabled=$("rtStep").disabled=empty;
     $("rtFinish").disabled=$("rtDone").disabled=!draft||o.points.length<2;
     $("rtAssistBar").hidden=o?.kind==="sea"||!o;
+    $("rtFinishWorkRow").hidden=!draft||$("rtPlanAuto").checked;
+    $("rtFinishWorks").disabled=dirtyMap;
     $("rtPlanOpen").disabled=!editable()||dirtyMap||mode!=="edit";
     $("rtProps").hidden=!o;$("rtOps").hidden=draft;
     $("rtExample").hidden=has()||!isSampleMap(label)||w!==1514||h!==744;
@@ -814,6 +1028,7 @@ const routes=(()=>{
       metrics();
     }
     brushPanel();
+    seaGuide.panel();
     if(armed)routeReview.ink(o);else routeReview.sync(draft?null:proposal?.updated||o,proposal?.items||data.items,data.visible);
     for(const id of ["rtName","rtGrade","rtRef","rtBadge","rtBadgePos","rtColor","rtWidth","rtLabel","rtType","rtSmooth","rtStraight","rtRemove"])$(id).disabled=!!proposal;
     stage.style.cursor=mode==="draw"?"crosshair":mode==="pan"?"grab":"default";
@@ -829,6 +1044,7 @@ const routes=(()=>{
   }
   function begin(kind,brush=armed){
     if(!editing()||moving||pen||box)return;
+    seaGuide.abort();
     if(tool){stopTool();refresh();}
     if(data.draft){
       if(brush&&data.draft.points.length)return;
@@ -861,15 +1077,21 @@ const routes=(()=>{
   }
   function finish(){
     if(!data.draft||moving)return;
+    if(seaGuide.busy()){seaGuide.finishLine();return;}
     if(data.draft.points.length<2)return hint("至少需要两个不同的节点。");
+    if(data.draft.kind==="sea"&&!seaGuide.finishLine())return;
     const compare=$("rtPlanAuto").checked&&data.draft.kind!=="sea"&&!dirtyMap,keepClicks=!armed;
     armed=false;
-    const o=data.draft;remember();data.items=[...data.items,o];data.draft=null;
+    const auto=!compare&&$("rtFinishWorks").checked&&data.draft.kind!=="sea"&&!dirtyMap;
+    const o=auto?markDrawn(data.draft):data.draft;
+    if(recent)recent.auto=auto;
+    remember();data.items=[...data.items,o];data.draft=null;
     selected=o.id;mode="edit";node=-1;changed();
     if(compare)startPlanning(keepClicks);
     else hint("已添加「"+o.name+"」 · "+A.distance(A.km(o)),1700);
   }
   function cancel(){
+    seaGuide.abort();
     if(check&&proposal){proposal=null;refresh();return;}
     if(tool){moving=null;stopTool();mode="edit";node=-1;hover=null;refresh();return;}
     if(armed){releaseBrush();armed=false;data.draft=null;mode="edit";node=-1;hover=null;refresh();return;}
@@ -878,6 +1100,7 @@ const routes=(()=>{
   }
   function removeLast(){
     const d=data.draft;if(!d||armed)return;
+    if(d.kind==="sea"&&seaGuide.undo())return;
     d.points.pop();node=d.points.length-1;changed();
   }
   function dropNode(){
@@ -896,6 +1119,7 @@ const routes=(()=>{
     left=(w-x1-x0)*k*zoom/2;topY=(h-y1-y0)*k*zoom/2;applyZoom();
   }
   function snap(p,free){
+    if(seaGuide.enabled()&&(data.draft||moving))return seaGuide.suggest(p,free);
     let pt=A.point(p.x,p.y),label="",best=10*p.k;
     if(data.snap&&!free){
       // Never snap a node onto its immediate neighbours. That would
@@ -909,30 +1133,29 @@ const routes=(()=>{
         }
         moving.blocked=blocked;
       }
-      const test=(q,name)=>{
-        const d=snapCoord(q,p);
+      const test=(q,name,displayPoint=q)=>{
+        const d=snapCoord(displayPoint,p);
         if(d<best&&!moving?.blocked.has(q.join(","))){pt=q;label=name;best=d;}
       };
       for(const o of studio.places.items){
         if(hub(o))test(A.point(o.x,o.y),o.name);
       }
-      if(data.visible)for(const o of data.items)if(o.on)for(const q of o.points)test(q,o.name);
+      if(data.visible)for(const o of data.items)if(o.on){
+        const nodes=handlesOf(o);
+        o.points.forEach((q,i)=>test(q,o.name,nodes[i]));
+      }
     }
     return {pt,label};
   }
   function find(p){
     if(!data.visible)return;
-    let best=Infinity,hit;
+    let best=Infinity,hit;const u=unit(scale());
     for(let i=data.items.length-1;i>=0;i--){
       const o=data.items[i];if(!o.on)continue;
-      const limit=7*p.k+o.width*unit(scale())/2;
-      const samples=A.track(o).samples;
-      for(let k=1;k<samples.length;k++){
-        const a=samples[k-1],b=samples[k];
-        if(p.x<Math.min(a[0],b[0])-limit||p.x>Math.max(a[0],b[0])+limit||
-           p.y<Math.min(a[1],b[1])-limit||p.y>Math.max(a[1],b[1])+limit)continue;
-        const near=A.project(p,a,b);
-        if(near.d<limit&&near.d<best){hit={o,j:b[2],pt:near.pt};best=near.d;}
+      const limit=7*p.k+o.width*u/2;
+      const near=routeOffset.project(shown(o),p,Math.min(limit,best));
+      if(near&&near.d<limit&&near.d<best){
+        hit={o,j:Math.max(1,Math.ceil(near.pos)),pt:near.pt};best=near.d;
       }
     }
     return hit;
@@ -950,7 +1173,13 @@ const routes=(()=>{
     if(check){e.preventDefault();e.stopImmediatePropagation();hitNetwork(p);return;}
     if(data.draft){
       e.preventDefault();e.stopImmediatePropagation();
-      if(armed)startInk(e,p);else add(snap(p,e.altKey).pt);return;
+      if(seaGuide.busy())return;
+      if(armed)startInk(e,p);
+      else{
+        const hit=snap(p,e.altKey);
+        if(seaGuide.enabled())seaGuide.addHit(hit);else add(hit.pt);
+      }
+      return;
     }
     const o=current();
     if(data.visible&&o?.on){
@@ -967,6 +1196,25 @@ const routes=(()=>{
     }
     const hit=find(p);if(!hit)return;
     e.preventDefault();e.stopImmediatePropagation();choose(hit.o.id);
+  }
+  // While dragging, patch only the changed alignments. Label and parallel
+  // line layout runs on release. The saved geometry remains untouched.
+  function paintMove(){
+    if(!moving.rendered){
+      moving.parts=new Map([...view().querySelectorAll("[data-route]")].map(el=>[+el.dataset.route,el]));
+      moving.rendered=data.items;
+    }
+    const k=scale(),u=unit(k),policy=detail(k);
+    for(let i=0;i<moving.work.length;i++){
+      const line=moving.work[i];
+      if(!line.on||line===moving.rendered[i])continue;
+      const el=moving.parts.get(line.id);
+      if(!el?.isConnected){paint(k);return;}
+      const before=el.previousElementSibling,parent=el.parentNode;
+      el.outerHTML=A.draw(line===data.items[i]?shown(line):line,u,policy);
+      moving.parts.set(line.id,before?before.nextElementSibling:parent.firstElementChild);
+    }
+    moving.rendered=moving.work;
   }
   function move(e){
     if(builder)return builderMove(e);
@@ -991,9 +1239,10 @@ const routes=(()=>{
           return changes.size?S.move(o,changes):o;
         });
       }
-      routeReview.pause();paint();redraw();metrics();return;
+      routeReview.pause();paintMove();redraw();metrics();return;
     }
     if(data.draft){
+      if(seaGuide.busy())return;
       hover=p.inMap?snap(p,e.altKey):null;
       redraw();metrics();
     }
@@ -1014,6 +1263,15 @@ const routes=(()=>{
       if(old.work.some(t=>t.points.some((pt,i)=>i&&A.same(pt,t.points[i-1])))){
         hint("相邻节点不能重合，已还原本次拖动。");refresh();return;
       }
+      if(seaGuide.enabled()){
+        for(let i=0;i<old.work.length;i++){
+          const route=old.work[i];
+          if(route===data.items[i]||route.kind!=="sea")continue;
+          const checked=seaGuide.safe(route);
+          if(!checked){refresh();return hint("拖动后航线会穿过陆地，已还原。请先在水面添加途经点。");}
+          old.work[i]=checked;
+        }
+      }
       remember();data.items=old.work;changed();
     }else refresh();
   }
@@ -1026,7 +1284,7 @@ const routes=(()=>{
     if(data.draft)return finish();
     const hit=find(p);if(!hit)return;
     if(hit.o.points.length>=A.nodes||count()>=A.total)return hint("节点已达上限。");
-    if(hit.o.points.some(q=>snapCoord(q,p)<4*p.k))return;
+    if(handlesOf(hit.o).some(q=>snapCoord(q,p)<4*p.k)||hit.o.points.some(q=>A.same(q,hit.pt)))return;
     remember();replace(S.insert(hit.o,hit.j,hit.pt));selected=hit.o.id;node=hit.j;changed();
   }
   function keys(e){
@@ -1074,7 +1332,43 @@ const routes=(()=>{
     exampleLines=data.items;
     changed();hint("已添加四条示例线路，按 Ctrl+Z 整批撤销。");
   }
+  function workAnchors(lines){
+    const sites=studio.places.items.filter(o=>placeRoom.city(o)||(o.kind==="port"||o.symbol==="port")).map(o=>A.point(o.x,o.y));
+    return Auto.anchors(lines,sites);
+  }
+  function markDrawn(o){
+    const ctx={field:{W:w,H:h,land:mask,meters:model.meters},step:kmStep(),rivers:routeSurvey.riverIndex(model.rivers,w,h,true)};
+    const lines=data.items.filter(line=>line.id!==o.id);
+    return Auto.plan(o,ctx,workAnchors([...lines,o])).line;
+  }
+  function detectWorks(all){
+    if(!editing()||!editable()||dirtyMap||tool||moving||pen||current().kind==="sea")return;
+    const field={W:w,H:h,land:mask,meters:model.meters};
+    const ctx={field,step:kmStep(),rivers:routeSurvey.riverIndex(model.rivers,w,h,true)};
+    const fixed=workAnchors(data.items),modeKey=$("rtWorkMode").value,counts=Auto.totals();
+    const items=data.items.map(o=>{
+      if(!o.on||o.kind==="sea"||!all&&o!==current())return o;
+      const row=$("rtRenew").checked?Auto.renew(o,ctx,fixed,modeKey):Auto.plan(o,ctx,fixed,modeKey);
+      Auto.accumulate(counts,row);
+      return row.line;
+    });
+    const warning=Auto.warning(counts);
+    if(!counts.changed)return hint([$("rtRenew").checked?"自动标记没有变化。":"没有可补标的桥隧。",warning].filter(Boolean).join(" "),3200);
+    const info=[counts.changed+" 条线路",Auto.describe(counts),counts.removed?"移除旧标记 "+counts.removed:"",warning].filter(Boolean).join(" · ");
+    tool="autoWorks";node=-1;hover=null;
+    proposal={structures:true,updated:items[data.items.indexOf(current())],items,info,base:data.items,meters:field.meters,step:ctx.step,land:mask,rivers:model.rivers};
+    refresh();$("rtChange").scrollIntoView({block:"nearest"});
+  }
+  function easeRail(all){
+    if(!editing()||pen||moving||tool||dirtyMap||data.draft||!data.visible||current()?.kind!=="rail")return;
+    const {updated,count}=railCurves.retrofit(data.items,all?null:current());
+    if(!count)return hint("未找到可安全舒缓的弯道。折线、手动折角和既有环线保留原样。");
+    remember();data.items=updated;recent=null;node=-1;changed();
+    hint("已舒缓 "+count+" 条铁路的弯道。按 Ctrl+Z 撤销。");
+  }
   function init(){
+    $("rtPorts").onclick=()=>{if(editing()&&!tool&&!data.draft)places.openPort();};
+    seaGuide.bind();
     bindStyle();bindPlanning();bindNetwork();bindTrip();bindBuilder();routeReview.init(refresh,choose,locate);
     for(const b of document.querySelectorAll("[data-route-base]"))b.onclick=()=>base(b.dataset.routeBase);
     for(const b of $("rtKinds").children)b.onclick=()=>begin(b.dataset.routeKind);
@@ -1090,11 +1384,20 @@ const routes=(()=>{
     $("rtFinish").onclick=finish;
     $("rtDiscard").onclick=cancel;$("rtApply").onclick=confirmTool;
     $("rtJoinChoice").onchange=e=>{const value=e.target.value;e.target.blur();previewJoin(value);};
+    $("rtPlanAuto").onchange=()=>{$("rtFinishWorkRow").hidden=!data.draft||$("rtPlanAuto").checked;};
+    $("rtDetect").onclick=()=>detectWorks(false);
+    $("rtDetectAll").onclick=()=>detectWorks(true);
     for(const b of $("rtActions").children)b.onclick=()=>toolMode(b.dataset.segment);
     $("rtClose").onclick=$("rtCancel").onclick=cancel;
     $("rtVisible").onchange=e=>{data.visible=e.target.checked;changed();};
-    $("rtCompact").onchange=()=>labels(scale());
-    $("rtSnap").onchange=e=>{data.snap=e.target.checked;queueSave();};
+    $("rtCompact").onchange=()=>{paint();labels(scale());if($("rtHubs").hidden)placeSheet.refresh();};
+    $("rtStations").onchange=e=>{data.stations=e.target.checked;changed();};
+    $("rtRoadEnds").onchange=e=>{data.roadEnds=e.target.checked;changed();};
+    $("rtEase").onclick=()=>easeRail(false);
+    $("rtEaseAll").onclick=()=>easeRail(true);
+    $("rtHierarchy").onchange=e=>{data.hierarchy=e.target.checked;refresh();queueSave();};
+    $("rtSeparate").onchange=e=>{data.separate=e.target.checked;refresh();queueSave();};
+    $("rtSnap").onchange=e=>{data.snap=e.target.checked;hover=null;redraw();metrics();queueSave();};
     $("rtName").onchange=e=>{properties({name:e.target.value.trim().slice(0,52)||current()?.name});e.target.value=current()?.name||"";};
     $("rtName").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.target.blur();}};
     $("rtColor").onchange=e=>properties({color:e.target.value});
@@ -1132,6 +1435,7 @@ const routes=(()=>{
     document.addEventListener("keydown",keys,true);
   }
   const pending=()=>!!(plan||builder?.job||builder?.edges?.length||proposal||pen||moving?.changed||section);
-  return {init,reset,clear,enter,exit,base,refresh,rescale,settings,has,svg,markup,pending,hasTrip,tripSVG,tripCSV,selectedId:()=>selected};
+  const pinsDrawn=key=>frame?.tab===tab&&frame?.pins===key&&frame.network===(proposal?.items||moving?.work||data.items);
+  return {portChange,portCommit,portHistory,fromPort,pinsDrawn,heavy:()=>data.visible&&(data.items.length>=36||count()>1200||builder?.edges?.length>=36),setDisplay:flags=>Object.assign(data,flags),init,reset,clear,enter,exit,base,refresh,rescale,paint,settings,has,svg,markup,shown,labelBarriers,markerBoxes,pending,hasTrip,tripSVG,tripCSV,selectedId:()=>selected};
 })();
 

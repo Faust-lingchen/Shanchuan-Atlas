@@ -154,7 +154,7 @@ function topoValues() {
 }
 // Marching squares. Edge identifiers are shared across adjacent cells, so
 // paths join without rounding coordinates. The determinant resolves saddle cases.
-function marching(z, W, H, step, thresholds = null, offset = 0) {
+function marching(z, W, H, step, thresholds = null, offset = 0, packed = false) {
   let segmentCount=0;
   const levels = new Map();
   const pairs = [
@@ -207,72 +207,103 @@ function marching(z, W, H, step, thresholds = null, offset = 0) {
         for (let e of edges) segments.push(2 * i + (e === 0 ? 0 : e === 1 ? 3 : e === 2 ? 2 * W : 1));
       }
     }
-  const lines = [];
-  for (let [iso, list] of levels) {
-    const links = new Map();
-    function push(a, b) {
-      if (links.has(a)) links.get(a).push(b);
-      else links.set(a, [b]);
+  // Each grid edge has at most two incident segments at a given height.
+  // Reuse the largest level's flat adjacency table for all later levels.
+  const lines=[];
+  let slots,keys,one,two,coords=new Float64Array(1024);
+  for(const [iso,list] of levels){
+    const n=list.length,capacity=2**Math.ceil(Math.log2(Math.max(16,2*n)));
+    if(!slots||slots.length<capacity){
+      slots=new Uint32Array(capacity);
+      keys=new Uint32Array(capacity/2+1);
+      one=new Uint32Array(keys.length);
+      two=new Uint32Array(keys.length);
+    }else slots.fill(0,0,capacity);
+    let used=0;
+    function vertex(edge){
+      let k=(Math.imul(edge,0x9e3779b1)>>>0)&(capacity-1);
+      while(slots[k]){
+        if(keys[slots[k]]===edge)return slots[k];
+        k=(k+1)&(capacity-1);
+      }
+      const id=++used;
+      keys[id]=edge;one[id]=two[id]=0;
+      return slots[k]=id;
     }
-    for (let j = 0; j < list.length; j += 2) {
-      push(list[j], list[j + 1]);
-      push(list[j + 1], list[j]);
+    for(let j=0;j<n;j+=2){
+      const a=vertex(list[j]),b=vertex(list[j+1]);
+      if(!one[a])one[a]=b;else two[a]=b;
+      if(!one[b])one[b]=a;else two[b]=a;
     }
-    function trace(from) {
-      let p = from,
-        prev = -1,
-        closed = false,
-        points = [],
-        len = 0;
-      while (links.has(p)) {
-        const i = p >> 1,
-          vertical = p & 1,
-          v = z[i],
-          m = (iso - v) / (z[i + (vertical ? W : 1)] - v);
-        const x = (i % W) + 0.5 + (vertical ? 0 : m),
-          y = ((i / W) | 0) + 0.5 + (vertical ? m : 0);
-        if (points.length) len += Math.hypot(x - offset - points.at(-1)[0], y - offset - points.at(-1)[1]);
-        points.push([x - offset, y - offset]);
-        const e = links.get(p);
-        links.delete(p);
-        const next = e[0] === prev ? e[1] : e[0];
-        prev = p;
-        p = next;
-        if (p === from) {
-          closed = true;
-          len += Math.hypot(x - offset - points[0][0], y - offset - points[0][1]);
-          break;
+    function trace(from){
+      let p=from,prev=0,len=0,m=0,closed=false;
+      while(p&&one[p]){
+        const edge=keys[p],i=edge>>>1,vertical=edge&1,v=z[i];
+        const t=(iso-v)/(z[i+(vertical?W:1)]-v);
+        const x=(i%W)+.5+(vertical?0:t),y=((i/W)|0)+.5+(vertical?t:0);
+        if(m)len+=Math.hypot(x-offset-coords[m-2],y-offset-coords[m-1]);
+        if(m===coords.length){
+          const bigger=new Float64Array(2*m);bigger.set(coords);coords=bigger;
+        }
+        coords[m++]=x-offset;coords[m++]=y-offset;
+        const next=one[p]===prev?two[p]:one[p];
+        one[p]=0;prev=p;p=next;
+        if(p===from){
+          closed=true;len+=Math.hypot(x-offset-coords[0],y-offset-coords[1]);break;
         }
       }
-      if (points.length < 2 || len < 0.04) return;
-      lines.push({ iso, closed, len, points });
+      if(m<4||len<.04)return;
+      if(packed)lines.push(new ContourCurve(iso,closed,len,coords.slice(0,m)));
+      else{
+        const points=[];
+        for(let i=0;i<m;i+=2)points.push([coords[i],coords[i+1]]);
+        lines.push({iso,closed,len,points});
+      }
     }
-    for (const [start, e] of links) if (e.length === 1) trace(start);
-    for (const start of links.keys()) trace(start);
+    for(let i=1;i<=used;i++)if(one[i]&&!two[i])trace(i);
+    for(let i=1;i<=used;i++)if(one[i])trace(i);
     levels.delete(iso);
   }
-  return lines.sort((a, b) => a.iso - b.iso);
+  return lines.sort((a,b)=>a.iso-b.iso);
 }
+// Keep full double precision while avoiding a separate object per vertex.
+// The familiar point-pair view is materialized only for external callers.
+class ContourCurve {
+  constructor(iso,closed,len,xy){this.iso=iso;this.closed=closed;this.len=len;this.xy=xy;}
+  get points(){
+    const points=[];
+    for(let i=0;i<this.xy.length;i+=2)points.push([this.xy[i],this.xy[i+1]]);
+    Object.defineProperty(this,"points",{value:points});
+    return points;
+  }
+}
+function isoCount(line){return line.xy?line.xy.length/2:line.points.length;}
+function isoPoint(line,i){return line.xy?[line.xy[2*i],line.xy[2*i+1]]:line.points[i];}
 function isoString(l) {
   if (l.d) return l.d;
-  let s = "M",
-    last = null;
-  for (const [x, y] of l.points) {
+  const parts=["M"];
+  let last=null;
+  for(let i=0,n=isoCount(l);i<n;i++){
+    const [x,y]=isoPoint(l,i);
     let pair = +x.toFixed(2) + " " + +y.toFixed(2);
     if (pair === last) continue;
-    s += (last ? "L" : "") + pair;
+    parts.push((last ? "L" : "") + pair);
     last = pair;
   }
-  return (l.d = s + (l.closed ? "Z" : ""));
+  if(l.closed)parts.push("Z");
+  return (l.d = parts.join(""));
 }
-function topoData(vector = false) {
+function topoData(vector = false, preview = false) {
   const cache = topoValues(),
     cfg = readTopo(),
     theme = topoThemes[cfg.topoStyle],
     step = +cfg.topoStep,
     major = step * Number(cfg.topoMajor);
-  if (!vector && cache.step !== step) {
-    cache.paths = marching(cache.z, w, h, step);
+  if(tab!=="topo")manageTopoCache(tab);
+  if (!vector && preview && !cfg.topoLines) {
+    cache.paths=[];cache.step=0;
+  } else if (!vector && cache.step !== step) {
+    cache.paths = marching(cache.z,w,h,step,null,0,true);
     cache.step = step;
   }
   const delta = cfg.topoBands === "index" ? major : step;

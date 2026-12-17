@@ -45,7 +45,7 @@
   });
   expand(true);
   tabs.addEventListener("click", e => {
-    if (e.target.closest('[data-tab="political"],[data-tab="topo"],[data-tab="biome"],[data-tab="temp"]')) expand(true);
+    if (e.target.closest('[data-tab="political"],[data-tab="population"],[data-tab="topo"],[data-tab="biome"],[data-tab="temp"]')) expand(true);
   });
   function positionTab() {
     const active = tabs.querySelector(".active");

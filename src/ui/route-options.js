@@ -14,7 +14,7 @@ const roadOptions=(()=>{
   function gates(s,pin,roads){
     const xy=pin.xy,all=[];
     const cache=pin.cache;
-    if(cache&&cache.wet===s.wet&&cache.items===s.items)return cache.gates;
+    if(cache&&cache.wet===s.wet&&cache.items===s.items&&cache.kind===s.kind)return cache.gates;
     const lookup=new Map(roads.map(o=>[o.id,o]));
     for(const v of Q.candidates(roads,xy)){
       const o=lookup.get(v.id);
@@ -47,7 +47,7 @@ const roadOptions=(()=>{
         list.push(a);
       }
     }
-    pin.cache={items:s.items,wet:s.wet,gates:list};return list;
+    pin.cache={items:s.items,wet:s.wet,kind:s.kind,gates:list};return list;
   }
 
   // Intersect the requested circumference with sampled road spans. Keep
@@ -94,7 +94,7 @@ const roadOptions=(()=>{
     const path=anchors.map(a=>a.pt);path.push(path[0]);
     const legs=path.slice(1).map((p,i)=>({a:i,b:i+1,path:[path[i],p]}));
     const contacts=anchors.filter(a=>a.hit).map(a=>a.hit);
-    return {ring:true,i:0,j:0,path,legs,contacts,center:c,radius:r,name:name+"环线"};
+    return {ring:true,i:0,j:0,path,legs,contacts,center:c,radius:r,name:name+(s.kind==="rail"?"铁路环线":"环线")};
   }
   function smoothLoop(o){
     const pts=o.points,n=pts.length-1;
@@ -104,16 +104,28 @@ const roadOptions=(()=>{
   }
   function validLoop(edge,o){
     if(!A.same(o.points[0],o.points.at(-1))||!edge.contacts.every(h=>o.points.some(p=>A.same(p,h.pt))))return false;
+    if(edge.regional){
+      const seen=new Set(o.points.slice(0,-1).map(pt=>pt.join()));
+      if(seen.size!==o.points.length-1||!edge.stops.every(pt=>seen.has(pt.join())))return false;
+    }
     const {samples}=A.track(o),[x,y]=edge.center;
     let winding=0;
     const grid=new Map(),unit=Math.max(.25,edge.radius/12);
     const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
     for(let i=1;i<samples.length;i++){
       const a=samples[i-1],b=samples[i],u=a[0]-x,v=a[1]-y,t=b[0]-x,z=b[1]-y;
-      if(Math.hypot(t,z)<.4*edge.radius||Math.hypot(t,z)>1.8*edge.radius)return false;
-      const angle=Math.atan2(u*z-v*t,u*t+v*z);
-      if(Math.abs(angle)>Math.PI*.7)return false;
-      winding+=angle;
+      if(!edge.regional){
+        if(Math.hypot(t,z)<.4*edge.radius||Math.hypot(t,z)>1.8*edge.radius)return false;
+        const angle=Math.atan2(u*z-v*t,u*t+v*z);
+        if(Math.abs(angle)>Math.PI*.7)return false;
+        winding+=angle;
+      }else{
+        // Regional circuits can be concave. Check signed area and reject
+        // immediate reversals, including the closing join at the first stop.
+        winding+=u*z-v*t;
+        const d=samples[i===1?samples.length-2:i-2];
+        if(Math.abs(cross(d,a,b))<1e-9&&(a[0]-d[0])*(b[0]-a[0])+(a[1]-d[1])*(b[1]-a[1])<0)return false;
+      }
       for(let col=Math.floor(Math.min(u,t)/unit);col<=Math.floor(Math.max(u,t)/unit);col++)
         for(let row=Math.floor(Math.min(v,z)/unit);row<=Math.floor(Math.max(v,z)/unit);row++){
           const cell=col+","+row,list=grid.get(cell)||[];
@@ -127,7 +139,7 @@ const roadOptions=(()=>{
           list.push(i);grid.set(cell,list);
         }
     }
-    return Math.abs(winding-tau)<.001;
+    return edge.regional?Math.abs(winding)>.001:Math.abs(winding-tau)<.001;
   }
 
   // Compare actual travel distances before adding a shortcut. Each road
@@ -137,14 +149,33 @@ const roadOptions=(()=>{
     const m=Array.from({length:N},(_,i)=>Array.from({length:N},(_,j)=>i===j?0:Infinity));
     const link=(a,b,d)=>m[a][b]=m[b][a]=Math.min(m[a][b],d);
     const length=e=>e.options?.[e.choice].stats.km||0;
-    for(const e of chosen)if(!e.hit)link(e.i,e.j,length(e));
+    const trunk=chosen.find(e=>e.spine);
+    for(const e of chosen)if(!e.hit&&!e.spine&&!e.spur){
+      if(s.national&&e.order?.length>2){
+        const o=e.options[e.choice].line,ix=W.index(o);
+        let prev=0;
+        for(let j=1;j<e.order.length;j++){
+          const k=o.points.findIndex(p=>A.same(p,s.pins[e.order[j]].xy));
+          link(e.order[j-1],e.order[j],(ix.offset[k]-ix.offset[prev])*s.step);prev=k;
+        }
+      }else link(e.i,e.j,length(e));
+    }
+    if(trunk){
+      const line=trunk.options[trunk.choice].line,ix=W.index(line);
+      const offset=pt=>ix.offset[line.points.findIndex(p=>A.same(p,pt))]*s.step;
+      const anchors=trunk.order.map(i=>({i,pos:offset(s.pins[i].xy),km:0}));
+      for(const e of chosen)if(e.spur)anchors.push({i:e.i,pos:offset(e.spur.pt),km:length(e)});
+      for(const a of anchors)for(const b of anchors)link(a.i,b.i,Math.abs(a.pos-b.pos)+a.km+b.km);
+    }
     const cache=s.distances??=new Map();
+    const old=s.national&&stops.length>1?Q.matrix(s.roads,s.kind,stops.map(e=>e.hit)):null;
     stops.forEach((e,i)=>{
       link(e.i,n+i,length(e));
       for(let k=0;k<i;k++){
         const r=stops[k];if(e.j!==r.j)continue;
+        if(old){link(n+i,n+k,old[i][k]*s.step);continue;}
         const key=[r.hit.id,r.hit.pos,e.hit.id,e.hit.pos].join("/");
-        if(!cache.has(key))cache.set(key,(Q.shortest(s.roads,"road",r.hit,e.hit)?.length??Infinity)*s.step);
+        if(!cache.has(key))cache.set(key,(Q.shortest(s.roads,s.kind||"road",r.hit,e.hit)?.length??Infinity)*s.step);
         link(n+i,n+k,cache.get(key));
       }
     });
@@ -156,7 +187,7 @@ const roadOptions=(()=>{
     for(let i=0;i<s.backup;i++){
       const lengths=detours(s,result),pool=[];
       for(const edge of edges){
-        if(edge.hit||result.includes(edge))continue;
+        if(edge.hit||result.includes(edge)||s.spine?.order.some((v,i,path)=>v===edge.i&&(path[i-1]===edge.j||path[i+1]===edge.j)))continue;
         const d=lengths[edge.i][edge.j],km=edge.options[edge.choice].stats.km;
         if(!Number.isFinite(d)||d<km*1.08)continue;
         pool.push({edge,d,score:(d-km)/Math.max(edge.cost,s.step)});

@@ -1,0 +1,54 @@
+<div id="population" class="studio" hidden>
+  <div class="pnNav" id="popNav" role="group" aria-label="人口与聚落">
+    <button type="button" id="stBack" aria-pressed="true">人口分布</button>
+    <button type="button" id="stOpen" aria-pressed="false">聚落</button>
+  </div>
+  <div class="pnNav" id="stModes" role="group" aria-label="聚落管理" hidden>
+    <button type="button" id="stAuto" aria-pressed="false">自动生成</button>
+    <button type="button" id="stManual" aria-pressed="false">手动添加</button>
+    <button type="button" id="stDirectory" aria-pressed="false">城市名录</button>
+  </div>
+  <div id="stDock"></div>
+  <!--SETTLEMENTS-->
+  <div id="popStats">
+  <section>
+    <h2>人口分布<button type="button" id="popReset">恢复默认</button></h2>
+    <div class="popTotalRow"><label for="popTotal">总人口（人）</label><input type="number" id="popTotal" min="0" max="100000000000" step="1" value="30000000"></div>
+    <div id="popMetrics" aria-live="polite">
+      <div><span>陆地 / km²</span><strong id="popArea"></strong></div>
+      <div><span>平均密度 / 人/km²</span><strong id="popDensity"></strong></div>
+    </div>
+    <div class="row"><label for="popPreset">聚居偏好</label><select id="popPreset">
+      <option value="balanced">综合地理</option><option value="river">沿河聚居</option><option value="coast">沿海聚居</option>
+      <option value="urban">城市集中</option><option value="custom" disabled>自定义</option>
+    </select></div>
+    <details id="popAdjust"><summary>调整分布权重</summary>
+      <label class="slider">地形与气候<output id="popFocusVal"></output><input type="range" id="popFocus" min="0" max="100" value="50"></label>
+      <label class="slider">河谷吸引力<output id="popRiverVal"></output><input type="range" id="popRiver" min="0" max="100" value="55"></label>
+      <label class="slider">滨水吸引力<output id="popCoastVal"></output><input type="range" id="popCoast" min="0" max="100" value="35"></label>
+      <label class="slider">城市吸引力<output id="popCityVal"></output><input type="range" id="popCity" min="0" max="100" value="65"></label>
+    </details>
+    <p id="popBasis"></p>
+    <div class="row popChecks"><label><input type="checkbox" id="popBorders" checked>叠加政区界线</label><span id="popWidth"></span></div>
+  </section>
+  <section>
+    <h2>人口统计<button type="button" id="popWorld" hidden>返回全图</button></h2>
+    <div id="popInfo" hidden></div>
+    <div id="popDemo" hidden><button type="button" id="popExample">载入海岬群岛政区</button></div>
+    <div id="popConflict" role="alert" hidden></div>
+    <div id="popCensus" hidden>
+      <div class="popUrbanRow"><span id="popUrban"></span><strong id="popRate"></strong></div>
+      <div class="popUrbanRow"><span id="popRural"></span><button type="button" id="popUndo" hidden>撤销设定</button></div>
+      <button type="button" id="popEdit">设定国家与城市人口</button>
+      <button type="button" id="popSampleCities" hidden>添加示例城市</button>
+    </div>
+    <div id="popRank">
+      <div class="row"><select id="popScope" aria-label="统计范围"></select><select id="popSort" aria-label="排序依据"><option value="people">按人口</option><option value="density">按密度</option></select></div>
+      <p id="popSelection" hidden></p>
+      <div class="popCols"><span id="popLevel"></span><span>人口 / 人</span><span>人/km²</span></div>
+      <div id="popRows"></div>
+    </div>
+    <p id="popTip">点击地图或列表中的国家查看省州。统计表可在右上角「导出地图」中获取。</p>
+  </section>
+  </div>
+</div>

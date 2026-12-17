@@ -14,7 +14,7 @@ const row=id=>click('#daRows button[data-district="'+id+'"]');
 const level=key=>click('[data-scope="'+key+'"]');
 const same=async d=>{const a=await state();assert.deepEqual(a.items,d.items);assert(a.code===d.code)};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html',import.meta.url).href);
   await ready();await ev(()=>{$('autoSave').checked=false;clearTimeout(saveTimer);});
   await click('[data-pane=districts]');await click('#daExample');
   const base=await state();

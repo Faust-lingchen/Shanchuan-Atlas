@@ -26,7 +26,7 @@ const browser=await chromium.launch({headless:true,channel:'chrome'});
 try{
  const p=await browser.newPage({viewport:{width:1280,height:825},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
+ await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html',import.meta.url).href);
  await p.waitForFunction(()=>!!model&&!worker&&!dirtyMap&&!svgBox.hidden);
  await p.click('[data-tab="biome"]');
  // Synthetic grids include touching diagonals, holes, triple junctions and frame corners.
@@ -72,18 +72,43 @@ try{
    }
    return {tiny,dots,ridges,count,seed:model.ecoSpec.seed,clean:model.ecoSpec.boundary};
  });
+ // Use a controlled patch on the real map: a 36 m rise must survive
+ // cleanup, while an isolated 24 m rise can be blended into the wetland.
+ // The exact old ridge coordinate depends on the rainfall / erosion seed.
+ const fixture=await p.evaluate(()=>{
+   const {mask,meters,temperature,rainfall}=model;
+   const old=[];
+   for(let y=Math.floor(.52*h);y<h-20;y+=12)for(let x=24;x<w-24;x+=12){
+     const p=y*w+x;
+     let solid=true;
+     for(let j=-16;j<=16;j++)if(mask.subarray(p+j*w-16,p+j*w+17).includes(0)){solid=false;break;}
+     if(!solid)continue;
+     for(let j=-16;j<=16;j++)for(let dx=-16;dx<=16;dx++){
+       const i=p+j*w+dx;
+       old.push([i,meters[i],temperature[i],rainfall[i]]);
+       meters[i]=60;temperature[i]=22;rainfall[i]=38;
+     }
+     meters[p]=96;meters[p+8]=84;
+     return {x,y,old};
+   }
+   throw Error("No inland test patch");
+ });
  await p.selectOption('#ecoBoundary','0');await run('#ecoApply');
  const after=await snap();
  await p.selectOption('#ecoBoundary','-1');await run('#ecoApply');const before=await snap();
  await p.evaluate(()=>{window.testBefore=model.habitat.slice();});
  await p.selectOption('#ecoBoundary','0');await run('#ecoApply');assert.deepEqual(await snap(),after);
- assert.deepEqual(before.ridges.map(([x,y])=>[x,y]),[[687,594]]);
+ assert(before.ridges.some(([x,y])=>x===fixture.x&&y===fixture.y));
+ assert.equal(await p.evaluate(({x,y})=>model.biome[y*w+x+8],fixture),12);
  assert.deepEqual(after.ridges,before.ridges);
  assert.ok(before.dots>0&&after.tiny<before.tiny&&after.dots===0&&before.seed===after.seed);
  assert.equal(await p.evaluate(()=>model.habitat.every((a,i)=>(a&0xffffff)===(testBefore[i]&0xffffff)&&dominantHabitat(a)===model.biome[i])),true);
  await run('#ecoUndo');assert.deepEqual(await snap(),before);
  await run('#ecoRedo');assert.deepEqual(await snap(),after);
  console.log('Wetland repair',before,after);
+ await p.evaluate(({old})=>{
+   for(const [i,m,t,r] of old){model.meters[i]=m;model.temperature[i]=t;model.rainfall[i]=r;}
+ },fixture);
  await p.selectOption('#ecoBoundary','2');await run('#ecoApply');const all=await snap();
  const save=async (id,f)=>{
    const [file]=await Promise.all([p.waitForEvent("download"),clickExport(p,id)]);

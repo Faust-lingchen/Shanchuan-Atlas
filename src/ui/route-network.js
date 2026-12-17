@@ -1,8 +1,9 @@
 // Runs in an offline worker. Samples and stations come from the same
 // flattened Béziers used for the map, structure intervals and profiles.
-function inspectNetwork({lines,radius,tile}){
+function inspectNetwork({lines,radius,tile,audit}){
   const table=new Map(lines.map(o=>[o.id,o])),parents=new Map(lines.map(o=>[o.id,o.id]));
-  const rows={gap:[],cross:[],end:[],shared:[],structure:[],mixed:[],group:[]};
+  const rows={gap:[],cross:[],end:[],shared:[],structure:[],mixed:[],group:[],repeat:[],water:[],isolated:[],dense:[]};
+  const overlaps=new Map();
   const key=p=>p.join(","),ends=[],seen=new Set(),touched=new Set(),near=new Map();
   const nodes=new Map(),bins=new Map();
   const root=i=>{while(i!==parents.get(i)){parents.set(i,parents.get(parents.get(i)));i=parents.get(i);}return i;};
@@ -67,6 +68,14 @@ function inspectNetwork({lines,radius,tile}){
       if(!a||!b)return;
       const s=(dx*ux+dy*uy)/a,h=s+(vx*ux+vy*uy)/a;
       const start=Math.max(0,Math.min(s,h)),end=Math.min(1,Math.max(s,h));
+      if(audit&&end-start>1e-8&&table.get(e.id).kind===table.get(f.id).kind){
+        const pair=e.id+"/"+f.id;
+        if(!overlaps.has(pair)){
+          const m=(start+end)/2,pt=point(x+m*ux,y+m*uy);
+          overlaps.set(pair,{a:ref(e,m,pt),b:ref(f,((ux*m-dx)*vx+(uy*m-dy)*vy)/b,pt),pt,d:0});
+        }
+        overlaps.get(pair).d+=(end-start)*Math.sqrt(a);
+      }
       if(Math.abs(start-end)>1e-8)return; // no unique point on an overlap
       t=start;u=((ux*t-dx)*vx+(uy*t-dy)*vy)/b;
     }else{
@@ -141,6 +150,71 @@ function inspectNetwork({lines,radius,tile}){
   for(const a of ends){
     if(!touched.has(tag(a))&&!near.has(tag(a)))rows.end.push({a,pt:a.pt,work:onWork(a)});
   }
+  if(audit){
+    // Keep findings separate from suggested repairs. Reversed or resampled
+    // copies share a length, whereas touching at just one point does not.
+    for(const r of overlaps.values()){
+      const shorter=Math.min(table.get(r.a.id).length,table.get(r.b.id).length);
+      if(r.d>=.65*shorter&&r.d>.01)rows.repeat.push(r);
+    }
+    const {land,W,H}=audit,sites=new Set(audit.sites||[]);
+    const stops=new Map();
+    for(const o of lines){
+      if(o.kind==="rail"){
+        const explicit=new Set(o.stations),last=o.points.length-1,closed=key(o.points[0])===key(o.points[last]);
+        const id=root(o.id);
+        if(!stops.has(id))stops.set(id,new Map());
+        o.points.forEach((pt,pos)=>{
+          const k=key(pt),a={id:o.id,pt,pos};
+          if(!explicit.has(pos)&&!sites.has(k)&&(closed||pos!==0&&pos!==last))return;
+          if(interior(a)){rows.isolated.push({a,pt,work:onWork(a)});return;}
+          stops.get(id).set(k,{a,pt});
+        });
+      }
+      if(!land)continue;
+      let active=null,span=0;
+      for(let j=1;j<o.samples.length;j++){
+        const a=o.samples[j-1],b=o.samples[j],dx=b[0]-a[0],dy=b[1]-a[1];
+        const d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(2*d));
+        for(let i=0;i<n;i++){
+          spend();
+          const f=(i+.5)/n,x=a[0]+dx*f,y=a[1]+dy*f,pos=a[2]+(b[2]-a[2])*f;
+          while(span<o.works.length&&o.works[span].to<=pos)span++;
+          const dry=land[Math.min(H-1,Math.max(0,Math.floor(y)))*W+Math.min(W-1,Math.max(0,Math.floor(x)))];
+          if(dry||o.works[span]?.from<=pos){active=null;continue;}
+          if(!active){
+            const pt=point(x,y);
+            rows.water.push(active={a:{id:o.id,pos,pt},pt,d:0});
+            if(rows.water.length>30000)throw Error("density");
+          }
+          active.d+=d/n;
+        }
+      }
+    }
+    for(const set of stops.values())if(set.size===1)rows.isolated.push(set.values().next().value);
+    // Four distinct junctions within six raster cells. A single hub with
+    // several incident lines is one location, never a whole cluster.
+    const grid=new Map(),used=new Set(),radius=6;
+    for(const r of [...rows.shared,...rows.cross]){
+      const kind=table.get(r.a.id).kind,[x,y]=r.pt,c=Math.floor(x/radius),v=Math.floor(y/radius);
+      const k=kind+"/"+c+"/"+v;
+      if(!grid.has(k))grid.set(k,new Map());
+      grid.get(k).set(key(r.pt),r);
+    }
+    for(const [cell,bin] of grid)for(const r of bin.values()){
+      if(used.has(r))continue;
+      const [kind,c,v]=cell.split("/"),near=[];
+      for(let x=+c-1;x<=+c+1;x++)for(let y=+v-1;y<=+v+1;y++){
+        for(const t of grid.get(kind+"/"+x+"/"+y)?.values()||[]){
+          spend();
+          if(!used.has(t)&&Math.hypot(r.pt[0]-t.pt[0],r.pt[1]-t.pt[1])<=radius)near.push(t);
+        }
+      }
+      if(near.length<4)continue;
+      near.forEach(t=>used.add(t));
+      rows.dense.push({...r,ids:[...new Set(near.flatMap(t=>t.ids||[t.a.id,t.b.id]))],count:near.length});
+    }
+  }
   return rows;
 }
 
@@ -152,12 +226,14 @@ const routeNetwork=(()=>{
       const {id,kind,points,works}=o,idx=W.index(o),line=A.track(o);
       if((total+=line.samples.length)>750000)throw Error("density");
       const samples=line.samples.map(([x,y,j],k)=>[x,y,j?j-1+(idx.ds[k]-idx.offset[j-1])/(idx.offset[j]-idx.offset[j-1]||1):0]);
-      return {id,kind,points,works,samples};
+      return {id,kind,points,works,samples,length:idx.ds.at(-1),stations:o.stationNodes};
     });
     return {lines,radius,tile:Math.max(8,Math.ceil(Math.max(w,h)/100))};
   }
-  function scan(items,radius,done){
+  function scan(items,radius,done,review=false){
     const payload=prepare(items,radius);
+    if(review)payload.audit={W:w,H:h,land:dirtyMap?null:mask,sites:studio.places.items
+      .filter(p=>p.on&&(placeRoom.city(p)||(p.kind==="port"||p.symbol==="port"))).map(p=>A.point(p.x,p.y).join())};
     const source=inspectNetwork.toString()+
       '\nself.onmessage=e=>{try{postMessage(inspectNetwork(e.data))}catch(err){postMessage({error:err.message})}};';
     const url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));

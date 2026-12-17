@@ -42,52 +42,35 @@ function applyLayers(fields, noise) {
 }
 function seasonalClimate(cfg, fields, pix, dist, scale) {
   Temperature.generate();
-  Precipitation.generate();
-  const { cells, points, cellsX: cols, cellsY: rows } = grid;
-  const {latN,latT}=options.map.geography.coordinates;
-  const season = Number(cfg.season) || 0,
-    current = (cfg.current || 0) / 100,
-    wind = (cfg.monsoon || 0) / 100;
-  const base = cells.prec,
-    summer = new Float32Array(base.length),
-    winter = new Float32Array(base.length);
-  for (let s of [1, -1]) {
-    let values = s === 1 ? summer : winter;
-    for (let row = 0; row < rows; row++) {
-      const lat = latN - (latT * row) / rows,
-        humid = (lat >= 0 ? 1 : -1) * s;
-      let dx = humid > 0 ? 1 : -1;
-      let air = 4;
-      for (let x = 0; x < cols; x++) {
-        let i = row * cols + (dx > 0 ? x : cols - x - 1),
-          z = cells.h[i],
-          d = dist[pix[i]] * scale;
-        if (z < 20) {
-          air = Math.min(95, air + 12 * (1 + current * 0.45));
-          values[i] = base[i];
-          continue;
-        }
-        let rise = x ? Math.max(0, z - Math.max(20, cells.h[i - dx])) : 0;
-        let drop = Math.min(air, air * (0.055 + rise * 0.019));
-        air -= drop;
-        const moisture = 1 + current * 0.42 * Math.exp(-d / 125);
-        values[i] = Math.max(0, (base[i] * (1 - 0.27 * wind) + wind * drop * (humid > 0 ? 2.15 : 0.6)) * moisture);
-      }
+  const transport = Precipitation.generate();
+  const {cells, cellsY: rows} = grid;
+  const season = Number(cfg.season) || 0, current = (cfg.current || 0) / 100;
+  const wind = (cfg.monsoon || 0) / 100;
+  // Combine the two seasonal contributions continuously near the equator.
+  // Each pass uses the same unmodified baseline, even for the annual mean.
+  const base = cells.prec, rain = base.slice();
+  if (wind > 0) {
+    // Scale the entire monsoon reservoir on dry worlds, including its
+    // initial load and marine uptake. Keep the reference wet-season limit.
+    const capacity = new Float64Array(rows).fill(MONSOON_CAPACITY * minmax(cfg.rain / 100, 0, 1));
+    for (const reverse of [false, true]) {
+      const share = transport.lat.map(phi => (1 + (reverse ? -1 : 1) * season * Math.tanh(phi / 5)) / 2);
+      transport.pass(true, reverse, capacity, (i, rate, supply, row) => {
+        const contribution = rate * (reverse ? 0.6 : 2.15);
+        rain[i] += wind * share[row] * (contribution - 0.27 * supply * base[i]);
+      }, true, current);
     }
   }
-  for (let i of cells.i) {
+  for (const i of cells.i) {
     if (cells.h[i] < 20) continue;
-    const latitude = latN - (latT * ((i / cols) | 0)) / rows,
-      sea = Math.exp((-dist[pix[i]] * scale) / 125);
-    const wet = fields.wet?.[i] || 0,
-      dry = fields.dry?.[i] || 0;
-    let rain = season === 1 ? summer[i] : season === -1 ? winter[i] : (summer[i] + winter[i]) * 0.5;
-    cells.prec[i] = minmax(Math.round((rain * (1 + wet * 1.6) + wet * 24) * (1 - 0.965 * dry)), 0, 255);
+    const latitude = transport.lat[Math.floor(i / grid.cellsX)];
+    const sea = Math.exp(-dist[pix[i]] * scale / 125);
+    const wet = fields.wet?.[i] || 0, dry = fields.dry?.[i] || 0;
+    const value = rain[i] * (1 + current * 0.42 * sea);
+    cells.prec[i] = minmax((value * (1 + wet * 1.6) + wet * 24) * (1 - 0.965 * dry), 0, 255);
     cells.temp[i] = minmax(
-      Math.round(cells.temp[i] + season * Math.sin((latitude * Math.PI) / 180) * (19 - 11 * sea) + current * sea * 5),
-      -70,
-      48,
-    );
+      Math.round(cells.temp[i] + season * Math.sin(latitude * Math.PI / 180) * (19 - 11 * sea) + current * sea * 5),
+      -70, 48);
   }
 }
 // Route a small amount of runoff each pass. Loose sediment settles where transport capacity drops.

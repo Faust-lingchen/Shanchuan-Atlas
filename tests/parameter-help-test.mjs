@@ -9,14 +9,14 @@ try {
     const errors = [];
     page.on("pageerror",e=>errors.push(e.message));
     await page.context().setOffline(true);
-    await page.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0"+(en?".en":"")+".html",import.meta.url).href);
+    await page.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0"+(en?".en":"")+".html",import.meta.url).href);
     await page.waitForFunction(()=>!!model&&!worker&&!dirtyMap,null,{timeout:90000});
     const ev=(fn,v)=>page.evaluate(fn,v), click=s=>page.click(s);
     const pane=k=>click('[data-pane="'+k+'"]');
     const tip=page.locator("#paramTip");
     const pin='label:has(#continuity) .paramHint';
     await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("");});
-    assert.deepEqual(await ev(()=>[...document.querySelectorAll(":is(#setup,#terrain,#design,#sculpt,#channels,#simulation,#ecology,#atlas,#survey,#districts,#routes) .slider input[type=range]:not(#lat)")].filter(el=>!parameterHelp[el.id]).map(e=>e.id)),[]);
+    assert.deepEqual(await ev(()=>[...document.querySelectorAll(":is(#setup,#terrain,#design,#sculpt,#channels,#simulation,#ecology,#atlas,#survey,#districts,#population,#routes) .slider input[type=range]:not(#lat)")].filter(el=>!parameterHelp[el.id]).map(e=>e.id)),[]);
     assert.deepEqual(await ev(()=>Object.entries(parameterHelp).filter(([id,[stage,desc]])=>!$(id)?.getAttribute("aria-describedby")?.split(" ").includes("explain-"+id)||!desc||!stage)),[]);
     await pane("districts");
     await click("#daLayerExample");

@@ -25,7 +25,10 @@ function rebuildLayers(input){
   }
   if(weather){
     const fresh=makeMap({job:"weather",w,h,mask,routing:meters,layers,cfg});
-    if(both||target==="rain")result.rainfall=fresh.rainfall;
+    if(both||target==="rain"){
+      result.rainfall=fresh.rainfall;
+      result.rainEstimated=fresh.rainEstimated;
+    }
     if(both||target==="temp")result.temperature=fresh.temperature;
     if(both)result.climate=climate;
   }

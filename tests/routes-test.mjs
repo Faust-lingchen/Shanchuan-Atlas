@@ -12,11 +12,12 @@ const point=async(xy,opt={})=>p.mouse.click(...await screen(xy),opt);
 const drag=async(a,b)=>{await p.mouse.move(...await screen(a));await p.mouse.down();await p.mouse.move(...await screen(b),{steps:5});await p.mouse.up();};
 const grab=async sel=>{const [d]=await Promise.all([p.waitForEvent("download",{timeout:40000}),clickExport(p,sel)]);return readFile(await d.path())};
 try{
-  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.11.0.html',import.meta.url).href);
+  await p.goto(new URL('../dist/Shanchuan-Atlas-v4.12.0.html',import.meta.url).href);
   await ready();
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);});
 
   const state=()=>ev(()=>routes.settings());
+  await click('[data-pane=population]');await click('#stOpen');await click('#stManual');await click('#pnDemo');
   await click('[data-pane=places]');await click('#pnDemo');
   await click('[data-pane=districts]');await click('#daExample');
   await click('[data-dview=style]');const original=await grab('[data-file=daMask]');
@@ -64,7 +65,8 @@ try{
   const arc=await trace(2);assert(Math.abs(arc.measure-arc.native)<.1);
   await point(arc.point,{clickCount:2});assert.equal((await state()).items[1].points.length,4);
   await press('Delete');assert.deepEqual((await state()).items,fork);
-  await press('3');await point([1005,330]);await point([1066,390]);await point([1182,436]);await press('Enter');
+  // The freehand fixture deliberately crosses dry cells. Smart routing is covered in sea-guide-test.
+  await press('3');await click('#rtCoast');await point([1005,330]);await point([1066,390]);await point([1182,436]);await press('Enter');
   assert.equal((await state()).items.length,3);
   await click('[data-route-base=topo]');assert.equal(await ev(()=>svgBox.hidden),false);
   await click('[data-route-base=relief]');assert.equal(await ev(()=>tab),'relief');

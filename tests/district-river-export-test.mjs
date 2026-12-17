@@ -15,7 +15,7 @@ try{
     await view("letter");
   };
   await p.context().setOffline(true);
-  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.11.0.en.html#districts",import.meta.url).href);
+  await p.goto(new URL("../dist/Shanchuan-Atlas-v4.12.0.en.html#districts",import.meta.url).href);
   await p.waitForSelector("#daPresets button",{timeout:90000});
   await ev(()=>{$("autoSave").checked=false;clearTimeout(saveTimer);hint("")});
   // The fork of two real channels at the eastern edge of the sample province.
@@ -41,19 +41,29 @@ try{
   await p.mouse.move(...xy);
   await p.waitForSelector("#daFillGlow:not([hidden])");
   assert.match(await p.textContent("#daFillStatus"),/River fill.*→.*km²/);
+  // Compare every painted pixel with the preview, including the banks.
+  const preview=await ev(()=>{
+    const layer=$("daFillGlow"),{width,height}=layer;
+    const rgba=layer.getContext("2d").getImageData(0,0,width,height).data;
+    const x=Math.round(parseFloat(layer.style.left)*w/100),y=Math.round(parseFloat(layer.style.top)*h/100);
+    const pixels=[];
+    for(let i=0;i<width*height;i++)if(rgba[4*i+3])pixels.push((y+Math.floor(i/width))*w+x+i%width);
+    return pixels;
+  });
   assert.ok(await saveSVG()===svg);
   await p.mouse.click(...xy);
   const updated=await ev(()=>packProject());
-  const count=await ev(([prev,next])=>{
+  const changed=await ev(([prev,next])=>{
     const a=districtData.read(prev).grid,b=districtData.read(next).grid;
-    let count=0;
+    const indices=[];
     for(let i=0;i<a.length;i++)if(a[i]!==b[i]){
       if(!mask[i]||b[i]!==4)return -1;
-      count++;
+      indices.push(i);
     }
-    return count;
+    return indices;
   },[doc.studio.districts,updated.studio.districts]);
-  assert.equal(count,9244);
+  assert.deepEqual(changed,preview);
+  assert.equal(changed.length,8509);
   assert.ok(await saveSVG()!==svg);
   assert.ok(doc.studio.snapshot.rivers.length>0);
   assert.ok(JSON.stringify(doc.studio.snapshot.rivers)===JSON.stringify(updated.studio.snapshot.rivers));
@@ -65,14 +75,16 @@ try{
   await click('[data-dtool="fill"]');
   assert.ok(await ev(()=>$("daRiverFill").getBoundingClientRect().bottom<=$("panelScroll").getBoundingClientRect().bottom));
   await p.check("#daRiverFill");
+  // The eastern catchment in the distance-based rainfall sample has one
+  // open junction, centred at (1325.5,376) with a (5,10) pixel offset.
+  const clear=await saveSVG();
   const island=await ev(()=>{
     const k=4;
-    zoom=k/lastFitScale;left=(w/2-1005)*k;topY=(h/2-611)*k;applyZoom();hint("");
-    const r=canvas.getBoundingClientRect();return [r.x+1000.5*r.width/w,r.y+623.5*r.height/h];
+    zoom=k/lastFitScale;left=(w/2-1330)*k;topY=(h/2-392)*k;applyZoom();hint("");
+    const r=canvas.getBoundingClientRect();return [r.x+1330.5*r.width/w,r.y+392.5*r.height/h];
   });
-  const clear=await saveSVG();
   await p.mouse.click(...island);await p.waitForSelector("#daGapLayer [data-gap]");
-  assert.match(await p.textContent("#daGapTitle"),/Possible gap 1.*Between channels.*12 cells/);
+  assert.match(await p.textContent("#daGapTitle"),/Possible gap 1.*Between channels.*11\.2 cells/);
   assert.ok(await saveSVG()===clear);
   const fits=await ev(()=>{
     const r=$("daGapDock").getBoundingClientRect(),s=stage.getBoundingClientRect();
@@ -102,5 +114,5 @@ try{
   assert.equal(await p.isVisible("#daBoxLayer"),true);
   assert.ok(await saveSVG()===clear);
   assert.deepEqual(errors,[]);
-  console.log("Built-in sample, English, SVG and JSON round trip passed",count);
+  console.log("Built-in sample, English, SVG and JSON round trip passed",changed.length);
 }finally{await browser.close();}

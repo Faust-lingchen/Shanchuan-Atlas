@@ -6,7 +6,7 @@ const routePlanner=(()=>{
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   const key=p=>p.join(",");
   function anchors(o,others,sites){
-    const seen=new Set(sites.map(key)),fixed=new Set([0,o.points.length-1,...o.corners]),first=new Map();
+    const seen=new Set(sites.map(key)),fixed=new Set([0,o.points.length-1,...o.corners,...o.stationNodes||[]]),first=new Map();
     for(const line of others)if(line.id!==o.id)for(const q of line.points)seen.add(key(q));
     o.points.forEach((q,i)=>{
       const k=key(q);
@@ -50,7 +50,7 @@ const routePlanner=(()=>{
   }
   // Traverse all raster cells crossed by each flattened cubic. This catches
   // narrow water that smoothing can reintroduce after a dry grid search.
-  function dry(a,b,{W,H,land}){
+  function dry(a,b,{W,H,land},visit=null){
     const axis=(x,n)=>Math.min(n-1,Math.max(0,Math.floor(x)));
     const dx=b[0]-a[0],dy=b[1]-a[1],sx=Math.sign(dx),sy=Math.sign(dy);
     // Only non-zero length in a wet cell counts. An endpoint may touch
@@ -59,25 +59,52 @@ const routePlanner=(()=>{
     let x=first(a[0],dx,W),y=first(a[1],dy,H);
     const ux=dx?1/Math.abs(dx):Infinity,uy=dy?1/Math.abs(dy):Infinity;
     let tx=dx?((dx>0?x+1:x)-a[0])/dx:Infinity,ty=dy?((dy>0?y+1:y)-a[1])/dy:Infinity;
+    let start=0;
     for(;;){
-      if(!land[y*W+x])return false;
+      if(visit?!visit(y*W+x,start):!land[y*W+x])return false;
       const t=Math.min(tx,ty);if(t>=1-1e-10)break;
+      start=t;
       if(tx<=t+1e-10){x+=sx;tx+=ux;}
       if(ty<=t+1e-10){y+=sy;ty+=uy;}
     }
     return true;
   }
   function safe(o,field){
-    const {samples}=A.track(o),protectedSpans=new Set();
-    for(const r of o.works)for(let j=Math.floor(r.from)+1;j<=Math.ceil(r.to);j++)protectedSpans.add(j);
-    for(let k=1;k<samples.length;k++)if(!protectedSpans.has(samples[k][2])&&!dry(samples[k-1],samples[k],field))return false;
+    const {samples}=A.track(o);
+    if(!o.works.length){
+      for(let k=1;k<samples.length;k++)if(!dry(samples[k-1],samples[k],field))return false;
+      return true;
+    }
+    // A short bridge covers only its arc interval. Another stretch of water
+    // on the very same pair of nodes must still fail a dry-land check.
+    const ix=routeWorks.index(o),spans=o.works.map(r=>[ix.offsetAt(r.from),ix.offsetAt(r.to)]);
+    let j=0;
+    for(let k=1;k<samples.length;k++){
+      const a=samples[k-1],b=samples[k],lo=ix.ds[k-1],hi=ix.ds[k];
+      const at=m=>{
+        if(m<=lo)return a;
+        if(m>=hi)return b;
+        const t=(m-lo)/(hi-lo);
+        return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      };
+      while(j<spans.length&&spans[j][1]<=lo)j++;
+      let start=lo;
+      for(let z=j;z<spans.length&&spans[z][0]<hi;z++){
+        const [l,r]=spans[z];
+        if(l>start&&!dry(at(start),at(l),field))return false;
+        start=Math.max(start,r);
+      }
+      if(hi>start&&!dry(at(start),b,field))return false;
+    }
     return true;
   }
-  function fit(o,legs,result,cap,field,wet){
+  function fit(o,legs,result,cap,field,wet,corridor=false){
     const fast=o.kind==="rail"||o.grade==="express";
     const strength=result.key==="trace"?3:fast?9:6;
     let over=false;
-    for(const [passes,k] of [[strength,fast?1.15:1.55],[2,2.8],[0,6],[0,13]]){
+    const trials=[[strength,fast?1.15:1.55],[2,2.8],[0,6],[0,13]];
+    if(corridor)trials.unshift([20,.66]);
+    for(const [passes,k] of trials){
       const plans=[];let n=o.points.length;
       for(let i=0;i<legs.length;i++){
         const {a,b}=legs[i],raw=smooth(result.parts[i],passes);
@@ -92,6 +119,7 @@ const routePlanner=(()=>{
       const line=S.reroute(o,plans);
       if(!S.valid(line))continue;
       if(!wet&&!safe(line,field))continue;
+      if(field.domain&&!safe(line,{...field,land:field.domain}))continue;
       return {line};
     }
     return {error:over?"capacity":"shore"};
@@ -100,7 +128,7 @@ const routePlanner=(()=>{
     const m=routeSurvey.measure(A.track(o),field,step,rivers);
     if(!m)return null;
     return {km:m.total,max:m.pts.some(p=>p.grade!==null)?m.max:null,up:m.up,down:m.down,
-      rivers:m.rivers.length,wet:m.wet,coarse:m.coarse};
+      rivers:m.rivers.length,wet:m.wet,coarse:m.coarse,...routeAutoWorks.estimate(m,field,o.grade||o.kind)};
   }
   function worker(payload,done){
     const source=routeLandCell.toString()+'\n'+searchTerrainRoutes.toString()+
@@ -116,6 +144,6 @@ const routePlanner=(()=>{
     finally{URL.revokeObjectURL(url);}
     return job;
   }
-  return {labels,anchors,sections,fit,safe,summary,worker};
+  return {labels,anchors,sections,fit,safe,summary,worker,visitCells:dry};
 })();
 
